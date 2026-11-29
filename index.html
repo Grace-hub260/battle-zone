@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle Zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0F1A; --side:#0E1424; --panel:#121829; --panel2:#1B2340; --line:#1F2740; --line2:#2A3452;
+  --text:#E8ECF6; --muted:#9AA4BD; --accent:#5B4BE0; --accent2:#7C6CFF; --tint:#B9B0FF;
+  --ok:#34D399; --okbg:#0F2A21; --okline:#1F5A44; --bad:#F87171; --badbg:#2D1519; --badline:#6B2A33;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --f-head:"Space Grotesk",Inter,system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3,.lg{font-family:var(--f-head);letter-spacing:-.02em;margin:0;text-wrap:balance}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.m{color:var(--muted)} .sm{font-size:13px} .xs{font-size:12px}
+.w{max-width:1160px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;border:0;cursor:pointer;transition:background .15s}
+.btn:hover{background:#6a5bf0} .btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.o{background:transparent;border:1px solid var(--line2);color:var(--text)} .btn.o:hover{background:var(--panel2)}
+.btn.up{background:var(--okbg);color:var(--ok);border:1px solid var(--okline)} .btn.dn{background:var(--badbg);color:var(--bad);border:1px solid var(--badline)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
+.tag{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--panel2);color:var(--tint)}
+.tag.ok{background:var(--okbg);color:var(--ok)} .tag.no{background:var(--badbg);color:var(--bad)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);padding:0 14px}
+input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--accent)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text)}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.seg{display:flex;gap:6px;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:600;cursor:pointer}
+.seg button.on{background:var(--panel2);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.big{font-family:var(--f-head);font-weight:700;font-variant-numeric:tabular-nums}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;flex:none}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;font-size:20px}
+.logo i{width:32px;height:32px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+/* shell */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.nv{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;color:var(--muted);font-weight:500}
+.nv:hover{color:#fff;background:var(--panel)} .nv.on{background:var(--panel2);color:#fff}
+.main{padding:28px 32px 80px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* banner */
+#banner{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:50}
+.bn{pointer-events:auto;display:flex;gap:14px;align-items:center;padding:16px 20px;border-radius:14px;max-width:460px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:pop .25s ease-out}
+.bn.ok{background:var(--okbg);border:1px solid var(--okline);color:var(--ok)} .bn.no{background:var(--badbg);border:1px solid var(--badline);color:var(--bad)} .bn.info{background:var(--panel2);border:1px solid var(--line2);color:var(--text)}
+.bn b{display:block;font-size:17px;font-family:var(--f-head)} .bn span{font-size:13px;color:var(--text);opacity:.85}
+.bn button{margin-left:auto;background:transparent;border:0;color:inherit;font-size:22px;cursor:pointer;line-height:1}
+@keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.bn{animation:none}}
+/* games */
+.digits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.dg{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid var(--line2);background:var(--bg);font:700 28px var(--f-head);cursor:pointer;color:var(--text)}
+.dg.pick{border-color:var(--accent2);background:var(--panel2)}
+.dg.cur{box-shadow:0 0 0 3px var(--ok);color:var(--ok)}
+.dg.red::after{content:"";position:absolute;inset:8px;border-radius:50%;border:3px solid var(--bad);opacity:.35}
+.dg.red.show::after{opacity:.9}
+.lb td:first-child{width:48px;color:var(--muted)}
+.chart{width:100%;height:150px;display:block}
+.bar{display:flex;align-items:flex-end;gap:10px;height:170px}
+.bar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;min-width:0}
+.bar i{display:block;width:100%;background:var(--accent);border-radius:6px 6px 0 0;min-height:2px}
+/* public */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:48px 64px}
+.hero h1{font-size:clamp(40px,7vw,68px);line-height:1.02;margin:18px 0}
+.auth{max-width:420px;margin:40px auto}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)} .side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--line)}
+  .side .logo{display:none} .nv{white-space:nowrap;min-height:40px}
+  .main{padding:20px 16px 90px}
+  .hero{grid-template-columns:1fr;gap:28px} .g3,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){ .g2,.g3,.g5{grid-template-columns:minmax(0,1fr)} .digits{gap:6px} .dg{font-size:22px} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="banner" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Battle Zone needs JavaScript to run.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ============ CONFIG (publishable key only; never put the secret key here) ============ */
+const SUPABASE_URL = "https://eqwwivyxihumbyxvkcbl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7Gb5G4djeAejL2FcN63jvA_dBrpEdiN";
+/* ======================================================================================= */
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const S = { user: null, profile: null, wallets: { demo: 0, real: 0 }, mode: "demo", rate: null, isAdmin: false, ref: null };
+let timers = [], routeToken = 0;
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const usd = n => (n < 0 ? "-$" : "$") + Math.abs(Number(n) || 0).toFixed(2);
+const num = n => Number(n) || 0;
+const every = (fn, ms) => { const id = setInterval(fn, ms); timers.push(id); return id; };
+const clearTimers = () => { timers.forEach(clearInterval); timers = []; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function rpc(name, args) { const { data, error } = await sb.rpc(name, args || {}); if (error) throw new Error(error.message); return data; }
+async function q(promise) { const { data, error } = await promise; if (error) throw new Error(error.message); return data; }
+const when = d => new Date(d).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const ago = d => { const s = Math.max(0, (Date.now() - new Date(d)) / 1000); return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + " min ago" : s < 86400 ? Math.floor(s / 3600) + " h ago" : when(d); };
+
+const I = {
+  bolt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>',
+  trend: '<path d="M3 17l6-6 4 4 8-8M14 7h7v7"/>', hash: '<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
+  cup: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>',
+  duo: '<path d="M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6"/>',
+  fire: '<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 1-9z"/>',
+  ok: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+  no: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  info: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>'
+};
+const icon = p => `<span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
+const logo = `<a href="#/" class="logo"><i>${I.bolt}</i>Battle Zone</a>`;
+
+/* ---------- won / lost banner shown after every round ---------- */
+let bannerTimer;
+function banner(kind, title, sub) {
+  const el = $("#banner"); clearTimeout(bannerTimer);
+  el.innerHTML = `<div class="bn ${kind}">${I[kind]}<div><b>${esc(title)}</b><span>${esc(sub || "")}</span></div><button aria-label="Dismiss" id="bnx">&times;</button></div>`;
+  $("#bnx").onclick = () => (el.innerHTML = "");
+  bannerTimer = setTimeout(() => (el.innerHTML = ""), 12000);
+}
+const won = (profit, back) => banner("ok", "You won " + usd(profit), usd(back) + " returned. Balance " + usd(S.wallets[S.mode]) + ".");
+const lost = stake => banner("no", "You lost " + usd(stake), "Balance " + usd(S.wallets[S.mode]) + ".");
+
+/* ---------- data loading ---------- */
+async function loadMe() {
+  const { data: { session } } = await sb.auth.getSession();
+  S.user = session?.user || null;
+  if (!S.user) { S.profile = null; S.isAdmin = false; return; }
+  S.profile = await q(sb.from("profiles").select("*").eq("id", S.user.id).maybeSingle());
+  try { S.isAdmin = !!(await rpc("is_admin")); } catch { S.isAdmin = false; }
+  await loadWallets();
+  try { S.rate = await rpc("get_today_rate"); } catch { S.rate = null; }
+}
+async function loadWallets() {
+  const rows = await q(sb.from("wallets").select("mode,balance_usd"));
+  S.wallets = { demo: 0, real: 0 }; rows.forEach(r => (S.wallets[r.mode] = num(r.balance_usd)));
+  const b = $("#bal"); if (b) b.textContent = usd(S.wallets[S.mode]);
+}
+const rateText = () => S.rate && S.rate.local_per_usd ? `1 USD = ${Number(S.rate.local_per_usd).toLocaleString()} ${S.rate.currency}` : "Today's rate not set yet";
+
+/* ---------- router ---------- */
+async function route() {
+  clearTimers(); const my = ++routeToken;
+  const parts = (location.hash || "#/").slice(1).split("/").filter(Boolean);
+  const [a, b, c] = parts;
+  if (a === "join") { S.ref = (b || "").toUpperCase(); location.hash = "#/signup"; return; }
+  if (!a) return view(my, publicHome);
+  if (a === "login") return S.user ? (location.hash = "#/play") : view(my, authView.bind(null, "login"));
+  if (a === "signup") return S.user ? (location.hash = "#/play") : view(my, authView.bind(null, "signup"));
+  if (!S.user) { location.hash = "#/login"; return; }
+  if (!S.profile?.age_confirmed_at) return view(my, ageGate);
+  const map = { play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
+  let fn = map[a] || playHome, arg = [b, c];
+  if (a === "play" && b) fn = { updown: upDown, matches: matches, tournaments: tournaments, duels: duels, los: los }[b] || playHome;
+  if (a === "play" && b === "tournaments" && c) fn = tournamentRoom;
+  if (a === "play" && b === "los" && c) fn = losRoom;
+  if (a === "play" && b === "duels" && c) fn = duelRoom;
+  if (a === "admin" && !S.isAdmin) fn = playHome;
+  const nav = a || "play";
+  $("#app").innerHTML = shell(nav, `<div id="main" class="col" style="gap:20px"></div>`);
+  wireShell();
+  try { await fn($("#main"), my, arg); } catch (e) { if (my === routeToken) $("#main").innerHTML = `<div class="card"><h3>Something went wrong</h3><p class="m">${esc(e.message)}</p><a class="btn o" href="#/play">Back to games</a></div>`; }
+}
+const live = my => my === routeToken;
+function view(my, fn) { $("#app").innerHTML = ""; fn($("#app")); window.scrollTo(0, 0); }
+
+function shell(nav, inner) {
+  const link = (k, t) => `<a class="nv ${nav === k ? "on" : ""}" href="#/${k}">${t}</a>`;
+  return `<div class="shell"><aside class="side"><div style="padding:0 6px 18px">${logo}</div>
+    ${link("play", "Games")}${link("wallet", "Wallet")}${link("referrals", "My referrals")}${link("account", "Account")}${S.isAdmin ? link("admin", "Admin") : ""}
+    <div style="flex:1"></div><button class="nv" id="out" style="background:none;border:0;text-align:left;cursor:pointer">Sign out</button></aside>
+    <main class="main"><div class="top"><div><div class="m sm">Signed in as</div><b>${esc(S.profile?.username || S.user.email)}</b></div>
+      <div class="row" style="gap:10px"><span class="tag" title="Daily dollar rate">${esc(rateText())}</span>
+      <div class="seg" style="min-width:190px"><button data-m="demo" class="${S.mode === "demo" ? "on" : ""}">Demo</button><button data-m="real" class="${S.mode === "real" ? "on" : ""}">Real</button></div>
+      <span class="big" id="bal" style="font-size:22px;min-width:84px;text-align:right">${usd(S.wallets[S.mode])}</span></div></div>
+    ${inner}</main></div>`;
+}
+function wireShell() {
+  $("#out").onclick = async () => { await sb.auth.signOut(); S.user = null; location.hash = "#/"; route(); };
+  document.querySelectorAll(".seg button[data-m]").forEach(b => (b.onclick = () => { S.mode = b.dataset.m; route(); }));
+}
+
+/* ---------- public home ---------- */
+function publicHome(el) {
+  const g = (p, t, d, tag) => `<div class="card">${icon(p)}<h3 style="font-size:18px;margin:14px 0 6px">${t}</h3><p class="m sm" style="margin:0 0 14px">${d}</p><span class="tag">${tag}</span></div>`;
+  el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px">${S.user ? '<a class="btn" href="#/play">Open games</a>' : '<a class="btn o" href="#/login">Log in</a><a class="btn" href="#/signup">Join now</a>'}</div></header>
+  <section class="w hero"><div><span class="tag">18+ only. Play responsibly.</span><h1>Quick games.<br>Real prizes.</h1>
+    <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Battle Zone is where adults play fast, simple games. Practise on the free demo, deposit from $5, and see every win or loss the moment a round ends.</p>
+    <div class="row" style="justify-content:flex-start"><a class="btn" href="#/signup">Join Battle Zone</a><a class="btn o" href="#/signup">Try the demo</a></div>
+    <p class="m sm" style="margin-top:16px">Deposit from $5. Withdraw from $5. Stakes from $1. All payments follow the daily dollar rate.</p></div>
+    <div class="card"><div class="row" style="margin-bottom:10px"><span class="lg" style="font-size:18px;font-weight:700">Up or Down</span><span class="tag">Live Bitcoin price</span></div>
+    <svg viewBox="0 0 420 120" width="100%" aria-hidden="true"><polyline fill="none" stroke="#7C6CFF" stroke-width="2.5" stroke-linejoin="round" points="0,88 40,80 80,86 120,62 160,68 200,48 240,58 280,36 320,50 360,28 420,34"/><circle cx="420" cy="34" r="4" fill="#7C6CFF"/></svg>
+    <div class="grid g2" style="margin:12px 0"><span class="btn up">Up</span><span class="btn dn">Down</span></div>
+    <div class="bn ok" style="box-shadow:none;animation:none;max-width:none">${I.ok}<div><b>You won $0.60</b><span>$1.60 returned.</span></div></div></div></section>
+  <section class="w" style="padding-bottom:64px"><h2 style="font-size:34px">Five ways to play</h2><p class="m" style="margin:8px 0 24px">From 30-second calls to last-one-standing survival.</p>
+    <div class="grid g5">${g(I.trend, "Up or Down", "Call the next 30 or 60 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.fire, "Last One Standing", "Survive every round to win.", "Entry $2")}</div></section>
+  <section class="w" style="padding-bottom:64px"><div class="card grid g3" style="gap:24px"><div><h3 style="font-size:16px">18+ only</h3><p class="m sm" style="margin:6px 0 0">You confirm your age when you join.</p></div><div><h3 style="font-size:16px">Your limits</h3><p class="m sm" style="margin:6px 0 0">Weekly deposit limits and self-exclusion breaks.</p></div><div><h3 style="font-size:16px">Clear results</h3><p class="m sm" style="margin:6px 0 0">A won or lost notice after every round.</p></div></div></section>
+  <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><span>Battle Zone. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
+}
+
+/* ---------- sign in / up ---------- */
+function authView(kind, el) {
+  const signup = kind === "signup";
+  el.innerHTML = `<header class="w row" style="height:76px">${logo}<a class="btn o" href="#/">Home</a></header>
+  <div class="w"><form class="card auth col" id="f" novalidate><h2 style="font-size:28px">${signup ? "Create your account" : "Welcome back"}</h2>
+   <button type="button" class="btn o" id="g">Continue with Google</button><div class="m sm" style="text-align:center">or use email</div>
+   ${signup ? `<div><label for="u">Username</label><input id="u" autocomplete="username" maxlength="20" placeholder="amara_x"></div>` : ""}
+   <div><label for="e">Email</label><input id="e" type="email" autocomplete="email"></div>
+   <div><label for="p">Password</label><input id="p" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8"></div>
+   ${signup ? `<div><label for="r">Referral code (optional)</label><input id="r" value="${esc(S.ref || "")}"></div>
+   <label class="chk"><input type="checkbox" id="a"><span>I am 18 or older and I accept the terms.</span></label>` : ""}
+   <div class="err" id="er" role="alert"></div><button class="btn" id="go">${signup ? "Join Battle Zone" : "Log in"}</button>
+   <p class="m sm" style="margin:0">${signup ? 'Already a member? <a href="#/login" style="color:var(--tint)">Log in</a>' : 'New here? <a href="#/signup" style="color:var(--tint)">Create an account</a>'}. No ID upload is needed.</p></form></div>`;
+  const er = m => ($("#er").textContent = m);
+  const back = location.href.split("#")[0];
+  $("#g").onclick = async () => {
+    if (signup && !$("#a").checked) return er("Confirm you are 18 or older first.");
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } });
+    if (error) er(error.message);
+  };
+  $("#f").onsubmit = async ev => {
+    ev.preventDefault(); er(""); const btn = $("#go"); const email = $("#e").value.trim(), password = $("#p").value;
+    if (!email || !password) return er("Enter your email and password.");
+    btn.disabled = true;
+    try {
+      if (signup) {
+        const username = $("#u").value.trim();
+        if (!/^[A-Za-z0-9_.]{3,20}$/.test(username)) throw new Error("Username: 3 to 20 letters, numbers, dots or underscores.");
+        if (password.length < 8) throw new Error("Password needs at least 8 characters.");
+        if (!$("#a").checked) throw new Error("Confirm you are 18 or older to join.");
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { username, age_confirmed: true, referral_code: $("#r").value.trim().toUpperCase() || null } } });
+        if (error) throw error;
+        if (!data.session) { el.querySelector("form").innerHTML = `<h2 style="font-size:26px">Check your email</h2><p class="m">We sent a confirmation link to <b>${esc(email)}</b>. Open it, then log in.</p><a class="btn" href="#/login">Go to log in</a>`; return; }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error;
+      }
+    } catch (e) { er(e.message); btn.disabled = false; }
+  };
+}
+function ageGate(el) {
+  el.innerHTML = `<div class="w"><div class="card auth col"><h2 style="font-size:26px">One last step</h2><p class="m">Battle Zone is for adults only. Confirm your age to continue.</p>
+  <label class="chk"><input type="checkbox" id="a"><span>I am 18 or older and I accept the terms.</span></label><div class="err" id="er"></div>
+  <button class="btn" id="go">Continue</button><button class="btn o" id="so">Sign out</button></div></div>`;
+  $("#go").onclick = async () => { if (!$("#a").checked) return ($("#er").textContent = "Tick the box to continue."); try { await rpc("confirm_age"); await loadMe(); location.hash = "#/play"; route(); } catch (e) { $("#er").textContent = e.message; } };
+  $("#so").onclick = async () => { await sb.auth.signOut(); };
+}
+
+/* ---------- games home ---------- */
+async function playHome(el) {
+  const L = await rpc("lobby");
+  const t = (to, p, name, d, tag) => `<a href="#/play/${to}" class="card col" style="gap:8px">${icon(p)}<h3 style="font-size:19px">${name}</h3><span class="m sm">${d}</span><span class="tag" style="align-self:flex-start">${tag}</span></a>`;
+  const btc = L.prices?.Bitcoin?.price;
+  el.innerHTML = `<h1 style="font-size:30px">Choose a game</h1>
+  <p class="m" style="margin:-8px 0 0">${S.mode === "demo" ? "You are on the demo balance. Switch to Real above when you have deposited." : "You are playing with real balance."} ${btc ? "Live Bitcoin price: <b>$" + Number(btc).toLocaleString() + "</b>." : ""}</p>
+  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call Bitcoin for the next 30 or 60 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +60% on Match, +20% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
+}
+
+/* ---------- Up or Down ---------- */
+async function upDown(el, my) {
+  let L = await rpc("lobby"), hist = [], dir = null, secs = 30; const active = [];
+  const push = p => { if (p && (!hist.length || hist[hist.length - 1] !== p)) hist.push(p); if (hist.length > 60) hist.shift(); };
+  push(num(L.prices?.Bitcoin?.price));
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Up or Down</h1><a class="btn o sm" href="#/play">All games</a></div>
+  <div class="grid g2" style="align-items:start"><div class="card col"><div class="row"><div><div class="m sm">Bitcoin, live price</div><div class="big" id="px" style="font-size:34px"></div></div>
+    <div class="seg" style="min-width:200px"><button class="on">Bitcoin</button><button disabled title="Price feed coming soon">EUR/USD</button><button disabled title="Price feed coming soon">Gold</button></div></div>
+    <svg class="chart" id="ch" viewBox="0 0 400 150" preserveAspectRatio="none"></svg></div>
+  <div class="card col"><div><label for="st">Stake (USD, $1 to $1,000)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div>
+    <div><label>Time</label><div class="seg" id="sc"><button data-s="30" class="on">30 seconds</button><button data-s="60">60 seconds</button></div></div>
+    <div class="grid g2"><button class="btn up" data-d="up">Up</button><button class="btn dn" data-d="down">Down</button></div>
+    <div class="err" id="er" role="alert"></div><p class="m xs" style="margin:0">Win if the price is higher (Up) or lower (Down) when the timer ends. Each round settles from the real market price.</p></div></div>
+  <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Your open rounds</h3><div id="act" class="m sm">No open rounds. Make a call above.</div></div>`;
+  const draw = () => {
+    if (!live(my)) return; const px = hist[hist.length - 1]; $("#px").textContent = px ? "$" + px.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "Waiting for price";
+    if (hist.length < 2) { $("#ch").innerHTML = ""; return; }
+    const lo = Math.min(...hist), hi = Math.max(...hist), r = hi - lo || 1;
+    const pts = hist.map((v, i) => `${(i / (hist.length - 1)) * 390 + 5},${140 - ((v - lo) / r) * 125}`);
+    const last = pts[pts.length - 1].split(",");
+    $("#ch").innerHTML = `<polyline fill="none" stroke="#7C6CFF" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${pts.join(" ")}"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#7C6CFF"/>`;
+  };
+  const drawAct = () => {
+    if (!live(my)) return; if (!active.length) { $("#act").textContent = "No open rounds. Make a call above."; return; }
+    $("#act").innerHTML = active.map(a => { const left = Math.max(0, Math.ceil((a.settle - Date.now()) / 1000)); return `<div class="row" style="padding:12px 0;border-top:1px solid var(--line)"><span><b>${a.dir === "up" ? "Up" : "Down"}</b> ${usd(a.stake)} from $${Number(a.entry).toLocaleString()}</span><span class="tag">${left > 0 ? left + "s left" : "Settling"}</span></div>`; }).join("");
+  };
+  draw();
+  every(async () => { try { L = await rpc("lobby"); push(num(L.prices?.Bitcoin?.price)); draw(); } catch { } }, 2500);
+  every(async () => {
+    drawAct();
+    for (const a of active.slice()) {
+      if (Date.now() < a.settle + 800 || a.busy) continue; a.busy = true;
+      try {
+        try { await rpc("settle_up_or_down", { p_round: a.id }); } catch { }
+        const row = await q(sb.from("game_rounds").select("result,payout_usd,stake_usd").eq("id", a.id).single());
+        if (row.result && row.result !== "pending") {
+          active.splice(active.indexOf(a), 1); await loadWallets(); drawAct();
+          const p = num(row.payout_usd), s = num(row.stake_usd);
+          if (row.result === "won") won(p - s, p); else if (p > 0 && p >= s) banner("info", "Round tied", usd(s) + " returned."); else lost(s);
+        }
+      } catch { }
+      a.busy = false;
+    }
+  }, 1000);
+  $("#sc").onclick = e => { const b = e.target.closest("button"); if (!b) return; secs = +b.dataset.s; $("#sc").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  el.querySelectorAll("[data-d]").forEach(b => (b.onclick = async () => {
+    $("#er").textContent = ""; const stake = num($("#st").value);
+    el.querySelectorAll("[data-d]").forEach(x => (x.disabled = true));
+    try { const r = await rpc("place_up_or_down", { p_mode: S.mode, p_market: "Bitcoin", p_direction: b.dataset.d, p_stake: stake, p_seconds: secs });
+      active.push({ id: r.round_id, settle: new Date(r.settle_at).getTime(), dir: b.dataset.d, stake, entry: r.entry_price }); await loadWallets(); drawAct();
+    } catch (e) { $("#er").textContent = e.message; }
+    el.querySelectorAll("[data-d]").forEach(x => (x.disabled = false));
+  }));
+}
+
+/* ---------- Matches and Differ ---------- */
+async function matches(el, my) {
+  let pick = null, choice = "match", busy = false;
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Matches and Differ</h1><a class="btn o sm" href="#/play">All games</a></div>
+  <div class="grid g2" style="align-items:start"><div class="card col"><div class="m sm">Pick your number</div><div class="digits" id="dg">${[...Array(10).keys()].map(i => `<button class="dg" data-n="${i}" aria-label="Number ${i}">${i}</button>`).join("")}</div>
+   <p class="m xs" style="margin:0">Some numbers carry a faint red circle. A red circle always loses, even if the cursor lands there. Red circles and the cursor are chosen at random each round.</p></div>
+  <div class="card col"><div><label>Your call</label><div class="seg" id="ch"><button data-c="match" class="on">Match +60%</button><button data-c="differ">Differ +20%</button></div></div>
+  <p class="m sm" id="rule" style="margin:0"></p>
+  <div><label for="st">Stake (USD, $1 to $1,000)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div>
+  <button class="btn" id="go">Play round</button><div class="err" id="er" role="alert"></div>
+  <p class="m xs" style="margin:0">No timer. Play at your own pace. You only win or lose when you tap Play.</p></div></div>`;
+  const rules = () => ($("#rule").textContent = choice === "match" ? "Win when the cursor lands on your number and that number has no red circle. You win 60 cents for every $1 staked and keep your stake." : "Win when the cursor lands on any other number that has no red circle. You win 20 cents for every $1 staked and keep your stake.");
+  rules();
+  $("#dg").onclick = e => { const b = e.target.closest(".dg"); if (!b || busy) return; pick = +b.dataset.n; $("#dg").querySelectorAll(".dg").forEach(x => x.classList.toggle("pick", x === b)); };
+  $("#ch").onclick = e => { const b = e.target.closest("button"); if (!b) return; choice = b.dataset.c; $("#ch").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); rules(); };
+  $("#go").onclick = async () => {
+    $("#er").textContent = ""; if (pick === null) return ($("#er").textContent = "Pick a number first."); if (busy) return;
+    busy = true; $("#go").disabled = true; const dgs = [...$("#dg").querySelectorAll(".dg")]; dgs.forEach(d => d.classList.remove("cur", "red", "show"));
+    try {
+      const r = await rpc("play_matches_differ", { p_mode: S.mode, p_stake: num($("#st").value), p_pick: pick, p_choice: choice });
+      dgs.forEach((d, i) => { if (r.red_circles.includes(i)) d.classList.add("red", "show"); });
+      await sleep(900); if (!live(my)) return; dgs[r.cursor].classList.add("cur"); await sleep(500); await loadWallets();
+      if (r.won) won(num(r.profit_usd), num(r.stake_usd) + num(r.profit_usd)); else lost(num(r.stake_usd));
+    } catch (e) { $("#er").textContent = e.message; }
+    busy = false; if (live(my)) $("#go").disabled = false;
+  };
+}
+
+/* ---------- Tournaments ---------- */
+async function tournaments(el) {
+  const L = await rpc("lobby"); const list = L.tournaments;
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Tournaments</h1><a class="btn o sm" href="#/play">All games</a></div>
+  <p class="m" style="margin:-8px 0 0">Every tournament has a leaderboard. The top three players win prizes.</p>
+  <div class="grid g3">${list.length ? list.map(t => `<a class="card col" href="#/play/tournaments/${t.id}" style="gap:8px"><div class="row"><h3 style="font-size:18px">${esc(t.name)}</h3>${t.joined ? '<span class="tag ok">Joined</span>' : '<span class="tag">' + esc(t.status) + "</span>"}</div>
+    <span class="m sm">Entry ${usd(t.entry_fee_usd)} · ${t.players} players</span><span class="m xs">${t.ends_at ? "Ends " + when(t.ends_at) : ""}</span></a>`).join("") : '<div class="card m">No tournaments are open right now. Check back soon.</div>'}</div>`;
+}
+async function tournamentRoom(el, my, [, id]) {
+  let last = null, first = true;
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px" id="tn">Tournament</h1><a class="btn o sm" href="#/play/tournaments">All tournaments</a></div><div class="grid g2" style="align-items:start"><div class="card col" id="pan"></div><div class="card"><h3 style="font-size:18px;margin-bottom:6px">Leaderboard</h3><div id="lb" class="scroll"></div></div></div>`;
+  const tick = async () => {
+    const s = await rpc("tournament_state", { p_tournament: id }); if (!live(my)) return;
+    $("#tn").textContent = s.name;
+    const lb = await rpc("get_tournament_leaderboard", { p_tournament: id, p_limit: 20 });
+    $("#lb").innerHTML = lb.length ? `<table class="lb"><tbody>${lb.map(r => `<tr><td>${r.rank}</td><td>${esc(r.username)}</td><td class="n">${Number(r.score).toFixed(2)}</td></tr>`).join("")}</tbody></table>` : '<p class="m sm">No scores yet.</p>';
+    if (last && s.last_call_id === last.id && last.pending && s.last_result && s.last_result !== "pending") { await loadWallets(); const d = num(s.last_delta); d > 0 ? banner("ok", "You won this call", "+" + d.toFixed(2) + " points. Rank " + s.my_rank + ".") : banner("no", "You lost this call", d.toFixed(2) + " points. Rank " + s.my_rank + "."); }
+    last = { id: s.last_call_id, pending: s.last_result === "pending" };
+    const pend = s.pending_settle_at && new Date(s.pending_settle_at) > Date.now();
+    $("#pan").innerHTML = `<div class="row"><span class="tag">${esc(s.status)}</span><span class="m sm">${s.players} players · Entry ${usd(s.entry_fee_usd)}</span></div>` +
+      (s.status === "finished" ? `<h3 style="font-size:20px">Finished</h3><p class="m">${s.final_rank ? "You finished #" + s.final_rank + (num(s.prize_usd) > 0 ? " and won " + usd(s.prize_usd) : "") + "." : "Thanks for playing."}</p>` :
+       !s.joined ? `<p class="m">Join to start making Bitcoin calls. Entry fee ${usd(s.entry_fee_usd)} is taken from your ${S.mode} balance.</p><button class="btn" id="jn">Join for ${usd(s.entry_fee_usd)}</button>` :
+       `<div class="grid g2"><div><div class="m sm">Your score</div><div class="big" style="font-size:28px">${num(s.my_score).toFixed(2)}</div></div><div><div class="m sm">Your rank</div><div class="big" style="font-size:28px">#${s.my_rank}</div></div></div>
+        <div class="grid g2"><button class="btn up" data-d="up" ${pend ? "disabled" : ""}>Up</button><button class="btn dn" data-d="down" ${pend ? "disabled" : ""}>Down</button></div><p class="m xs" style="margin:0">${pend ? "Your call is running. Result at " + new Date(s.pending_settle_at).toLocaleTimeString() + "." : "Call the next Bitcoin move to gain or lose points."}</p>`) + '<div class="err" id="er" role="alert"></div>';
+    const j = $("#jn"); if (j) j.onclick = async () => { try { await rpc("join_tournament", { p_tournament: id }); await loadWallets(); banner("info", "You are in", "Good luck."); tick(); } catch (e) { $("#er").textContent = e.message; } };
+    document.querySelectorAll("#pan [data-d]").forEach(b => (b.onclick = async () => { try { await rpc("tournament_call", { p_tournament: id, p_direction: b.dataset.d, p_market: "Bitcoin" }); tick(); } catch (e) { $("#er").textContent = e.message; } }));
+  };
+  await tick(); every(() => tick().catch(() => { }), 3000);
+}
+
+/* ---------- Random duels ---------- */
+async function duels(el, my) {
+  const L = await rpc("lobby"); if (L.duel) { location.hash = "#/play/duels/" + L.duel; return; }
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Random duels</h1><a class="btn o sm" href="#/play">All games</a></div>
+  <div class="card col" style="max-width:520px"><p class="m" style="margin:0">You are matched with a random player. Both stake the same amount, make Up or Down calls on Bitcoin, and the winner takes 1.7x the stake.</p>
+  <div><label for="st">Stake (USD)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div><button class="btn" id="go">Find an opponent</button><div class="err" id="er" role="alert"></div></div>`;
+  $("#go").onclick = async () => { try { const r = await rpc("join_duel_queue", { p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/duels/" + r.duel_id; } catch (e) { $("#er").textContent = e.message; } };
+}
+async function duelRoom(el, my, [, id]) {
+  let prev = null;
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Random duel</h1><a class="btn o sm" href="#/play">All games</a></div><div class="card col" id="pan" style="max-width:560px"></div>`;
+  const tick = async () => {
+    const s = await rpc("duel_state", { p_duel: id }); if (!live(my)) return;
+    const stake = num(s.stake_usd);
+    if (s.status === "finished" && prev && prev.status !== "finished") { await loadWallets(); s.winner === "me" ? banner("ok", "You won the duel " + usd(stake * 0.7), usd(stake * 1.7) + " returned. Balance " + usd(S.wallets[S.mode]) + ".") : s.winner === "opp" ? lost(stake) : banner("info", "Duel ended", "Your stake was handled by the rules."); }
+    prev = s; const secs = s.round_ends_at ? Math.max(0, Math.ceil((new Date(s.round_ends_at) - Date.now()) / 1000)) : 0;
+    $("#pan").innerHTML = s.status === "waiting" ? `<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(stake)}. We will start the moment someone joins.</p><button class="btn o" id="cx">Cancel and refund</button>` :
+      s.status === "live" ? `<div class="row"><span class="tag">Round ${s.round_no}</span><span class="tag">${secs}s left</span></div><div class="grid g2"><div><div class="m sm">You</div><div class="big" style="font-size:34px">${s.my_score}</div></div><div><div class="m sm">${esc(s.opp_name || "Opponent")}</div><div class="big" style="font-size:34px">${s.opp_score}</div></div></div>
+        <div class="grid g2"><button class="btn up" data-d="up" ${s.called ? "disabled" : ""}>Up</button><button class="btn dn" data-d="down" ${s.called ? "disabled" : ""}>Down</button></div><p class="m xs" style="margin:0">${s.called ? "Call locked in. Waiting for the round to end." : "Call the next Bitcoin move."}</p>` :
+      `<h3 style="font-size:20px">${s.winner === "me" ? "You won" : s.winner === "opp" ? "You lost" : "Duel ended"}</h3><p class="m">Final score ${s.my_score} to ${s.opp_score}.</p><a class="btn" href="#/play/duels">Play again</a>`;
+    $("#pan").insertAdjacentHTML("beforeend", '<div class="err" id="er" role="alert"></div>');
+    const c = $("#cx"); if (c) c.onclick = async () => { try { await rpc("cancel_duel_queue", { p_duel: id }); await loadWallets(); location.hash = "#/play/duels"; } catch (e) { $("#er").textContent = e.message; } };
+    document.querySelectorAll("#pan [data-d]").forEach(b => (b.onclick = async () => { try { await rpc("duel_call", { p_duel: id, p_direction: b.dataset.d }); tick(); } catch (e) { $("#er").textContent = e.message; } }));
+  };
+  await tick(); every(() => tick().catch(() => { }), 2000);
+}
+
+/* ---------- Last One Standing ---------- */
+async function los(el) {
+  const L = await rpc("lobby");
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Last One Standing</h1><a class="btn o sm" href="#/play">All games</a></div>
+  <p class="m" style="margin:-8px 0 0">Make the right call every round. Get one wrong and you are out. The last player standing wins the prize.</p>
+  <div class="grid g3">${L.los.length ? L.los.map(g => `<a class="card col" href="#/play/los/${g.id}" style="gap:8px"><div class="row"><h3 style="font-size:18px">Entry ${usd(g.entry_fee_usd)}</h3>${g.joined ? '<span class="tag ok">Joined</span>' : '<span class="tag">' + esc(g.status) + "</span>"}</div><span class="m sm">${g.players} players${g.status === "open" ? " · starts at " + (L.los_start_players || "?") : " · round " + g.current_round}</span></a>`).join("") : '<div class="card m">No games are open right now. Check back soon.</div>'}</div>`;
+}
+async function losRoom(el, my, [, id]) {
+  let prev = null;
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Last One Standing</h1><a class="btn o sm" href="#/play/los">All games</a></div><div class="card col" id="pan" style="max-width:560px"></div>`;
+  const tick = async () => {
+    const s = await rpc("los_state", { p_game: id }); if (!live(my)) return;
+    if (prev && s.joined) {
+      if (s.status === "finished" && prev.status !== "finished") { await loadWallets(); s.winner === "me" ? banner("ok", "You are the last one standing", "You won " + usd(s.prize_usd) + ". Balance " + usd(S.wallets[S.mode]) + ".") : s.eliminated_in_round ? banner("no", "You are out", "You were eliminated in round " + s.eliminated_in_round + ".") : banner("info", "Game ended", ""); }
+      else if (s.eliminated_in_round && !prev.eliminated_in_round) banner("no", "You are out", "You were eliminated in round " + s.eliminated_in_round + ". Lost " + usd(s.entry_fee_usd) + ".");
+      else if (s.current_round > prev.current_round && !s.eliminated_in_round && s.status === "live") banner("ok", "You survived round " + prev.current_round, s.alive + " players still standing.");
+    }
+    prev = s; const secs = s.round_ends_at ? Math.max(0, Math.ceil((new Date(s.round_ends_at) - Date.now()) / 1000)) : 0;
+    $("#pan").innerHTML = `<div class="row"><span class="tag">${esc(s.status)}</span><span class="m sm">${s.alive} of ${s.players} standing · Entry ${usd(s.entry_fee_usd)}</span></div>` +
+      (!s.joined ? (s.status === "open" ? `<p class="m">Join with ${usd(s.entry_fee_usd)} from your ${S.mode} balance. The game starts when enough players join.</p><button class="btn" id="jn">Join for ${usd(s.entry_fee_usd)}</button>` : '<p class="m">This game has already started.</p>') :
+       s.status === "open" ? '<h3 style="font-size:20px">You are in</h3><p class="m">Waiting for more players to join.</p>' :
+       s.status === "live" ? (s.eliminated_in_round ? `<h3 style="font-size:20px">You are out</h3><p class="m">Eliminated in round ${s.eliminated_in_round}.</p>` : `<div class="row"><span class="tag">Round ${s.current_round}</span><span class="tag">${secs}s left</span></div><div class="grid g2"><button class="btn up" data-d="up" ${s.called ? "disabled" : ""}>Up</button><button class="btn dn" data-d="down" ${s.called ? "disabled" : ""}>Down</button></div><p class="m xs" style="margin:0">${s.called ? "Call locked in. Waiting for the round to end." : "Call the next Bitcoin move. Be right to survive."}</p>`) :
+       `<h3 style="font-size:20px">${s.winner === "me" ? "You won " + usd(s.prize_usd) : "Game over"}</h3><p class="m">${s.winner === "me" ? "You were the last one standing." : "Thanks for playing."}</p><a class="btn" href="#/play/los">More games</a>`) + '<div class="err" id="er" role="alert"></div>';
+    const j = $("#jn"); if (j) j.onclick = async () => { try { await rpc("join_los", { p_game: id }); await loadWallets(); tick(); } catch (e) { $("#er").textContent = e.message; } };
+    document.querySelectorAll("#pan [data-d]").forEach(b => (b.onclick = async () => { try { await rpc("los_call", { p_game: id, p_direction: b.dataset.d }); tick(); } catch (e) { $("#er").textContent = e.message; } }));
+  };
+  await tick(); every(() => tick().catch(() => { }), 2000);
+}
+
+/* ---------- Wallet ---------- */
+async function walletView(el) {
+  let tab = "deposit";
+  const draw = async () => {
+    const rate = S.rate?.local_per_usd, cur = S.rate?.currency || "USD";
+    const [tx, pr] = await Promise.all([q(sb.from("transactions").select("*").order("created_at", { ascending: false }).limit(30)), q(sb.from("payment_requests").select("*").order("created_at", { ascending: false }).limit(10))]);
+    el.innerHTML = `<h1 style="font-size:30px">Wallet</h1>
+    <div class="grid g2"><div class="card"><div class="m sm">Demo balance</div><div class="big" style="font-size:38px">${usd(S.wallets.demo)}</div><div class="m xs">Practice funds. Not withdrawable.</div></div>
+    <div class="card"><div class="m sm">Real balance</div><div class="big" style="font-size:38px">${usd(S.wallets.real)}</div><div class="m xs">Deposit and withdraw from $5. ${esc(rateText())}.</div></div></div>
+    <div class="card col" style="max-width:640px"><div class="seg" id="tb"><button data-t="deposit" class="${tab === "deposit" ? "on" : ""}">Deposit</button><button data-t="withdraw" class="${tab === "withdraw" ? "on" : ""}">Withdraw</button></div>
+      <div><label for="am">Amount (USD, minimum $5)</label><input id="am" type="number" min="5" step="1" value="5"></div>
+      <div class="m sm" id="loc"></div>
+      <div><label for="me">Method</label><select id="me"><option value="mobile_money">Mobile money</option><option value="card">Card</option><option value="bank">Bank</option></select></div>
+      <button class="btn" id="go">${tab === "deposit" ? "Request deposit" : "Request withdrawal"}</button><div class="err" id="er" role="alert"></div><div id="res"></div></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Payment requests</h3><div class="scroll"><table><thead><tr><th>Type</th><th class="n">USD</th><th class="n">Local</th><th class="n">Rate locked</th><th>Status</th><th>When</th></tr></thead><tbody>${pr.length ? pr.map(p => `<tr><td>${esc(p.direction)}</td><td class="n">${usd(p.amount_usd)}</td><td class="n">${Number(p.local_amount).toLocaleString()} ${esc(p.local_currency)}</td><td class="n">${Number(p.fx_rate).toLocaleString()}</td><td><span class="tag ${p.status === "completed" ? "ok" : p.status === "failed" ? "no" : ""}">${esc(p.status)}</span></td><td>${when(p.created_at)}</td></tr>`).join("") : '<tr><td colspan="6" class="m">No requests yet.</td></tr>'}</tbody></table></div></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">History</h3><div class="scroll"><table><thead><tr><th>Type</th><th>Account</th><th class="n">Amount</th><th class="n">Balance</th><th>When</th></tr></thead><tbody>${tx.length ? tx.map(t => `<tr><td>${esc(String(t.type).replace(/_/g, " "))}</td><td>${esc(t.mode)}</td><td class="n" style="color:${num(t.amount_usd) >= 0 ? "var(--ok)" : "var(--bad)"}">${num(t.amount_usd) >= 0 ? "+" : ""}${usd(t.amount_usd)}</td><td class="n">${usd(t.balance_after)}</td><td>${when(t.created_at)}</td></tr>`).join("") : '<tr><td colspan="5" class="m">Nothing yet.</td></tr>'}</tbody></table></div></div>`;
+    const upd = () => { const a = num($("#am").value); $("#loc").textContent = rate ? `About ${(a * rate).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${cur} at today's rate. The rate is locked when you submit.` : "Today's rate has not been set yet."; };
+    $("#am").oninput = upd; upd();
+    $("#tb").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; draw(); } };
+    $("#go").onclick = async () => {
+      $("#er").textContent = ""; $("#go").disabled = true;
+      try {
+        const r = await rpc(tab === "deposit" ? "request_deposit" : "request_withdrawal", { p_amount_usd: num($("#am").value), p_method: $("#me").value });
+        await loadWallets();
+        const msg = tab === "deposit" ? `Deposit request received. Send ${Number(r.local_amount).toLocaleString()} ${esc(r.local_currency)} (rate ${Number(r.fx_rate).toLocaleString()}). Your real balance updates once the payment is confirmed. Reference: ${esc(String(r.request_id).slice(0, 8))}` : "Withdrawal request received. It will be paid out at the locked rate once approved.";
+        banner("info", tab === "deposit" ? "Deposit requested" : "Withdrawal requested", "We will confirm shortly.");
+        await draw(); $("#res").innerHTML = `<div class="tag" style="display:block;padding:12px;border-radius:12px;margin-top:6px;line-height:1.5">${msg}</div>`;
+      } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; }
+    };
+  };
+  await draw();
+}
+
+/* ---------- Referrals (view only + claim) ---------- */
+async function referralsView(el) {
+  const [link, rows] = await Promise.all([q(sb.from("referral_links").select("code,status,commission_rate").limit(1).maybeSingle()), q(sb.from("my_referrals").select("*").order("created_at", { ascending: false }))]);
+  const sum = s => rows.filter(r => r.status === s).reduce((a, r) => a + num(r.commission_usd), 0);
+  const url = link ? location.href.split("#")[0] + "#/join/" + link.code : null;
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">My referrals</h1><span class="tag">View only</span></div>
+  <div class="card col">${link ? `<div class="m sm">Your referral link</div><div class="row" style="justify-content:flex-start"><code style="word-break:break-all;border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:1">${esc(url)}</code><button class="btn o sm" id="cp">Copy</button></div>` : '<p class="m" style="margin:0">Referral links are issued by Battle Zone. You do not have one yet.</p>'}
+  <p class="m xs" style="margin:0">You earn 10% of a referred player's first deposit once they play a real game.</p></div>
+  <div class="grid g3"><div class="card"><div class="m sm">Pending</div><div class="big" style="font-size:28px">${usd(sum("pending"))}</div></div><div class="card"><div class="m sm">Available</div><div class="big" style="font-size:28px;color:var(--ok)">${usd(sum("available"))}</div></div><div class="card"><div class="m sm">Claimed</div><div class="big" style="font-size:28px">${usd(sum("claimed"))}</div></div></div>
+  <div class="card col" style="align-items:flex-start"><button class="btn" id="cl" ${sum("available") > 0 ? "" : "disabled"}>Claim earnings</button><div class="err" id="er"></div></div>
+  <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Referred players</h3><div class="scroll"><table><thead><tr><th>Joined</th><th class="n">First deposit</th><th class="n">Your commission</th><th>Status</th></tr></thead><tbody>${rows.length ? rows.map(r => `<tr><td>${when(r.created_at)}</td><td class="n">${r.first_deposit_usd ? usd(r.first_deposit_usd) : "None yet"}</td><td class="n">${usd(r.commission_usd)}</td><td><span class="tag ${r.status === "available" ? "ok" : ""}">${esc(r.status)}</span></td></tr>`).join("") : '<tr><td colspan="4" class="m">No referrals yet.</td></tr>'}</tbody></table></div></div>`;
+  const cp = $("#cp"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = "Copied"; } catch { cp.textContent = "Select and copy"; } };
+  $("#cl").onclick = async () => { try { const t = await rpc("claim_referral_earnings"); await loadWallets(); banner("ok", "Claimed " + usd(t), "Added to your real balance."); referralsView(el); } catch (e) { $("#er").textContent = e.message; } };
+}
+
+/* ---------- Account ---------- */
+async function accountView(el) {
+  const p = S.profile;
+  el.innerHTML = `<h1 style="font-size:30px">Account</h1>
+  <div class="grid g2" style="align-items:start"><div class="card col"><h3 style="font-size:18px">Profile</h3><div><div class="m sm">Username</div><b>${esc(p.username)}</b></div><div><div class="m sm">Email</div><b>${esc(S.user.email || p.email || "")}</b></div>
+   <div><label for="cu">Your currency (for deposits and withdrawals)</label><input id="cu" list="cl" value="${esc(p.local_currency || "USD")}" maxlength="3" style="text-transform:uppercase"><datalist id="cl"><option>USD</option><option>UGX</option><option>KES</option><option>TZS</option><option>NGN</option><option>GHS</option><option>ZAR</option><option>RWF</option></datalist></div>
+   <button class="btn" id="sc">Save currency</button><div class="err" id="e1"></div></div>
+  <div class="card col"><h3 style="font-size:18px">Safe play</h3>
+   <div><label for="dl">Weekly deposit limit (USD, leave empty for none)</label><input id="dl" type="number" min="5" step="1" value="${p.weekly_deposit_limit_usd ?? ""}"></div><button class="btn o" id="sl">Save limit</button>
+   <div><label for="xd">Take a break</label><select id="xd"><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option><option value="180">180 days</option></select></div>
+   <button class="btn o" id="sx">Start break</button>${p.self_excluded_until && new Date(p.self_excluded_until) > Date.now() ? `<p class="m sm" style="margin:0">On a break until ${when(p.self_excluded_until)}.</p>` : ""}<div class="err" id="e2"></div></div></div>`;
+  const done = async (id, fn, msg) => { try { await fn(); S.profile = await q(sb.from("profiles").select("*").eq("id", S.user.id).single()); S.rate = await rpc("get_today_rate").catch(() => null); banner("info", msg, ""); accountView(el); } catch (e) { $(id).textContent = e.message; } };
+  $("#sc").onclick = () => done("#e1", () => rpc("set_my_currency", { p_currency: $("#cu").value.trim().toUpperCase() }), "Currency saved");
+  $("#sl").onclick = () => done("#e2", () => rpc("set_deposit_limit", { p_limit: $("#dl").value === "" ? null : num($("#dl").value) }), "Limit saved");
+  $("#sx").onclick = () => done("#e2", () => rpc("self_exclude", { p_days: +$("#xd").value }), "Break started");
+}
+
+/* ---------- Admin ---------- */
+async function adminView(el) {
+  let tab = location.hash.split("/")[2] || "earnings";
+  const tabs = [["earnings", "Earnings"], ["links", "Referral links"], ["payments", "Payments"], ["games", "Games"], ["rate", "Daily rate"]];
+  el.innerHTML = `<div class="row"><div><h1 style="font-size:30px">Admin</h1><p class="m" style="margin:4px 0 0">Company figures. Players never see these.</p></div></div><div class="seg" id="at" style="overflow-x:auto">${tabs.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}" style="white-space:nowrap">${t}</button>`).join("")}</div><div id="ab" class="col" style="gap:20px"></div>`;
+  $("#at").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; history.replaceState(null, "", "#/admin/" + tab); $("#at").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); load(); } };
+  const ab = $("#ab"); const err = (id, e) => ($(id).textContent = e.message);
+  async function load() {
+    ab.innerHTML = '<p class="m">Loading...</p>';
+    try { await { earnings, links, payments, games, rate }[tab](); } catch (e) { ab.innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  }
+  async function earnings() {
+    const [d, w, m] = await Promise.all(["earnings_daily", "earnings_weekly", "earnings_monthly"].map(v => q(sb.from(v).select("*").order("period", { ascending: false }).limit(400))));
+    const cur = rows => { const p = rows.length ? rows[0].period : null; return rows.filter(r => r.period === p); };
+    const tot = rows => rows.reduce((a, r) => a + num(r.total_usd), 0);
+    const cd = cur(d), cw = cur(w), cm = cur(m);
+    const src = [...new Set([...cd, ...cw, ...cm].map(r => r.source))]; const val = (rows, s) => rows.filter(r => r.source === s).reduce((a, r) => a + num(r.total_usd), 0);
+    const days = [...new Set(d.map(r => r.period))].slice(0, 7).reverse(); const dayTot = days.map(p => tot(d.filter(r => r.period === p))); const mx = Math.max(1, ...dayTot.map(Math.abs));
+    ab.innerHTML = `<div class="grid g3"><div class="card"><div class="m sm">Today ${cd[0] ? "(" + cd[0].period + ")" : ""}</div><div class="big" style="font-size:32px">${usd(tot(cd))}</div></div><div class="card"><div class="m sm">This week</div><div class="big" style="font-size:32px">${usd(tot(cw))}</div></div><div class="card"><div class="m sm">This month</div><div class="big" style="font-size:32px">${usd(tot(cm))}</div></div></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:14px">Earnings, last 7 days</h3>${days.length ? `<div class="bar">${days.map((p, i) => `<div><span class="xs m">${usd(dayTot[i])}</span><i style="height:${Math.max(2, Math.abs(dayTot[i]) / mx * 120)}px"></i><span class="xs m">${esc(String(p).slice(5))}</span></div>`).join("")}</div>` : '<p class="m">No earnings recorded yet.</p>'}</div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Earnings by source</h3><div class="scroll"><table><thead><tr><th>Source</th><th class="n">Today</th><th class="n">This week</th><th class="n">This month</th></tr></thead><tbody>${src.map(s => `<tr><td>${esc(String(s).replace(/_/g, " "))}</td><td class="n">${usd(val(cd, s))}</td><td class="n">${usd(val(cw, s))}</td><td class="n">${usd(val(cm, s))}</td></tr>`).join("") || '<tr><td colspan="4" class="m">Nothing yet.</td></tr>'}<tr><td><b>Total</b></td><td class="n"><b>${usd(tot(cd))}</b></td><td class="n"><b>${usd(tot(cw))}</b></td><td class="n"><b>${usd(tot(cm))}</b></td></tr></tbody></table></div></div>`;
+  }
+  async function links() {
+    const rows = await q(sb.from("admin_referral_link_earnings").select("*"));
+    ab.innerHTML = `<div class="card col" style="max-width:560px"><h3 style="font-size:18px">Create a referral link</h3><div><label for="em">Member email (must already have an account)</label><input id="em" type="email"></div><div><label for="cr">Commission rate</label><input id="cr" type="number" min="0" max="1" step="0.01" value="0.10"></div><button class="btn" id="mk">Create link</button><div class="err" id="er"></div><div id="ok" class="m"></div></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Earnings per referral link</h3><div class="scroll"><table><thead><tr><th>Code</th><th>Assigned to</th><th class="n">Sign-ups</th><th class="n">Played</th><th class="n">First deposits</th><th class="n">Earned</th><th class="n">Claimed</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${rows.length ? rows.map(r => `<tr><td>${esc(r.code)}</td><td>${esc(r.assigned_to)}</td><td class="n">${r.sign_ups}</td><td class="n">${r.players_who_played}</td><td class="n">${usd(r.first_deposits_usd)}</td><td class="n">${usd(r.earned_usd)}</td><td class="n">${usd(r.claimed_usd)}</td><td class="n">${usd(r.owed_usd)}</td><td><span class="tag ${r.status === "active" ? "ok" : ""}">${esc(r.status)}</span></td></tr>`).join("") : '<tr><td colspan="9" class="m">No links yet.</td></tr>'}</tbody></table></div></div>`;
+    $("#mk").onclick = async () => { try { const c = await rpc("create_referral_link", { p_member_email: $("#em").value.trim(), p_commission_rate: num($("#cr").value) }); $("#ok").textContent = "Created link code " + c; load(); } catch (e) { err("#er", e); } };
+  }
+  async function payments() {
+    const rows = await q(sb.from("payment_requests").select("*").eq("status", "pending").order("created_at"));
+    const ids = [...new Set(rows.map(r => r.user_id))]; const ps = ids.length ? await q(sb.from("profiles").select("id,username,email").in("id", ids)) : []; const nm = id => { const p = ps.find(x => x.id === id); return p ? p.username + " (" + p.email + ")" : id.slice(0, 8); };
+    ab.innerHTML = `<div class="card"><h3 style="font-size:18px;margin-bottom:6px">Pending deposits and withdrawals</h3><p class="m sm" style="margin-top:0">Confirm a deposit only after the money has reached you. Withdrawals: send the money first, then confirm.</p><div class="scroll"><table><thead><tr><th>Player</th><th>Type</th><th class="n">USD</th><th class="n">Local at locked rate</th><th>Method</th><th>Provider reference</th><th></th></tr></thead><tbody>${rows.length ? rows.map(r => `<tr><td>${esc(nm(r.user_id))}</td><td>${esc(r.direction)}</td><td class="n">${usd(r.amount_usd)}</td><td class="n">${Number(r.local_amount).toLocaleString()} ${esc(r.local_currency)}</td><td>${esc(r.method)}</td><td><input data-ref="${r.id}" placeholder="Transaction ID" style="min-height:36px;min-width:140px"></td><td style="white-space:nowrap"><button class="btn sm" data-ok="${r.id}" data-dir="${r.direction}">Confirm</button> <button class="btn o sm" data-no="${r.id}" data-dir="${r.direction}">Reject</button></td></tr>`).join("") : '<tr><td colspan="7" class="m">Nothing waiting.</td></tr>'}</tbody></table></div><div class="err" id="er"></div></div>`;
+    ab.querySelectorAll("[data-ok]").forEach(b => (b.onclick = async () => { try { await rpc(b.dataset.dir === "deposit" ? "complete_deposit" : "complete_withdrawal", { p_request: b.dataset.ok, p_provider_ref: ab.querySelector(`[data-ref="${b.dataset.ok}"]`).value.trim() || null }); load(); } catch (e) { err("#er", e); } }));
+    ab.querySelectorAll("[data-no]").forEach(b => (b.onclick = async () => { try { await rpc(b.dataset.dir === "deposit" ? "fail_deposit" : "fail_withdrawal", { p_request: b.dataset.no }); load(); } catch (e) { err("#er", e); } }));
+  }
+  async function games() {
+    const [ts, ls] = await Promise.all([q(sb.from("tournaments").select("*").order("created_at", { ascending: false }).limit(15)), q(sb.from("los_games").select("*").order("created_at", { ascending: false }).limit(15))]);
+    ab.innerHTML = `<div class="grid g2" style="align-items:start"><div class="card col"><h3 style="font-size:18px">New tournament</h3><div><label for="tn">Name</label><input id="tn" value="Daily Cup"></div><div><label for="tf">Entry fee</label><select id="tf"><option>2</option><option selected>5</option><option>10</option></select></div><div><label for="th">Runs for (hours)</label><input id="th" type="number" min="1" value="24"></div><button class="btn" id="ct">Create tournament</button><div class="err" id="e1"></div></div>
+    <div class="card col"><h3 style="font-size:18px">New Last One Standing game</h3><p class="m sm" style="margin:0">Entry fee is $2.</p><button class="btn" id="cl">Create game</button><div class="err" id="e2"></div></div></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Tournaments</h3><div class="scroll"><table><tbody>${ts.map(t => `<tr><td>${esc(t.name)}</td><td>${usd(t.entry_fee_usd)}</td><td><span class="tag">${esc(t.status)}</span></td><td>${t.ends_at ? when(t.ends_at) : ""}</td><td>${t.status !== "finished" ? `<button class="btn o sm" data-ft="${t.id}">Finish and pay prizes</button>` : ""}</td></tr>`).join("") || '<tr><td class="m">None yet.</td></tr>'}</tbody></table></div></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Last One Standing</h3><div class="scroll"><table><tbody>${ls.map(g => `<tr><td>${usd(g.entry_fee_usd)}</td><td><span class="tag">${esc(g.status)}</span></td><td>Round ${g.current_round}</td><td>${g.status === "open" ? `<button class="btn o sm" data-sl="${g.id}">Start now</button>` : ""}${g.status !== "finished" ? ` <button class="btn o sm" data-fl="${g.id}">End</button>` : ""}</td></tr>`).join("") || '<tr><td class="m">None yet.</td></tr>'}</tbody></table></div></div>`;
+    $("#ct").onclick = async () => { try { await q(sb.from("tournaments").insert({ name: $("#tn").value.trim(), entry_fee_usd: num($("#tf").value), status: "open", starts_at: new Date().toISOString(), ends_at: new Date(Date.now() + num($("#th").value) * 3600e3).toISOString() })); load(); } catch (e) { err("#e1", e); } };
+    $("#cl").onclick = async () => { try { await q(sb.from("los_games").insert({ entry_fee_usd: 2, status: "open" })); load(); } catch (e) { err("#e2", e); } };
+    ab.querySelectorAll("[data-ft]").forEach(b => (b.onclick = async () => { try { await rpc("finish_tournament", { p_tournament: b.dataset.ft }); load(); } catch (e) { err("#e1", e); } }));
+    ab.querySelectorAll("[data-sl]").forEach(b => (b.onclick = async () => { try { await rpc("start_los_game", { p_game: b.dataset.sl }); load(); } catch (e) { err("#e2", e); } }));
+    ab.querySelectorAll("[data-fl]").forEach(b => (b.onclick = async () => { try { await rpc("finish_los", { p_game: b.dataset.fl }); load(); } catch (e) { err("#e2", e); } }));
+  }
+  async function rate() {
+    const rows = await q(sb.from("daily_rates").select("*").order("rate_date", { ascending: false }).order("created_at", { ascending: false }).limit(15));
+    ab.innerHTML = `<div class="card col" style="max-width:520px"><h3 style="font-size:18px">Set today's dollar rate</h3><div><label for="rc">Currency code</label><input id="rc" value="UGX" maxlength="3" style="text-transform:uppercase"></div><div><label for="rv">Local currency for 1 USD</label><input id="rv" type="number" step="0.01" min="0"></div><button class="btn" id="sr">Update rate</button><div class="err" id="er"></div><p class="m xs" style="margin:0">Every deposit and withdrawal today uses this rate. The rate is locked on each request when it is made.</p></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Recent rates</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Currency</th><th class="n">Per 1 USD</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.rate_date}</td><td>${esc(r.currency)}</td><td class="n">${Number(r.local_per_usd).toLocaleString()}</td></tr>`).join("") || '<tr><td colspan="3" class="m">No rates set yet.</td></tr>'}</tbody></table></div></div>`;
+    $("#sr").onclick = async () => { try { await rpc("set_daily_rate", { p_currency: $("#rc").value.trim().toUpperCase(), p_local_per_usd: num($("#rv").value) }); S.rate = await rpc("get_today_rate").catch(() => S.rate); banner("info", "Rate updated", ""); load(); } catch (e) { err("#er", e); } };
+  }
+  load();
+}
+
+/* ---------- boot ---------- */
+(async function boot() {
+  try { await loadMe(); } catch (e) { console.error(e); }
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === "SIGNED_IN" && session?.user?.id !== S.user?.id || ev === "SIGNED_OUT") setTimeout(async () => { try { await loadMe(); } catch { } if (ev === "SIGNED_IN" && /^#\/(login|signup)?$|^$/.test(location.hash)) location.hash = "#/play"; route(); }, 0);
+  });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
