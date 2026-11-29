@@ -16,6 +16,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;min-height:100vh}
 h1,h2,h3,.lg{font-family:var(--f-head);letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -397,38 +398,67 @@ async function upDown(el, my) {
 
 /* ---------- Matches and Differ ---------- */
 async function matches(el, my) {
-  let pick = null, busy = false;
+  let pick = null, busy = false, auto = false, hold = 0, shown = -1, mode = "manual", achoice = "match";
   el.innerHTML = `<div class="gm">${gtabs("md")}
-  <div class="card col"><div class="row"><b style="font-size:15px">Last result</b><span class="m xs">Live cursor &#9660; &middot; same for every player</span></div>
+  <div class="card col"><div class="row"><b style="font-size:15px">Live cursor</b><span class="m xs">&#9660; same for every player</span></div>
     <div class="strip" id="sp">${[...Array(10).keys()].map(i => `<div class="sc"><span>${i}</span><em></em></div>`).join("")}</div></div>
-  <div class="card col">${amountBox()}
-    <div class="row"><b class="xs m" style="letter-spacing:.08em">PICK DIGIT</b><span class="tag" id="pk">None</span></div>
-    <div class="digits" id="dg">${[...Array(10).keys()].map(i => `<button class="dg" data-n="${i}" aria-label="Number ${i}">${i}</button>`).join("")}</div>
-    <div class="grid g2"><button class="mb mt" id="bm"><b>Match</b><span class="pc">+50%</span><span id="wm"></span></button><button class="mb mdf" id="bd"><b>Differ</b><span class="pc">+20%</span><span id="wd"></span></button></div>
+  <div class="card col"><div class="seg" id="md"><button data-m="auto">Auto</button><button data-m="manual" class="on">Manual</button></div>
+    <div class="col" id="cfg">${amountBox()}
+      <div class="row"><b class="xs m" style="letter-spacing:.08em">PICK DIGIT</b><span class="tag" id="pk">None</span></div>
+      <div class="digits" id="dg">${[...Array(10).keys()].map(i => `<button class="dg" data-n="${i}" aria-label="Number ${i}">${i}</button>`).join("")}</div>
+      <div id="autocfg" hidden class="col"><div><div class="xs m" style="letter-spacing:.08em;margin-bottom:6px">AUTO PLAYS</div><div class="seg" id="ac"><button data-c="match" class="on">Match</button><button data-c="differ">Differ</button></div></div>
+        <div class="grid g2"><div><label for="ar">Rounds (1 to 20)</label><input id="ar" type="number" min="1" max="20" step="1" value="10"></div><div><label for="al">Stop if I lose (USD)</label><input id="al" type="number" min="1" step="1" value="10"></div></div></div></div>
+    <div class="grid g2" id="mbtns"><button class="mb mt" id="bm"><b>Match</b><span class="pc">+50%</span><span id="wm"></span></button><button class="mb mdf" id="bd"><b>Differ</b><span class="pc">+20%</span><span id="wd"></span></button></div>
+    <div id="autobtn" hidden class="col"><button class="btn" id="as" style="min-height:52px">Start auto play</button><div class="m sm" id="astat"></div></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div>
-    <p class="m xs" style="margin:0">Match wins if the cursor lands on your digit. Differ wins if it lands on any other digit. The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 3 to 7 of the 10 digits also get a hidden red circle. A red circle always loses, even if the cursor is on it, so most rounds are lost even with perfect timing. No timer: play at your own pace.</p></div>
+    <p class="m xs" style="margin:0">The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 3 to 7 of the 10 digits also get a hidden red circle. A red circle always loses, even if the cursor is on it, so most rounds are lost even with perfect timing. No timer: play at your own pace.</p>
+    <p class="m xs" style="margin:0"><b>Auto:</b> the site taps for you, one round at a time, for the number of rounds you choose. On Match it waits until the cursor is on your digit. It stops if you reach your loss limit, run low on balance, or press Stop. Auto only runs while this page is open.</p></div>
   <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
   const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
-  const pot = () => { const s = num($("#st").value); $("#wm").textContent = "Win " + usd(s * 0.5); $("#wd").textContent = "Win " + usd(s * 0.2); }; wireAmount(pot); pot();
+  const pot = () => { const v = num($("#st").value); $("#wm").textContent = "Win " + usd(v * 0.5); $("#wd").textContent = "Win " + usd(v * 0.2); }; wireAmount(pot); pot();
   recentRounds("matches_and_differ", $("#rec"));
-  let hold = 0, shown = -1;
   const showCur = n => { shown = n; if (busy || Date.now() < hold) return; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur", "red")); if (n >= 0) cells[n].classList.add("cur"); };
   const follow = async () => { if (!live(my)) return; let wait = 1200; try { const c = await rpc("cursor_now"); showCur(c.digit); wait = Math.max(120, num(c.ms_left) + 25); } catch { } if (live(my)) setTimeout(follow, wait); };
   follow(); every(() => { if (!busy && Date.now() >= hold && shown >= 0) showCur(shown); }, 500);
-  $("#dg").onclick = e => { const b = e.target.closest(".dg"); if (!b || busy) return; pick = +b.dataset.n; $("#pk").textContent = pick; $("#pk").className = "tag ok"; $("#dg").querySelectorAll(".dg").forEach(x => x.classList.toggle("pick", x === b)); };
-  const play = async choice => {
-    $("#er").textContent = ""; if (pick === null) return ($("#er").textContent = "Pick a digit first."); if (busy) return;
-    busy = true; $("#bm").disabled = $("#bd").disabled = true; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur", "red"));
+  $("#dg").onclick = e => { const b = e.target.closest(".dg"); if (!b || busy || auto) return; pick = +b.dataset.n; $("#pk").textContent = pick; $("#pk").className = "tag ok"; $("#dg").querySelectorAll(".dg").forEach(x => x.classList.toggle("pick", x === b)); };
+  const round = async (choice, stake) => {
+    busy = true; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur", "red")); let r = null;
     try {
-      const r = await rpc("play_matches_differ_v2", { p_mode: S.mode, p_stake: num($("#st").value), p_pick: pick, p_choice: choice });
+      r = await rpc("play_matches_differ_v2", { p_mode: S.mode, p_stake: stake, p_pick: pick, p_choice: choice });
       cells.forEach((c, i) => { if (r.red_circles.includes(i)) c.classList.add("red"); });
-      await sleep(900); if (!live(my)) return; cells[r.cursor].classList.add("cur"); await sleep(500); await loadWallets(); bal();
+      await sleep(900); if (!live(my)) return r; cells[r.cursor].classList.add("cur"); await sleep(500); await loadWallets(); bal();
       hold = Date.now() + 1800; if (r.won) won(num(r.profit_usd), num(r.stake_usd) + num(r.profit_usd)); else lost(num(r.stake_usd));
       recentRounds("matches_and_differ", $("#rec"));
-    } catch (e) { $("#er").textContent = e.message; }
-    busy = false; if (live(my)) $("#bm").disabled = $("#bd").disabled = false;
+    } catch (e) { $("#er").textContent = e.message; r = null; }
+    busy = false; return r;
+  };
+  const play = async choice => {
+    $("#er").textContent = ""; if (pick === null) return ($("#er").textContent = "Pick a digit first."); if (busy) return;
+    $("#bm").disabled = $("#bd").disabled = true; await round(choice, num($("#st").value)); if (live(my)) $("#bm").disabled = $("#bd").disabled = false;
   };
   $("#bm").onclick = () => play("match"); $("#bd").onclick = () => play("differ");
+  $("#md").onclick = e => { const b = e.target.closest("button"); if (!b || auto) return; mode = b.dataset.m; $("#md").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); const A = mode === "auto"; $("#autocfg").hidden = !A; $("#autobtn").hidden = !A; $("#mbtns").hidden = A; };
+  $("#ac").onclick = e => { const b = e.target.closest("button"); if (!b || auto) return; achoice = b.dataset.c; $("#ac").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  const lock = on => { $("#cfg").style.pointerEvents = on ? "none" : ""; $("#cfg").style.opacity = on ? ".6" : ""; $("#md").style.pointerEvents = on ? "none" : ""; };
+  $("#as").onclick = async () => {
+    if (auto) { auto = false; $("#as").textContent = "Stopping..."; return; }
+    $("#er").textContent = ""; if (pick === null) return ($("#er").textContent = "Pick a digit first.");
+    const total = Math.min(20, Math.max(1, Math.round(num($("#ar").value)))), stake = num($("#st").value), limit = Math.max(1, num($("#al").value)), choice = achoice;
+    auto = true; lock(true); $("#as").textContent = "Stop"; $("#as").classList.add("o"); let n = 0, net = 0, why = "Finished all rounds";
+    const status = t => ($("#astat").textContent = t);
+    while (auto && live(my) && n < total) {
+      if (S.wallets[S.mode] < stake) { why = "Stopped: balance too low"; break; }
+      status("Round " + (n + 1) + " of " + total + " &middot; waiting for the cursor".replace("&middot;", "·") + " · Net " + (net >= 0 ? "+" : "") + usd(net));
+      while (auto && live(my) && (busy || Date.now() < hold || (choice === "match" ? shown !== pick : shown === pick))) await sleep(80);
+      if (!auto || !live(my)) { why = "Stopped"; break; }
+      const r = await round(choice, stake); if (!r) { why = "Stopped: " + ($("#er").textContent || "error"); break; }
+      n++; net += num(r.profit_usd); status("Round " + n + " of " + total + " · Net " + (net >= 0 ? "+" : "") + usd(net));
+      if (net <= -limit) { why = "Stopped: loss limit reached"; break; }
+      await sleep(1200);
+    }
+    if (!auto && why === "Finished all rounds") why = "Stopped";
+    auto = false; if (!live(my)) return; lock(false); $("#as").textContent = "Start auto play"; $("#as").classList.remove("o"); status(why + ". " + n + " round" + (n === 1 ? "" : "s") + " played. Net " + (net >= 0 ? "+" : "") + usd(net) + ".");
+  };
 }
 
 /* ---------- Tournaments ---------- */
