@@ -119,6 +119,7 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 
 /* Gem Duel board */
 .gh{align-items:flex-end}
+.snlb{width:100%;max-width:520px;margin:0 auto;display:block;border-radius:14px;background:#fff;border:1px solid var(--line)}.snlb .tk{transition:transform .6s ease}.dice{display:flex;gap:8px}.die{width:44px;height:44px;border-radius:10px;background:#fff;border:2px solid #1F2937;color:#111827;display:flex;align-items:center;justify-content:center;font:700 22px var(--f-head)}
 .gb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;background:#1B2340;padding:8px;border-radius:16px;width:100%;max-width:460px;margin:0 auto;touch-action:none;user-select:none}
 .gc{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:#252F52;padding:4px;cursor:pointer;transition:transform .18s ease,background .15s}
 .gc svg{width:100%;height:100%;display:block;pointer-events:none}
@@ -171,6 +172,7 @@ const I = {
   trend: '<path d="M3 17l6-6 4 4 8-8M14 7h7v7"/>', hash: '<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
   cup: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>',
   duo: '<path d="M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M20 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6"/>',
+  dice: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2"/><circle cx="16" cy="8" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="8" cy="16" r="1.2"/><circle cx="16" cy="16" r="1.2"/>',
   gem: '<path d="M6 3h12l4 6-10 12L2 9zM2 9h20M9 3l-2 6 5 12 5-12-2-6"/>', fire: '<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 1-9z"/>',
   ok: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
   no: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
@@ -220,7 +222,8 @@ async function route() {
   if (!S.profile?.age_confirmed_at) return view(my, ageGate);
   const map = { play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
   let fn = map[a] || playHome, arg = [b, c];
-  if (a === "play" && b) fn = { updown: upDown, matches: matches, tournaments: tournaments, duels: duels, los: los, gems: gemsHome }[b] || playHome;
+  if (a === "play" && b) fn = { updown: upDown, matches: matches, tournaments: tournaments, duels: duels, los: los, gems: gemsHome, snl: snlHome }[b] || playHome;
+  if (a === "play" && b === "snl" && c) fn = snlRoom;
   if (a === "play" && b === "gems" && c) fn = c === "practice" ? gemPractice : gemRoom;
   if (a === "play" && b === "tournaments" && c) fn = tournamentRoom;
   if (a === "play" && b === "los" && c) fn = losRoom;
@@ -262,8 +265,8 @@ function publicHome(el) {
     <svg viewBox="0 0 420 120" width="100%" aria-hidden="true"><polyline fill="none" stroke="#7C6CFF" stroke-width="2.5" stroke-linejoin="round" points="0,88 40,80 80,86 120,62 160,68 200,48 240,58 280,36 320,50 360,28 420,34"/><circle cx="420" cy="34" r="4" fill="#7C6CFF"/></svg>
     <div class="grid g2" style="margin:12px 0"><span class="btn up">Up</span><span class="btn dn">Down</span></div>
     <div class="bn ok" style="box-shadow:none;animation:none;max-width:none">${I.ok}<div><b>You won $0.40</b><span>$1.40 returned.</span></div></div></div></section>
-  <section class="w" style="padding-bottom:64px"><h2 style="font-size:34px">Six ways to play</h2><p class="m" style="margin:8px 0 24px">From 30-second calls to last-one-standing survival.</p>
-    <div class="grid g3">${g(I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.gem, "Gem Duel", "Match gems against another player, or practise alone.", "From $1")}${g(I.fire, "Last One Standing", "Survive every round to win.", "Entry $2")}</div></section>
+  <section class="w" style="padding-bottom:64px"><h2 style="font-size:34px">Seven ways to play</h2><p class="m" style="margin:8px 0 24px">From 30-second calls to last-one-standing survival.</p>
+    <div class="grid g3">${g(I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.gem, "Gem Duel", "Match gems against another player, or practise alone.", "From $1")}${g(I.dice, "Snakes and Ladders", "Race another player to square 100.", "From $1 each")}${g(I.fire, "Last One Standing", "Survive every round to win.", "Entry $2")}</div></section>
   <section class="w" style="padding-bottom:64px"><div class="card grid g3" style="gap:24px"><div><h3 style="font-size:16px">18+ only</h3><p class="m sm" style="margin:6px 0 0">You confirm your age when you join.</p></div><div><h3 style="font-size:16px">Your limits</h3><p class="m sm" style="margin:6px 0 0">Weekly deposit limits and self-exclusion breaks.</p></div><div><h3 style="font-size:16px">Clear results</h3><p class="m sm" style="margin:6px 0 0">A won or lost notice after every round.</p></div></div></section>
   <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><span>Battle Zone. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
 }
@@ -322,7 +325,7 @@ async function playHome(el) {
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Choose a game</h1>
   <p class="m" style="margin:-8px 0 0">${S.mode === "demo" ? "You are on the demo balance. Switch to Real above when you have deposited." : "You are playing with real balance."} ${btc ? "Live Bitcoin price: <b>$" + Number(btc).toLocaleString() + "</b>." : ""}</p>
-  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +20% on Match, +10% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
+  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +20% on Match, +10% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
 }
 
 /* ---------- shared game-screen pieces ---------- */
@@ -680,6 +683,66 @@ async function gemRoom(el, my, [, id]) {
     if (phase === "play" && ui && G) { const left = Math.max(0, Math.ceil((new Date(G.deadline_at) - Date.now()) / 1000)); ui.setTime(Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0")); if (left === 0 && !ui.isDone()) ui.finish(); }
   };
   await tick(); every(() => tick().catch(() => { }), 2000); every(() => { if (phase === "play" && ui && G) { const left = Math.max(0, Math.ceil((new Date(G.deadline_at) - Date.now()) / 1000)); ui.setTime(Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0")); } }, 1000);
+}
+
+/* ---------- Snakes and Ladders duel (server rolls the dice) ---------- */
+const SNL_JUMPS = { 2: 38, 7: 14, 8: 31, 15: 26, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 78: 98, 87: 94, 16: 6, 46: 25, 49: 11, 62: 19, 64: 60, 74: 53, 89: 68, 92: 88, 95: 75, 99: 80 };
+const snlXY = n => { if (n <= 0) return [-4, 104]; const r = Math.floor((n - 1) / 10), c = r % 2 === 0 ? (n - 1) % 10 : 9 - (n - 1) % 10; return [c * 10 + 5, 95 - r * 10]; };
+function snlBoardSvg() {
+  let cells = "", lines = "";
+  for (let n = 1; n <= 100; n++) { const [x, y] = snlXY(n), r = Math.floor((n - 1) / 10); cells += `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${(n + r) % 2 ? "#F4EEDD" : "#E3EEDC"}"/><text x="${x - 4.4}" y="${y - 2.6}" font-size="2.7" fill="#6B7280">${n}</text>`; }
+  for (const [a, b] of Object.entries(SNL_JUMPS)) {
+    const [x1, y1] = snlXY(+a), [x2, y2] = snlXY(b), up = b > +a;
+    if (up) { const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L * 1.6, ny = dx / L * 1.6; lines += `<g stroke="#A16207" stroke-width=".9" stroke-linecap="round"><line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}"/>${[0.2, 0.4, 0.6, 0.8].map(t => `<line x1="${x1 + nx + dx * t}" y1="${y1 + ny + dy * t}" x2="${x1 - nx + dx * t}" y2="${y1 - ny + dy * t}" stroke-width=".7"/>`).join("")}</g>`; }
+    else { const mx = (x1 + x2) / 2 + (y2 - y1) * 0.18, my = (y1 + y2) / 2 - (x2 - x1) * 0.18; lines += `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><circle cx="${x1}" cy="${y1}" r="1.7" fill="#DC2626"/>`; }
+  }
+  return `<svg viewBox="0 0 100 100" class="snlb" role="img" aria-label="Snakes and ladders board">${cells}${lines}<g id="tk-opp" class="tk"><circle r="2.8" fill="#F59E0B" stroke="#fff" stroke-width=".7"/></g><g id="tk-me" class="tk"><circle r="2.8" fill="#4F46E5" stroke="#fff" stroke-width=".7"/></g></svg>`;
+}
+async function snlHome(el) {
+  const cur = await rpc("my_snl_game"); if (cur) { location.hash = "#/play/snl/" + cur; return; }
+  el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Snakes and Ladders</h1><a class="btn o sm" href="#/play">All games</a></div>
+  <div class="card col"><h3 style="font-size:18px">Race another player to 100</h3><p class="m sm" style="margin:0">You and a random player take turns rolling two dice. Ladders lift you up, snakes drop you down. First to reach square 100 wins 1.7x the stake. The server rolls the dice, so nobody can cheat. If you do not roll within 20 seconds, the dice roll for you. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div></div>`;
+  wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")";
+  $("#go").onclick = async () => { $("#er").textContent = ""; $("#go").disabled = true; try { const r = await rpc("join_snl_duel", { p_mode: S.mode, p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/snl/" + r.game_id; } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; } };
+}
+async function snlRoom(el, my, [, id]) {
+  let phase = "", stopped = false, shownN = null, rolling = false, S0 = null, dl = 0; const queue = []; let pumping = false;
+  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Snakes and Ladders</h1><a class="btn o sm" href="#/play/snl">Back</a></div><div class="gm" id="gmx"><div class="card m">Loading...</div></div>`;
+  const host = $("#gmx"), card = h => (host.innerHTML = `<div class="card col">${h}</div>`);
+  const place = (who, n) => { const t = $("#tk-" + who); if (!t) return; const [x, y] = snlXY(n), o = who === "me" ? -1.2 : 1.2; t.style.transform = `translate(${x + o}px,${y}px)`; };
+  const evText = (e, me) => { const who = e.by === me ? "You" : esc(S0?.opp_name || "Opponent"); return `${who} rolled <b>${e.d1} + ${e.d2}</b> and moved to ${e.land}${e.kind === "ladder" ? ` &mdash; a ladder up to <b>${e.to}</b>!` : e.kind === "snake" ? ` &mdash; a snake down to <b>${e.to}</b>!` : "."}`; };
+  const pump = async () => {
+    if (pumping) return; pumping = true;
+    while (queue.length && live(my)) { const e = queue.shift(), mine = e.by === S0.me, who = mine ? "me" : "opp";
+      place(who, e.land); $("#dice").innerHTML = `<span class="die">${e.d1}</span><span class="die">${e.d2}</span>`; $("#evl").innerHTML = evText(e, S0.me) + "<br>" + ($("#evl").dataset.prev || ""); $("#evl").dataset.prev = evText(e, S0.me);
+      if (e.to !== e.land) { await sleep(750); place(who, e.to); }
+      await sleep(650); }
+    pumping = false;
+  };
+  const board = s => {
+    host.innerHTML = `<div class="card col"><div class="row"><span class="tag">vs ${esc(s.opp_name || "Opponent")}</span><span class="tag">Stake ${usd(s.stake_usd)} &middot; ${esc(s.mode)}</span><span class="tag" style="margin-left:auto"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4F46E5;vertical-align:-1px"></i> You &nbsp;<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#F59E0B;vertical-align:-1px"></i> Opponent</span></div>
+      ${snlBoardSvg()}<div class="row"><div id="dice" class="dice"></div><div class="col" style="gap:4px;flex:1;min-width:0"><div id="turn" style="font-weight:700"></div><div class="m xs" id="evl"></div></div></div>
+      <button class="btn" id="rl" style="min-height:52px">Roll the dice</button><div class="err" id="er" role="alert"></div></div>`;
+    place("me", s.my_pos); place("opp", s.opp_pos); shownN = s.roll_no;
+    $("#rl").onclick = async () => { if (rolling) return; rolling = true; $("#rl").disabled = true; try { await rpc("snl_roll", { p_game: id }); } catch (e) { $("#er").textContent = e.message; } rolling = false; tick(); };
+    (s.log || []).slice(-3).forEach(e => { $("#evl").dataset.prev = evText(e, s.me) + "<br>" + ($("#evl").dataset.prev || ""); }); $("#evl").innerHTML = $("#evl").dataset.prev || "";
+  };
+  const turnUI = () => { if (phase !== "live" || !S0) return; const left = Math.max(0, Math.ceil((dl - Date.now()) / 1000)); $("#turn").textContent = S0.my_turn ? "Your turn · " + left + "s" : (S0.opp_name || "Opponent") + " is rolling · " + left + "s"; $("#rl").disabled = !S0.my_turn || rolling; };
+  const draw = s => {
+    if (phase === "waiting") { card(`<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(s.stake_usd)} (${esc(s.mode)}). The game starts as soon as someone joins.</p><button class="btn o" id="cx">Cancel and refund</button><div class="err" id="er"></div>`); $("#cx").onclick = async () => { try { await rpc("cancel_snl_duel", { p_game: id }); await loadWallets(); location.hash = "#/play/snl"; } catch (e) { $("#er").textContent = e.message; } }; }
+    else if (phase === "live") { S0 = s; board(s); }
+    else if (phase === "finished") {
+      loadWallets(); const st = num(s.stake_usd), pay = num(s.payout_usd);
+      if (s.winner === "me") banner("ok", "You won " + usd(pay - st), usd(pay) + " returned. Balance " + usd(S.wallets[S.mode]) + "."); else banner("no", "You lost " + usd(st), "Balance " + usd(S.wallets[S.mode]) + ".");
+      card(`<h3 style="font-size:22px">${s.winner === "me" ? "You reached 100 first" : "Your opponent reached 100 first"}</h3><p class="m">${s.winner === "me" ? "You won " + usd(pay) + "." : "Better luck next time."}</p><a class="btn" href="#/play/snl">Play again</a>`);
+    } else if (phase === "cancelled") card(`<h3 style="font-size:20px">Game cancelled</h3><p class="m">Your stake was returned.</p><a class="btn" href="#/play/snl">Back</a>`);
+  };
+  const tick = async () => {
+    if (stopped) return; const s = await rpc("snl_state", { p_game: id }); if (!live(my)) return;
+    if (s.status !== phase) { const was = phase; phase = s.status; if (phase === "finished" && was === "live") { S0 = s; const fresh = (s.log || []).filter(e => e.n > shownN); fresh.forEach(e => queue.push(e)); shownN = s.roll_no; await pump(); } draw(s); if (phase === "finished" || phase === "cancelled") stopped = true; if (phase !== "live") return; }
+    if (phase === "live") { S0 = s; dl = new Date(s.turn_deadline).getTime(); const fresh = (s.log || []).filter(e => e.n > shownN); if (fresh.length) { fresh.forEach(e => queue.push(e)); shownN = s.roll_no; pump().then(() => { if (live(my) && phase === "live") { place("me", S0.my_pos); place("opp", S0.opp_pos); } }); } turnUI(); }
+  };
+  await tick(); every(() => tick().catch(() => { }), 1500); every(turnUI, 500);
 }
 
 /* ---------- Wallet ---------- */
