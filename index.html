@@ -96,9 +96,10 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 .mb b{font:700 20px var(--f-head)}.mb span{font-size:13px;opacity:.9}.mb .pc{position:absolute;right:14px;top:14px;font-weight:600;font-size:14px}.mb:disabled{opacity:.5;cursor:not-allowed}
 .mt{background:#238636}.mdf{background:#C62828}.up2{background:#238636}.dn2{background:#C62828}
 .strip{display:flex;gap:6px}.sc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.sc span{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.sc span{width:100%;max-width:34px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.mdtoast{display:flex;gap:10px;align-items:center;justify-content:center;padding:9px 14px;border-radius:12px;font-size:14px}.mdtoast.w{background:#E3F4E6;color:#17692A}.mdtoast.l{background:#FDE7EC;color:#C0143C}.mdtoast[hidden]{display:none}
 .sc.red span{border:2.5px solid #9CA3AF;background:transparent;color:inherit}.sc.cur span{box-shadow:0 0 0 3px var(--ok)}
-.sc em{font-style:normal;font-size:11px;color:var(--ok);height:14px}.sc.cur em::before{content:"\25BC"}
+.sc em{font-style:normal;font-size:10px;color:var(--muted);height:14px}.sc.cur span{background:var(--accent);color:#fff;border-color:var(--accent)}.sc.cur em{color:var(--text);font-weight:700}
 @media (max-width:560px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* light trading-panel look for the two quick games */
@@ -411,8 +412,8 @@ async function upDown(el, my) {
 async function matches(el, my) {
   let pick = null, busy = false, auto = false, hold = 0, shown = -1, mode = "manual", achoice = "match";
   el.innerHTML = `<div class="gm">${gtabs("md")}
-  <div class="card col"><div class="row"><b style="font-size:15px">Live cursor</b><span class="m xs">&#9660; same for every player</span></div>
-    <div class="strip" id="sp">${[...Array(10).keys()].map(i => `<div class="sc"><span>${i}</span><em></em></div>`).join("")}</div></div>
+  <div class="card col"><div class="row"><span class="tag" id="chip"></span><span class="m xs">Live cursor &middot; same for every player</span></div><div class="mdtoast" id="mdt" hidden></div>
+    <div class="strip" id="sp">${[...Array(10).keys()].map(i => `<div class="sc"><span>${i}</span><em>0.0%</em></div>`).join("")}</div></div>
   <div class="card col"><div class="seg" id="md"><button data-m="auto">Auto</button><button data-m="manual" class="on">Manual</button></div>
     <div class="col" id="cfg">${amountBox()}
       <div class="row"><b class="xs m" style="letter-spacing:.08em">PICK DIGIT</b><span class="tag" id="pk">None</span></div>
@@ -425,11 +426,13 @@ async function matches(el, my) {
     <p class="m xs" style="margin:0">The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 5 to 7 of the 10 digits also get a hidden grey ring. A digit with a grey ring always loses, even if the cursor is on it, so most rounds are lost even with perfect timing. No timer: play at your own pace.</p>
     <p class="m xs" style="margin:0"><b>Auto:</b> the site taps for you, one round at a time, for the number of rounds you choose. On Match it waits until the cursor is on your digit. It stops if you reach your loss limit, run low on balance, or press Stop. Auto only runs while this page is open.</p></div>
   <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
-  const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
-  const pot = () => { const v = num($("#st").value); $("#wm").textContent = "Win " + usd(v * 0.5); $("#wd").textContent = "Win " + usd(v * 0.2); }; wireAmount(pot); pot();
+  const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"; $("#chip").textContent = (S.mode === "demo" ? "PRACTICE " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
+  const hist = []; const pcts = () => { const cs = [...$("#sp").querySelectorAll(".sc em")]; cs.forEach((e, i) => (e.textContent = hist.length ? (hist.filter(x => x === i).length * 100 / hist.length).toFixed(1) + "%" : "0.0%")); };
+  let tt = 0; const toast = (ok, label, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>" + label + "</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
+  const pot = () => { const v = num($("#st").value); $("#wm").textContent = (v * 1.5).toFixed(2) + " USD"; $("#wd").textContent = (v * 1.2).toFixed(2) + " USD"; }; wireAmount(pot); pot();
   recentRounds("matches_and_differ", $("#rec"));
   const showCur = n => { shown = n; if (busy || Date.now() < hold) return; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur")); if (n >= 0) cells[n].classList.add("cur"); };
-  const follow = async () => { if (!live(my)) return; let wait = 1200; try { const c = await rpc("cursor_now"); showCur(c.digit); wait = Math.max(120, num(c.ms_left) + 25); } catch { } if (live(my)) setTimeout(follow, wait); };
+  const follow = async () => { if (!live(my)) return; let wait = 1200; try { const c = await rpc("cursor_now"); hist.push(c.digit); if (hist.length > 60) hist.shift(); pcts(); showCur(c.digit); wait = Math.max(120, num(c.ms_left) + 25); } catch { } if (live(my)) setTimeout(follow, wait); };
   follow(); every(() => { if (!busy && Date.now() >= hold && shown >= 0) showCur(shown); }, 500);
   $("#dg").onclick = e => { const b = e.target.closest(".dg"); if (!b || busy || auto) return; pick = +b.dataset.n; $("#pk").textContent = pick; $("#pk").className = "tag ok"; $("#dg").querySelectorAll(".dg").forEach(x => x.classList.toggle("pick", x === b)); };
   const round = async (choice, stake) => {
@@ -438,7 +441,7 @@ async function matches(el, my) {
       r = await rpc("play_matches_differ_v2", { p_mode: S.mode, p_stake: stake, p_pick: pick, p_choice: choice });
       cells.forEach((c, i) => { if (r.red_circles.includes(i)) c.classList.add("red"); });
       await sleep(900); if (!live(my)) return r; cells[r.cursor].classList.add("cur"); await sleep(500); await loadWallets(); bal();
-      hold = Date.now() + 1800; if (r.won) won(num(r.profit_usd), num(r.stake_usd) + num(r.profit_usd)); else lost(num(r.stake_usd));
+      hold = Date.now() + 1800; toast(r.won, (choice === "match" ? "Matches " : "Differs ") + pick, (r.won ? "+" : "-") + usd(Math.abs(num(r.profit_usd))));
       recentRounds("matches_and_differ", $("#rec"));
     } catch (e) { $("#er").textContent = e.message; r = null; }
     busy = false; return r;
