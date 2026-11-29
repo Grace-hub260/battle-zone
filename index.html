@@ -120,7 +120,7 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 /* Gem Duel board */
 .gh{align-items:flex-end}
 .cupst{position:relative;height:150px;margin:6px 0}.cup{position:absolute;top:34px;width:33.333%;padding:0 10px;background:none;border:0;cursor:pointer;transition:left .38s ease,transform .35s ease;transform:translateY(0)}.cup svg{width:100%;height:auto;display:block;transform:rotate(180deg)}.cup.up{transform:translateY(-34px)}.cup:disabled{cursor:default}.ball{position:absolute;top:104px;width:33.333%;height:26px;transition:left .38s ease,opacity .2s;pointer-events:none}.ball::after{content:"";display:block;width:26px;height:26px;margin:0 auto;border-radius:50%;background:#F5F5F4;border:2px solid #1F2937}
-.snlb{width:100%;max-width:520px;margin:0 auto;display:block;border-radius:14px;background:#fff;border:1px solid var(--line)}.snlb .tk{transition:transform .6s ease}.dice{display:flex;gap:10px;min-width:104px;min-height:52px}.die{width:48px;height:48px;border-radius:11px;background:#fff;border:2px solid #1F2937;box-shadow:0 3px 0 #9CA3AF;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;gap:1px}.die i{border-radius:50%;width:100%;height:100%}.die i.on{background:#111827}.die.roll{animation:dieroll .3s linear infinite}.dice.land{animation:dielanding .35s ease-out}@keyframes dieroll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-8px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-8px)}100%{transform:rotate(360deg) translateY(0)}}@keyframes dielanding{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.snlb{width:100%;max-width:580px;margin:0 auto;display:block;border-radius:14px;background:#fff;border:1px solid var(--line)}.snlb .tk{transition:transform .6s ease}.dice{display:flex;gap:10px;min-width:104px;min-height:52px}.die{width:48px;height:48px;border-radius:11px;background:#fff;border:2px solid #1F2937;box-shadow:0 3px 0 #9CA3AF;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;gap:1px}.die i{border-radius:50%;width:100%;height:100%}.die i.on{background:#111827}.die.roll{animation:dieroll .3s linear infinite}.dice.land{animation:dielanding .35s ease-out}@keyframes dieroll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-8px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-8px)}100%{transform:rotate(360deg) translateY(0)}}@keyframes dielanding{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 .gb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;background:#1B2340;padding:8px;border-radius:16px;width:100%;max-width:460px;margin:0 auto;touch-action:none;user-select:none}
 .gc{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:#252F52;padding:4px;cursor:pointer;transition:transform .18s ease,background .15s}
 .gc svg{width:100%;height:100%;display:block;pointer-events:none}
@@ -700,14 +700,31 @@ async function diceAnim(host, d1, d2, ms) {
 }
 const snlXY = n => { if (n <= 0) return [-4, 104]; const r = Math.floor((n - 1) / 10), c = r % 2 === 0 ? (n - 1) % 10 : 9 - (n - 1) % 10; return [c * 10 + 5, 95 - r * 10]; };
 function snlBoardSvg() {
-  let cells = "", lines = "";
-  for (let n = 1; n <= 100; n++) { const [x, y] = snlXY(n), r = Math.floor((n - 1) / 10); cells += `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${(n + r) % 2 ? "#F4EEDD" : "#E3EEDC"}"/><text x="${x - 4.4}" y="${y - 2.6}" font-size="2.7" fill="#6B7280">${n}</text>`; }
-  for (const [a, b] of Object.entries(SNL_JUMPS)) {
-    const [x1, y1] = snlXY(+a), [x2, y2] = snlXY(b), up = b > +a;
-    if (up) { const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L * 1.6, ny = dx / L * 1.6; lines += `<g stroke="#A16207" stroke-width=".9" stroke-linecap="round"><line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}"/>${[0.2, 0.4, 0.6, 0.8].map(t => `<line x1="${x1 + nx + dx * t}" y1="${y1 + ny + dy * t}" x2="${x1 - nx + dx * t}" y2="${y1 - ny + dy * t}" stroke-width=".7"/>`).join("")}</g>`; }
-    else { const mx = (x1 + x2) / 2 + (y2 - y1) * 0.18, my = (y1 + y2) / 2 - (x2 - x1) * 0.18; lines += `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><circle cx="${x1}" cy="${y1}" r="1.7" fill="#DC2626"/>`; }
+  const PAL = ["#FFD93D", "#6EC6FF", "#FF8FB1", "#7EE08A", "#FFB563"];
+  let cells = "", lad = "", snk = "", nums = "";
+  for (let n = 1; n <= 100; n++) {
+    const [x, y] = snlXY(n), r = Math.floor((n - 1) / 10), c = r % 2 === 0 ? (n - 1) % 10 : 9 - (n - 1) % 10, fill = n === 100 ? "#F59E0B" : PAL[(c + r * 2) % 5];
+    cells += `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${fill}" stroke="#fff" stroke-width=".5"/>`; nums += `<text x="${x - 4.2}" y="${y - 1.9}" font-size="3.9" font-weight="800" fill="#1F2937" stroke="#fff" stroke-width=".9" paint-order="stroke" font-family="system-ui,sans-serif">${n}</text>`;
   }
-  return `<svg viewBox="0 0 100 100" class="snlb" role="img" aria-label="Snakes and ladders board">${cells}${lines}<g id="tk-opp" class="tk"><circle r="2.8" fill="#F59E0B" stroke="#fff" stroke-width=".7"/></g><g id="tk-me" class="tk"><circle r="2.8" fill="#4F46E5" stroke="#fff" stroke-width=".7"/></g></svg>`;
+  cells += `<text x="50" y="6.6" text-anchor="middle" font-size="2.6" font-weight="800" fill="#7C2D12" font-family="system-ui,sans-serif" opacity="0"></text>`;
+  const SNK = [["#16A34A", "#BBF7D0"], ["#9333EA", "#E9D5FF"], ["#DC2626", "#FECACA"], ["#0891B2", "#CFFAFE"], ["#EA580C", "#FED7AA"]];
+  let si = 0;
+  for (const [a, b] of Object.entries(SNL_JUMPS)) {
+    const A = +a, B = b, [x1, y1] = snlXY(A), [x2, y2] = snlXY(B);
+    if (B > A) {
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy * 2, ny = ux * 2, steps = Math.max(2, Math.round(L / 3.6));
+      let rungs = ""; for (let k = 1; k < steps; k++) { const t = k / steps; rungs += `<line x1="${x1 + nx + dx * t}" y1="${y1 + ny + dy * t}" x2="${x1 - nx + dx * t}" y2="${y1 - ny + dy * t}"/>`; }
+      const rails = `<line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}"/>`;
+      lad += `<g stroke-linecap="round"><g stroke="#451A03" stroke-width="2.1">${rails}</g><g stroke="#451A03" stroke-width="1.7">${rungs}</g><g stroke="#C2813A" stroke-width="1.2">${rails}</g><g stroke="#E5A85A" stroke-width=".9">${rungs}</g></g>`;
+    } else {
+      const head = [x1, y1], tail = [x2, y2], dx = tail[0] - head[0], dy = tail[1] - head[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, waves = Math.max(2, Math.round(L / 14)), pts = [];
+      for (let k = 0; k <= 40; k++) { const t = k / 40, amp = 3.2 * Math.sin(t * Math.PI * waves * 2) * (0.5 + 0.5 * Math.sin(t * Math.PI)); pts.push([head[0] + dx * t + nx * amp, head[1] + dy * t + ny * amp]); }
+      const d = "M" + pts.map(q => q[0].toFixed(2) + " " + q[1].toFixed(2)).join(" L"), [c1, c2] = SNK[si++ % SNK.length], h1 = pts[0], h2 = pts[2], ang = Math.atan2(h1[1] - h2[1], h1[0] - h2[0]) * 180 / Math.PI;
+      snk += `<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${d}" stroke="#1F2937" stroke-width="3.4"/><path d="${d}" stroke="${c1}" stroke-width="2.5"/><path d="${d}" stroke="${c2}" stroke-width="1.1" stroke-dasharray="1.1 1.9"/></g>
+        <g transform="translate(${h1[0].toFixed(2)} ${h1[1].toFixed(2)}) rotate(${ang.toFixed(1)})"><path d="M2.2 0 L5.2 -.8 M2.2 0 L5.2 .8" stroke="#DC2626" stroke-width=".45" fill="none" stroke-linecap="round"/><ellipse rx="2.9" ry="2.3" fill="${c1}" stroke="#1F2937" stroke-width=".7"/><circle cx=".8" cy="-1.1" r=".75" fill="#fff"/><circle cx=".8" cy="1.1" r=".75" fill="#fff"/><circle cx=".95" cy="-1.1" r=".35" fill="#111"/><circle cx=".95" cy="1.1" r=".35" fill="#111"/></g>`;
+    }
+  }
+  return `<svg viewBox="0 0 100 100" class="snlb" role="img" aria-label="Snakes and ladders board"><rect width="100" height="100" fill="#fff"/>${cells}${lad}${snk}${nums}<g id="tk-opp" class="tk"><circle r="3.1" cy=".4" fill="#0003"/><circle r="3" fill="#F59E0B" stroke="#fff" stroke-width=".9"/><circle r="1.1" cx="-.8" cy="-.8" fill="#fff" opacity=".6"/></g><g id="tk-me" class="tk"><circle r="3.1" cy=".4" fill="#0003"/><circle r="3" fill="#4F46E5" stroke="#fff" stroke-width=".9"/><circle r="1.1" cx="-.8" cy="-.8" fill="#fff" opacity=".6"/></g></svg>`;
 }
 async function snlHome(el) {
   const cur = await rpc("my_snl_game"); if (cur) { location.hash = "#/play/snl/" + cur; return; }
