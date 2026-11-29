@@ -79,6 +79,26 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 .bar{display:flex;align-items:flex-end;gap:10px;height:170px}
 .bar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;min-width:0}
 .bar i{display:block;width:100%;background:var(--accent);border-radius:6px 6px 0 0;min-height:2px}
+
+/* game screens */
+.gm{display:flex;flex-direction:column;gap:14px;max-width:720px;width:100%;margin:0 auto}
+.gt{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px}
+.gt a{flex:1;text-align:center;padding:10px 8px;border-radius:10px;color:var(--muted);font-weight:600;font-size:14px}.gt a.on{background:var(--panel2);color:#fff}
+.amt{display:flex;flex-direction:column;gap:10px}
+.amr{display:flex;gap:10px;align-items:stretch}.amr button{width:48px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);font-size:22px;cursor:pointer}
+.amv{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);padding:0 14px}.amv span{color:var(--muted);font:700 22px var(--f-head)}
+.amv input{border:0;background:transparent;font:700 24px var(--f-head);text-align:center;padding:0;min-height:50px}.amv input:focus-visible{outline:0}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.chips button{min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--muted);font-weight:600;cursor:pointer}.chips button:hover{color:#fff;background:var(--panel2)}
+.gm .digits{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.gm .dg{aspect-ratio:auto;height:54px;font-size:22px;border-radius:12px}
+.gm .dg.pick{background:var(--accent);border-color:var(--accent2);color:#fff}
+.mb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:84px;padding:14px 16px;border-radius:14px;border:0;cursor:pointer;color:#fff;text-align:left;position:relative}
+.mb b{font:700 20px var(--f-head)}.mb span{font-size:13px;opacity:.9}.mb .pc{position:absolute;right:14px;top:14px;font-weight:600;font-size:14px}.mb:disabled{opacity:.5;cursor:not-allowed}
+.mt{background:#238636}.mdf{background:#C62828}.up2{background:#238636}.dn2{background:#C62828}
+.strip{display:flex;gap:6px}.sc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.sc span{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.sc.red span{border-color:var(--bad);color:var(--bad)}.sc.cur span{box-shadow:0 0 0 3px var(--ok)}
+.sc em{font-style:normal;font-size:11px;color:var(--ok);height:14px}.sc.cur em::before{content:"\25BC"}
+@media (max-width:560px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* public */
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:48px 64px}
 .hero h1{font-size:clamp(40px,7vw,68px);line-height:1.02;margin:18px 0}
@@ -277,33 +297,50 @@ async function playHome(el) {
   <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call Bitcoin for the next 30 or 60 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +60% on Match, +20% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
 }
 
+/* ---------- shared game-screen pieces ---------- */
+const gtabs = a => `<div class="gt"><a href="#/play/updown" class="${a === "ud" ? "on" : ""}">Up or Down</a><a href="#/play/matches" class="${a === "md" ? "on" : ""}">Matches and Differ</a></div>`;
+const amountBox = () => `<div class="amt"><div class="xs m" style="letter-spacing:.08em">AMOUNT</div><div class="amr"><button type="button" id="amd" aria-label="Decrease stake">&minus;</button><div class="amv"><span>$</span><input id="st" type="number" min="1" max="1000" step="1" value="1" inputmode="decimal" aria-label="Stake in US dollars"></div><button type="button" id="amu" aria-label="Increase stake">+</button></div><div class="chips">${[1, 5, 10, 25, 50, 100].map(v => `<button type="button" data-v="${v}">$${v}</button>`).join("")}</div></div>`;
+function wireAmount(onchange) {
+  const st = $("#st"), set = v => { st.value = Math.min(1000, Math.max(1, Math.round(v))); onchange && onchange(); };
+  $("#amd").onclick = () => set(num(st.value) - 1); $("#amu").onclick = () => set(num(st.value) + 1);
+  document.querySelectorAll(".chips button").forEach(b => (b.onclick = () => set(+b.dataset.v)));
+  st.oninput = () => onchange && onchange();
+}
+async function recentRounds(game, host) {
+  try {
+    const rows = await q(sb.from("game_rounds").select("created_at,stake_usd,result,payout_usd,mode").eq("game", game).not("result", "is", null).order("created_at", { ascending: false }).limit(8));
+    host.innerHTML = rows.length ? rows.map(r => { const p = num(r.payout_usd) - num(r.stake_usd), w = r.result === "won"; return `<div class="row" style="padding:12px 0;border-top:1px solid var(--line)"><span class="m sm">${ago(r.created_at)} · ${esc(r.mode)}</span><span style="display:flex;gap:12px;align-items:center"><span class="tag ${w ? "ok" : "no"}">${w ? "Won" : "Lost"}</span><b style="min-width:64px;text-align:right;color:${p >= 0 ? "var(--ok)" : "var(--bad)"}">${p >= 0 ? "+" : ""}${usd(p)}</b></span></div>`; }).join("") : '<p class="m sm" style="margin:6px 0 0">No finished rounds yet.</p>';
+  } catch { }
+}
+
 /* ---------- Up or Down ---------- */
 async function upDown(el, my) {
-  let L = await rpc("lobby"), hist = [], dir = null, secs = 30; const active = [];
+  let L = await rpc("lobby"), hist = [], secs = 30; const active = [];
   const push = p => { if (p && (!hist.length || hist[hist.length - 1] !== p)) hist.push(p); if (hist.length > 60) hist.shift(); };
   push(num(L.prices?.Bitcoin?.price));
-  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Up or Down</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="grid g2" style="align-items:start"><div class="card col"><div class="row"><div><div class="m sm">Bitcoin, live price</div><div class="big" id="px" style="font-size:34px"></div></div>
-    <div class="seg" style="min-width:200px"><button class="on">Bitcoin</button><button disabled title="Price feed coming soon">EUR/USD</button><button disabled title="Price feed coming soon">Gold</button></div></div>
+  el.innerHTML = `<div class="gm">${gtabs("ud")}
+  <div class="card col"><div class="row"><div><div class="m xs">Live price (USD)</div><div class="big" id="px" style="font-size:28px"></div></div><span class="tag" id="chg"></span></div>
     <svg class="chart" id="ch" viewBox="0 0 400 150" preserveAspectRatio="none"></svg></div>
-  <div class="card col"><div><label for="st">Stake (USD, $1 to $1,000)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div>
-    <div><label>Time</label><div class="seg" id="sc"><button data-s="30" class="on">30 seconds</button><button data-s="60">60 seconds</button></div></div>
-    <div class="grid g2"><button class="btn up" data-d="up">Up</button><button class="btn dn" data-d="down">Down</button></div>
-    <div class="err" id="er" role="alert"></div><p class="m xs" style="margin:0">Win if the price is higher (Up) or lower (Down) when the timer ends. Each round settles from the real market price.</p></div></div>
-  <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Your open rounds</h3><div id="act" class="m sm">No open rounds. Make a call above.</div></div>`;
+  <div class="card col">${amountBox()}
+    <div><div class="xs m" style="letter-spacing:.08em;margin-bottom:6px">TIME</div><div class="seg" id="sc"><button data-s="30" class="on">30 seconds</button><button data-s="60">60 seconds</button></div></div>
+    <div class="grid g2"><button class="mb up2" data-d="up"><b>Up</b><span>Price ends higher</span></button><button class="mb dn2" data-d="down"><b>Down</b><span>Price ends lower</span></button></div>
+    <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
+  <div class="card"><h3 style="font-size:17px">Open rounds</h3><div id="act" class="m sm" style="margin-top:6px">No open rounds. Make a call above.</div></div>
+  <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
+  wireAmount(); const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
   const draw = () => {
     if (!live(my)) return; const px = hist[hist.length - 1]; $("#px").textContent = px ? "$" + px.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "Waiting for price";
-    if (hist.length < 2) { $("#ch").innerHTML = ""; return; }
+    if (hist.length < 2) { $("#ch").innerHTML = ""; $("#chg").textContent = ""; return; }
+    const first = hist[0], d = ((px - first) / first) * 100; $("#chg").textContent = (d >= 0 ? "+" : "") + d.toFixed(2) + "%"; $("#chg").className = "tag " + (d >= 0 ? "ok" : "no");
     const lo = Math.min(...hist), hi = Math.max(...hist), r = hi - lo || 1;
-    const pts = hist.map((v, i) => `${(i / (hist.length - 1)) * 390 + 5},${140 - ((v - lo) / r) * 125}`);
-    const last = pts[pts.length - 1].split(",");
-    $("#ch").innerHTML = `<polyline fill="none" stroke="#7C6CFF" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${pts.join(" ")}"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#7C6CFF"/>`;
+    const pts = hist.map((v, i) => `${(i / (hist.length - 1)) * 390 + 5},${140 - ((v - lo) / r) * 125}`); const last = pts[pts.length - 1].split(",");
+    $("#ch").innerHTML = `<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C6CFF" stop-opacity=".35"/><stop offset="1" stop-color="#7C6CFF" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#gr)" points="5,150 ${pts.join(" ")} 395,150"/><polyline fill="none" stroke="#7C6CFF" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${pts.join(" ")}"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#7C6CFF"/>`;
   };
   const drawAct = () => {
     if (!live(my)) return; if (!active.length) { $("#act").textContent = "No open rounds. Make a call above."; return; }
     $("#act").innerHTML = active.map(a => { const left = Math.max(0, Math.ceil((a.settle - Date.now()) / 1000)); return `<div class="row" style="padding:12px 0;border-top:1px solid var(--line)"><span><b>${a.dir === "up" ? "Up" : "Down"}</b> ${usd(a.stake)} from $${Number(a.entry).toLocaleString()}</span><span class="tag">${left > 0 ? left + "s left" : "Settling"}</span></div>`; }).join("");
   };
-  draw();
+  draw(); recentRounds("up_or_down", $("#rec"));
   every(async () => { try { L = await rpc("lobby"); push(num(L.prices?.Bitcoin?.price)); draw(); } catch { } }, 2500);
   every(async () => {
     drawAct();
@@ -313,7 +350,7 @@ async function upDown(el, my) {
         try { await rpc("settle_up_or_down", { p_round: a.id }); } catch { }
         const row = await q(sb.from("game_rounds").select("result,payout_usd,stake_usd").eq("id", a.id).single());
         if (row.result && row.result !== "pending") {
-          active.splice(active.indexOf(a), 1); await loadWallets(); drawAct();
+          active.splice(active.indexOf(a), 1); await loadWallets(); bal(); drawAct(); recentRounds("up_or_down", $("#rec"));
           const p = num(row.payout_usd), s = num(row.stake_usd);
           if (row.result === "won") won(p - s, p); else if (p > 0 && p >= s) banner("info", "Round tied", usd(s) + " returned."); else lost(s);
         }
@@ -326,7 +363,7 @@ async function upDown(el, my) {
     $("#er").textContent = ""; const stake = num($("#st").value);
     el.querySelectorAll("[data-d]").forEach(x => (x.disabled = true));
     try { const r = await rpc("place_up_or_down", { p_mode: S.mode, p_market: "Bitcoin", p_direction: b.dataset.d, p_stake: stake, p_seconds: secs });
-      active.push({ id: r.round_id, settle: new Date(r.settle_at).getTime(), dir: b.dataset.d, stake, entry: r.entry_price }); await loadWallets(); drawAct();
+      active.push({ id: r.round_id, settle: new Date(r.settle_at).getTime(), dir: b.dataset.d, stake, entry: r.entry_price }); await loadWallets(); bal(); drawAct();
     } catch (e) { $("#er").textContent = e.message; }
     el.querySelectorAll("[data-d]").forEach(x => (x.disabled = false));
   }));
@@ -334,30 +371,34 @@ async function upDown(el, my) {
 
 /* ---------- Matches and Differ ---------- */
 async function matches(el, my) {
-  let pick = null, choice = "match", busy = false;
-  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Matches and Differ</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="grid g2" style="align-items:start"><div class="card col"><div class="m sm">Pick your number</div><div class="digits" id="dg">${[...Array(10).keys()].map(i => `<button class="dg" data-n="${i}" aria-label="Number ${i}">${i}</button>`).join("")}</div>
-   <p class="m xs" style="margin:0">Some numbers carry a faint red circle. A red circle always loses, even if the cursor lands there. Red circles and the cursor are chosen at random each round.</p></div>
-  <div class="card col"><div><label>Your call</label><div class="seg" id="ch"><button data-c="match" class="on">Match +60%</button><button data-c="differ">Differ +20%</button></div></div>
-  <p class="m sm" id="rule" style="margin:0"></p>
-  <div><label for="st">Stake (USD, $1 to $1,000)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div>
-  <button class="btn" id="go">Play round</button><div class="err" id="er" role="alert"></div>
-  <p class="m xs" style="margin:0">No timer. Play at your own pace. You only win or lose when you tap Play.</p></div></div>`;
-  const rules = () => ($("#rule").textContent = choice === "match" ? "Win when the cursor lands on your number and that number has no red circle. You win 60 cents for every $1 staked and keep your stake." : "Win when the cursor lands on any other number that has no red circle. You win 20 cents for every $1 staked and keep your stake.");
-  rules();
-  $("#dg").onclick = e => { const b = e.target.closest(".dg"); if (!b || busy) return; pick = +b.dataset.n; $("#dg").querySelectorAll(".dg").forEach(x => x.classList.toggle("pick", x === b)); };
-  $("#ch").onclick = e => { const b = e.target.closest("button"); if (!b) return; choice = b.dataset.c; $("#ch").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); rules(); };
-  $("#go").onclick = async () => {
-    $("#er").textContent = ""; if (pick === null) return ($("#er").textContent = "Pick a number first."); if (busy) return;
-    busy = true; $("#go").disabled = true; const dgs = [...$("#dg").querySelectorAll(".dg")]; dgs.forEach(d => d.classList.remove("cur", "red", "show"));
+  let pick = null, busy = false;
+  el.innerHTML = `<div class="gm">${gtabs("md")}
+  <div class="card col"><div class="row"><b style="font-size:15px">Last result</b><span class="m xs">Cursor &#9660; &middot; faint red circle always loses</span></div>
+    <div class="strip" id="sp">${[...Array(10).keys()].map(i => `<div class="sc"><span>${i}</span><em></em></div>`).join("")}</div></div>
+  <div class="card col">${amountBox()}
+    <div class="row"><b class="xs m" style="letter-spacing:.08em">PICK DIGIT</b><span class="tag" id="pk">None</span></div>
+    <div class="digits" id="dg">${[...Array(10).keys()].map(i => `<button class="dg" data-n="${i}" aria-label="Number ${i}">${i}</button>`).join("")}</div>
+    <div class="grid g2"><button class="mb mt" id="bm"><b>Match</b><span class="pc">+60%</span><span id="wm"></span></button><button class="mb mdf" id="bd"><b>Differ</b><span class="pc">+20%</span><span id="wd"></span></button></div>
+    <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div>
+    <p class="m xs" style="margin:0">Match wins if the cursor lands on your digit. Differ wins if it lands on any other digit. A digit with a red circle always loses. No timer: you win or lose only when you tap Match or Differ. Red circles and the cursor are random every round.</p></div>
+  <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
+  const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
+  const pot = () => { const s = num($("#st").value); $("#wm").textContent = "Win " + usd(s * 0.6); $("#wd").textContent = "Win " + usd(s * 0.2); }; wireAmount(pot); pot();
+  recentRounds("matches_and_differ", $("#rec"));
+  $("#dg").onclick = e => { const b = e.target.closest(".dg"); if (!b || busy) return; pick = +b.dataset.n; $("#pk").textContent = pick; $("#pk").className = "tag ok"; $("#dg").querySelectorAll(".dg").forEach(x => x.classList.toggle("pick", x === b)); };
+  const play = async choice => {
+    $("#er").textContent = ""; if (pick === null) return ($("#er").textContent = "Pick a digit first."); if (busy) return;
+    busy = true; $("#bm").disabled = $("#bd").disabled = true; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur", "red"));
     try {
       const r = await rpc("play_matches_differ", { p_mode: S.mode, p_stake: num($("#st").value), p_pick: pick, p_choice: choice });
-      dgs.forEach((d, i) => { if (r.red_circles.includes(i)) d.classList.add("red", "show"); });
-      await sleep(900); if (!live(my)) return; dgs[r.cursor].classList.add("cur"); await sleep(500); await loadWallets();
+      cells.forEach((c, i) => { if (r.red_circles.includes(i)) c.classList.add("red"); });
+      await sleep(900); if (!live(my)) return; cells[r.cursor].classList.add("cur"); await sleep(500); await loadWallets(); bal();
       if (r.won) won(num(r.profit_usd), num(r.stake_usd) + num(r.profit_usd)); else lost(num(r.stake_usd));
+      recentRounds("matches_and_differ", $("#rec"));
     } catch (e) { $("#er").textContent = e.message; }
-    busy = false; if (live(my)) $("#go").disabled = false;
+    busy = false; if (live(my)) $("#bm").disabled = $("#bd").disabled = false;
   };
+  $("#bm").onclick = () => play("match"); $("#bd").onclick = () => play("differ");
 }
 
 /* ---------- Tournaments ---------- */
