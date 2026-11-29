@@ -97,7 +97,7 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 .mt{background:#238636}.mdf{background:#C62828}.up2{background:#238636}.dn2{background:#C62828}
 .strip{display:flex;gap:6px}.sc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .sc span{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
-.sc.red span{border:2.5px solid #4B5563;background:#CBD2D9;color:#1F2937}.sc.cur span{box-shadow:0 0 0 3px var(--ok)}
+.sc.red span{border:2.5px solid #9CA3AF;background:transparent;color:inherit}.sc.cur span{box-shadow:0 0 0 3px var(--ok)}
 .sc em{font-style:normal;font-size:11px;color:var(--ok);height:14px}.sc.cur em::before{content:"\25BC"}
 @media (max-width:560px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
@@ -422,7 +422,7 @@ async function matches(el, my) {
     <div class="grid g2" id="mbtns"><button class="mb mt" id="bm"><b>Match</b><span class="pc">+50%</span><span id="wm"></span></button><button class="mb mdf" id="bd"><b>Differ</b><span class="pc">+20%</span><span id="wd"></span></button></div>
     <div id="autobtn" hidden class="col"><button class="btn" id="as" style="min-height:52px">Start auto play</button><div class="m sm" id="astat"></div></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div>
-    <p class="m xs" style="margin:0">The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 5 to 9 of the 10 digits also get a hidden dark grey circle. A digit with a dark grey circle always loses, even if the cursor is on it, so most rounds are lost even with perfect timing. No timer: play at your own pace.</p>
+    <p class="m xs" style="margin:0">The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 5 to 7 of the 10 digits also get a hidden grey ring. A digit with a grey ring always loses, even if the cursor is on it, so most rounds are lost even with perfect timing. No timer: play at your own pace.</p>
     <p class="m xs" style="margin:0"><b>Auto:</b> the site taps for you, one round at a time, for the number of rounds you choose. On Match it waits until the cursor is on your digit. It stops if you reach your loss limit, run low on balance, or press Stop. Auto only runs while this page is open.</p></div>
   <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
   const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
@@ -636,7 +636,7 @@ function gemUI(host, o) {
 async function gemsHome(el) {
   const cur = await rpc("my_gem_game"); if (cur) { location.hash = "#/play/gems/" + cur; return; }
   el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Gem Duel</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col"><h3 style="font-size:18px">Duel another player</h3><p class="m sm" style="margin:0">You and a random player get the same board and 15 moves. Highest score wins and takes 1.7x the stake. A tie returns both stakes. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
+  <div class="card col"><h3 style="font-size:18px">Duel another player</h3><p class="m sm" style="margin:0">You and a random player get the same board and 15 moves. Highest score wins and takes 1.7x the stake. A tie sends you both to a tougher tiebreaker board with fewer moves (up to 2 times); if still tied, both stakes are returned. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card col"><h3 style="font-size:18px">Practice alone</h3><p class="m sm" style="margin:0">Free single-player practice. No stake and no prizes.</p><a class="btn o" href="#/play/gems/practice">Start practice</a></div></div>`;
   wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")";
   $("#go").onclick = async () => { $("#er").textContent = ""; $("#go").disabled = true; try { const r = await rpc("join_gem_duel", { p_mode: S.mode, p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/gems/" + r.game_id; } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; } };
@@ -662,11 +662,11 @@ async function gemRoom(el, my, [, id]) {
   };
   const draw = s => {
     if (phase === "waiting") card(`<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(s.stake_usd)} (${esc(s.mode)}). The game starts as soon as someone joins.</p><button class="btn o" id="cx">Cancel and refund</button><div class="err" id="er"></div>`), $("#cx").onclick = async () => { try { await rpc("cancel_gem_duel", { p_game: id }); await loadWallets(); location.hash = "#/play/gems"; } catch (e) { $("#er").textContent = e.message; } };
-    else if (phase === "play") { G = s; host.innerHTML = `<div class="card col"><div class="row"><span class="tag">vs ${esc(s.opp_name || "Opponent")}</span><span class="tag">Stake ${usd(s.stake_usd)} &middot; ${esc(s.mode)}</span></div><div id="gboard"></div></div>`; ui = gemUI($("#gboard"), { board: s.board, stream: s.stream, maxMoves: s.max_moves, onFinish: submit }); }
+    else if (phase === "play") { G = s; host.innerHTML = `<div class="card col"><div class="row"><span class="tag">vs ${esc(s.opp_name || "Opponent")}</span><span class="tag">Stake ${usd(s.stake_usd)} &middot; ${esc(s.mode)}</span>${s.round_no > 1 ? `<span class="tag no">Tiebreaker ${s.round_no - 1} of 2: only ${s.max_moves} moves</span>` : ""}</div><div id="gboard"></div></div>`; ui = gemUI($("#gboard"), { board: s.board, stream: s.stream, maxMoves: s.max_moves, onFinish: submit }); }
     else if (phase === "wait") card(`<h3 style="font-size:20px">Your result is in</h3><p class="m">Your score: <b>${s.my_score}</b>. Waiting for your opponent to finish (up to about 2 minutes).</p>`);
     else if (phase === "finished") {
       loadWallets(); const st = num(s.stake_usd), pay = num(s.payout_usd);
-      if (s.winner === "me") banner("ok", "You won " + usd(pay - st), usd(pay) + " returned. Balance " + usd(S.wallets[S.mode]) + "."); else if (s.winner === "opp") banner("no", "You lost " + usd(st), "Balance " + usd(S.wallets[S.mode]) + "."); else banner("info", "It is a tie", "Your stake was returned.");
+      if (s.winner === "me") banner("ok", "You won " + usd(pay - st), usd(pay) + " returned. Balance " + usd(S.wallets[S.mode]) + "."); else if (s.winner === "opp") banner("no", "You lost " + usd(st), "Balance " + usd(S.wallets[S.mode]) + "."); else banner("info", "Still tied after 3 rounds", "Your stake was returned.");
       card(`<h3 style="font-size:22px">${s.winner === "me" ? "You won" : s.winner === "opp" ? "You lost" : "Tie"}</h3><p class="m">You scored <b>${s.my_score ?? 0}</b>. ${esc(s.opp_name || "Your opponent")} scored <b>${s.opp_score ?? 0}</b>.</p><a class="btn" href="#/play/gems">Play again</a>`);
     } else if (phase === "cancelled") card(`<h3 style="font-size:20px">Game cancelled</h3><p class="m">Your stake was returned.</p><a class="btn" href="#/play/gems">Back</a>`);
   };
