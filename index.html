@@ -225,7 +225,7 @@ async function route() {
   const map = { play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
   let fn = map[a] || playHome, arg = [b, c];
   if (a === "play" && b) fn = { updown: upDown, matches: matches, tournaments: tournaments, duels: duels, los: los, gems: gemsHome, snl: snlHome, cups: cupsView }[b] || playHome;
-  if (a === "play" && b === "snl" && c) fn = snlRoom;
+  if (a === "play" && b === "snl" && c) fn = c === "practice" ? snlPractice : snlRoom;
   if (a === "play" && b === "gems" && c) fn = c === "practice" ? gemPractice : gemRoom;
   if (a === "play" && b === "tournaments" && c) fn = tournamentRoom;
   if (a === "play" && b === "los" && c) fn = losRoom;
@@ -703,9 +703,40 @@ function snlBoardSvg() {
 async function snlHome(el) {
   const cur = await rpc("my_snl_game"); if (cur) { location.hash = "#/play/snl/" + cur; return; }
   el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Snakes and Ladders</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col"><h3 style="font-size:18px">Race another player to 100</h3><p class="m sm" style="margin:0">You and a random player take turns rolling two dice. Ladders lift you up, snakes drop you down. First to reach square 100 wins 1.7x the stake. The server rolls the dice, so nobody can cheat. If you do not roll within 20 seconds, the dice roll for you. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div></div>`;
+  <div class="card col"><h3 style="font-size:18px">Race another player to 100</h3><p class="m sm" style="margin:0">You and a random player take turns rolling two dice. Ladders lift you up, snakes drop you down. First to reach square 100 wins 1.7x the stake. The server rolls the dice, so nobody can cheat. If you do not roll within 20 seconds, the dice roll for you. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
+  <div class="card col"><h3 style="font-size:18px">Practice alone</h3><p class="m sm" style="margin:0">Free game against the computer, with a short guide to how the game works. No stake and no prizes.</p><a class="btn o" href="#/play/snl/practice">Start practice</a></div></div>`;
   wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")";
   $("#go").onclick = async () => { $("#er").textContent = ""; $("#go").disabled = true; try { const r = await rpc("join_snl_duel", { p_mode: S.mode, p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/snl/" + r.game_id; } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; } };
+}
+async function snlPractice(el, my) {
+  let me = 0, cpu = 0, turn = "me", over = false, busy = false, log = "";
+  el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Snakes and Ladders practice</h1><a class="btn o sm" href="#/play/snl">Back</a></div>
+  <div class="card col"><div class="row"><span class="tag ok">Free practice &middot; no stake, no prizes</span><span class="tag" style="margin-left:auto"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4F46E5;vertical-align:-1px"></i> You &nbsp;<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#F59E0B;vertical-align:-1px"></i> Computer</span></div>
+    ${snlBoardSvg()}<div class="row"><div id="dice" class="dice"></div><div class="col" style="gap:4px;flex:1;min-width:0"><div id="turn" style="font-weight:700">Your turn</div><div class="m xs" id="evl"></div></div></div>
+    <button class="btn" id="rl" style="min-height:52px">Roll the dice</button></div>
+  <div class="card col"><h3 style="font-size:18px">How the game works</h3>
+    <p class="m sm" style="margin:0">1. You and your opponent start off the board and take turns rolling two dice.</p>
+    <p class="m sm" style="margin:0">2. Move forward by the total of both dice. The numbered squares run along the board, then up a row, then back the other way.</p>
+    <p class="m sm" style="margin:0">3. Land on the bottom of a <b>ladder</b> (brown) and you climb to the top. Land on the head of a <b>snake</b> (red dot) and you slide down to its tail.</p>
+    <p class="m sm" style="margin:0">4. The first player to reach square 100 or beyond wins.</p>
+    <p class="m sm" style="margin:0">5. In a real game you stake an amount, the server rolls the dice, and the winner takes 1.7x their stake. If you wait more than 20 seconds to roll, the dice roll for you. Practice here is free and the computer plays the other side.</p></div>
+  <div class="row"><a class="btn o" href="#/play/snl">Back to Snakes and Ladders</a><button class="btn o" id="again" hidden>Play again</button></div></div>`;
+  const place = (who, n) => { const t = $("#tk-" + who); if (!t) return; const [x, y] = snlXY(n), o = who === "me" ? -1.2 : 1.2; t.style.transform = `translate(${x + o}px,${y}px)`; };
+  place("me", 0); place("opp", 0);
+  const step = async who => {
+    const d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6), from = who === "me" ? me : cpu, land = Math.min(from + d1 + d2, 100);
+    const j = land < 100 ? SNL_JUMPS[land] : undefined, to = j ?? land, name = who === "me" ? "You" : "The computer";
+    $("#dice").innerHTML = `<span class="die">${d1}</span><span class="die">${d2}</span>`;
+    place(who === "me" ? "me" : "opp", land);
+    $("#evl").innerHTML = `${name} rolled <b>${d1} + ${d2}</b> and moved to ${land}${j ? (j > land ? ` &mdash; a ladder up to <b>${to}</b>!` : ` &mdash; a snake down to <b>${to}</b>!`) : "."}`;
+    if (j) { await sleep(800); if (!live(my)) return; place(who === "me" ? "me" : "opp", to); }
+    if (who === "me") me = to; else cpu = to;
+    await sleep(500);
+    if (to >= 100) { over = true; $("#turn").textContent = who === "me" ? "You reached 100 first. You win!" : "The computer reached 100 first."; $("#rl").hidden = true; $("#again").hidden = false; return true; }
+  };
+  const cpuTurn = async () => { turn = "cpu"; $("#turn").textContent = "The computer is rolling..."; await sleep(900); if (!live(my)) return; if (await step("cpu")) return; turn = "me"; $("#turn").textContent = "Your turn"; $("#rl").disabled = false; };
+  $("#rl").onclick = async () => { if (busy || over || turn !== "me") return; busy = true; $("#rl").disabled = true; if (!(await step("me")) && live(my)) await cpuTurn(); busy = false; };
+  $("#again").onclick = () => snlPractice(el, my);
 }
 async function snlRoom(el, my, [, id]) {
   let phase = "", stopped = false, shownN = null, rolling = false, S0 = null, dl = 0; const queue = []; let pumping = false;
