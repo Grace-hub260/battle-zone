@@ -399,27 +399,28 @@ async function upDown(el, my) {
 async function matches(el, my) {
   let pick = null, busy = false;
   el.innerHTML = `<div class="gm">${gtabs("md")}
-  <div class="card col"><div class="row"><b style="font-size:15px">Last result</b><span class="m xs">Cursor &#9660; moves for show</span></div>
+  <div class="card col"><div class="row"><b style="font-size:15px">Last result</b><span class="m xs">Live cursor &#9660; &middot; same for every player</span></div>
     <div class="strip" id="sp">${[...Array(10).keys()].map(i => `<div class="sc"><span>${i}</span><em></em></div>`).join("")}</div></div>
   <div class="card col">${amountBox()}
     <div class="row"><b class="xs m" style="letter-spacing:.08em">PICK DIGIT</b><span class="tag" id="pk">None</span></div>
     <div class="digits" id="dg">${[...Array(10).keys()].map(i => `<button class="dg" data-n="${i}" aria-label="Number ${i}">${i}</button>`).join("")}</div>
     <div class="grid g2"><button class="mb mt" id="bm"><b>Match</b><span class="pc">+60%</span><span id="wm"></span></button><button class="mb mdf" id="bd"><b>Differ</b><span class="pc">+20%</span><span id="wd"></span></button></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div>
-    <p class="m xs" style="margin:0">Match wins if the cursor lands on your digit. Differ wins if it lands on any other digit. A digit with a red circle always loses. No timer: you win or lose only when you tap Match or Differ. The cursor keeps moving on its own for show. The result of each round is drawn at random the moment you tap, not by where the cursor is when you tap.</p></div>
+    <p class="m xs" style="margin:0">Match wins if the cursor lands on your digit. Differ wins if it lands on any other digit. The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 3 to 7 of the 10 digits also get a hidden red circle. A red circle always loses, even if the cursor is on it, so most rounds are lost even with perfect timing. No timer: play at your own pace.</p></div>
   <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
   const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
   const pot = () => { const s = num($("#st").value); $("#wm").textContent = "Win " + usd(s * 0.6); $("#wd").textContent = "Win " + usd(s * 0.2); }; wireAmount(pot); pot();
   recentRounds("matches_and_differ", $("#rec"));
-  let hold = 0, lastC = -1;
-  const idle = () => { if (busy || Date.now() < hold) return; const cells = [...$("#sp").querySelectorAll(".sc")]; let n; do { n = Math.floor(Math.random() * 10); } while (n === lastC); lastC = n; cells.forEach(c => c.classList.remove("cur", "red")); cells[n].classList.add("cur"); };
-  idle(); every(idle, 1000);
+  let hold = 0, shown = -1;
+  const showCur = n => { shown = n; if (busy || Date.now() < hold) return; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur", "red")); if (n >= 0) cells[n].classList.add("cur"); };
+  const follow = async () => { if (!live(my)) return; let wait = 1200; try { const c = await rpc("cursor_now"); showCur(c.digit); wait = Math.max(120, num(c.ms_left) + 25); } catch { } if (live(my)) setTimeout(follow, wait); };
+  follow(); every(() => { if (!busy && Date.now() >= hold && shown >= 0) showCur(shown); }, 500);
   $("#dg").onclick = e => { const b = e.target.closest(".dg"); if (!b || busy) return; pick = +b.dataset.n; $("#pk").textContent = pick; $("#pk").className = "tag ok"; $("#dg").querySelectorAll(".dg").forEach(x => x.classList.toggle("pick", x === b)); };
   const play = async choice => {
     $("#er").textContent = ""; if (pick === null) return ($("#er").textContent = "Pick a digit first."); if (busy) return;
     busy = true; $("#bm").disabled = $("#bd").disabled = true; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur", "red"));
     try {
-      const r = await rpc("play_matches_differ", { p_mode: S.mode, p_stake: num($("#st").value), p_pick: pick, p_choice: choice });
+      const r = await rpc("play_matches_differ_v2", { p_mode: S.mode, p_stake: num($("#st").value), p_pick: pick, p_choice: choice });
       cells.forEach((c, i) => { if (r.red_circles.includes(i)) c.classList.add("red"); });
       await sleep(900); if (!live(my)) return; cells[r.cursor].classList.add("cur"); await sleep(500); await loadWallets(); bal();
       hold = Date.now() + 1800; if (r.won) won(num(r.profit_usd), num(r.stake_usd) + num(r.profit_usd)); else lost(num(r.stake_usd));
