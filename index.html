@@ -321,7 +321,7 @@ async function playHome(el) {
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Choose a game</h1>
   <p class="m" style="margin:-8px 0 0">${S.mode === "demo" ? "You are on the demo balance. Switch to Real above when you have deposited." : "You are playing with real balance."} ${btc ? "Live Bitcoin price: <b>$" + Number(btc).toLocaleString() + "</b>." : ""}</p>
-  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +50% on Match, +20% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
+  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +50% on Match, +20% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.4x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.4x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
 }
 
 /* ---------- shared game-screen pieces ---------- */
@@ -350,7 +350,7 @@ async function upDown(el, my) {
   <div class="card col">${amountBox()}
     <div><div class="xs m" style="letter-spacing:.08em;margin-bottom:6px">TIME</div><div class="seg" id="sc">${[5, 6, 7, 8, 9, 10].map(n => `<button data-s="${n}" class="${n === 5 ? "on" : ""}">${n}s</button>`).join("")}</div></div>
     <div class="grid g2"><button class="mb up2" data-d="up"><b>Up</b><span>Price ends higher</span></button><button class="mb dn2" data-d="down"><b>Down</b><span>Price ends lower</span></button></div>
-    <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
+    <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div><p class="m xs" style="margin:0">Win if the price ends higher (Up) or lower (Down) when the timer ends. There are no ties: if the price has not moved, the round counts as a loss.</p></div>
   <div class="card"><div class="rt"><button data-r="open" class="on">Open (<span id="oc">0</span>)</button><button data-r="closed">Closed</button></div><div id="act" class="m sm">No open rounds. Make a call above.</div><div id="rec" hidden></div></div></div>`;
   wireAmount(); const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
   const draw = () => {
@@ -390,7 +390,7 @@ async function upDown(el, my) {
         if (row.result && row.result !== "pending") {
           active.splice(active.indexOf(a), 1); await loadWallets(); bal(); drawAct(); recentRounds("up_or_down", $("#rec"));
           const p = num(row.payout_usd), s = num(row.stake_usd);
-          if (row.result === "won") won(p - s, p); else if (p > 0 && p >= s) banner("info", "Round tied", usd(s) + " returned."); else lost(s);
+          if (row.result === "won") won(p - s, p); else if (p > 0 && p >= s) banner("info", "Round cancelled", "The live price was not available, so " + usd(s) + " was returned."); else lost(s);
         }
       } catch { }
       a.busy = false;
@@ -506,7 +506,7 @@ async function tournamentRoom(el, my, [, id]) {
 async function duels(el, my) {
   const L = await rpc("lobby"); if (L.duel) { location.hash = "#/play/duels/" + L.duel; return; }
   el.innerHTML = `<div class="row"><h1 style="font-size:30px">Random duels</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col" style="max-width:520px"><p class="m" style="margin:0">You are matched with a random player. Both stake the same amount, make Up or Down calls on Bitcoin, and the winner takes 1.7x the stake.</p>
+  <div class="card col" style="max-width:520px"><p class="m" style="margin:0">You are matched with a random player. Both stake the same amount, make Up or Down calls on Bitcoin, and the winner takes 1.4x the stake.</p>
   <div><label for="st">Stake (USD)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div><button class="btn" id="go">Find an opponent</button><div class="err" id="er" role="alert"></div></div>`;
   $("#go").onclick = async () => { try { const r = await rpc("join_duel_queue", { p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/duels/" + r.duel_id; } catch (e) { $("#er").textContent = e.message; } };
 }
@@ -516,7 +516,7 @@ async function duelRoom(el, my, [, id]) {
   const tick = async () => {
     const s = await rpc("duel_state", { p_duel: id }); if (!live(my)) return;
     const stake = num(s.stake_usd);
-    if (s.status === "finished" && prev && prev.status !== "finished") { await loadWallets(); s.winner === "me" ? banner("ok", "You won the duel " + usd(stake * 0.7), usd(stake * 1.7) + " returned. Balance " + usd(S.wallets[S.mode]) + ".") : s.winner === "opp" ? lost(stake) : banner("info", "Duel ended", "Your stake was handled by the rules."); }
+    if (s.status === "finished" && prev && prev.status !== "finished") { await loadWallets(); s.winner === "me" ? banner("ok", "You won the duel " + usd(stake * 0.4), usd(stake * 1.4) + " returned. Balance " + usd(S.wallets[S.mode]) + ".") : s.winner === "opp" ? lost(stake) : banner("info", "Duel ended", "Your stake was handled by the rules."); }
     prev = s; const secs = s.round_ends_at ? Math.max(0, Math.ceil((new Date(s.round_ends_at) - Date.now()) / 1000)) : 0;
     $("#pan").innerHTML = s.status === "waiting" ? `<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(stake)}. We will start the moment someone joins.</p><button class="btn o" id="cx">Cancel and refund</button>` :
       s.status === "live" ? `<div class="row"><span class="tag">Round ${s.round_no}</span><span class="tag">${secs}s left</span></div><div class="grid g2"><div><div class="m sm">You</div><div class="big" style="font-size:34px">${s.my_score}</div></div><div><div class="m sm">${esc(s.opp_name || "Opponent")}</div><div class="big" style="font-size:34px">${s.opp_score}</div></div></div>
@@ -636,7 +636,7 @@ function gemUI(host, o) {
 async function gemsHome(el) {
   const cur = await rpc("my_gem_game"); if (cur) { location.hash = "#/play/gems/" + cur; return; }
   el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Gem Duel</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col"><h3 style="font-size:18px">Duel another player</h3><p class="m sm" style="margin:0">You and a random player get the same board and 15 moves. Highest score wins and takes 1.7x the stake. A tie returns both stakes. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
+  <div class="card col"><h3 style="font-size:18px">Duel another player</h3><p class="m sm" style="margin:0">You and a random player get the same board and 15 moves. Highest score wins and takes 1.4x the stake. A tie returns both stakes. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card col"><h3 style="font-size:18px">Practice alone</h3><p class="m sm" style="margin:0">Free single-player practice. No stake and no prizes.</p><a class="btn o" href="#/play/gems/practice">Start practice</a></div></div>`;
   wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")";
   $("#go").onclick = async () => { $("#er").textContent = ""; $("#go").disabled = true; try { const r = await rpc("join_gem_duel", { p_mode: S.mode, p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/gems/" + r.game_id; } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; } };
