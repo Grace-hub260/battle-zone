@@ -97,7 +97,7 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 .mt{background:#238636}.mdf{background:#C62828}.up2{background:#238636}.dn2{background:#C62828}
 .strip{display:flex;gap:6px}.sc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .sc span{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
-.sc.red span{border-color:var(--bad);color:var(--bad)}.sc.cur span{box-shadow:0 0 0 3px var(--ok)}
+.sc.red span{border:2.5px solid #4B5563;background:#CBD2D9;color:#1F2937}.sc.cur span{box-shadow:0 0 0 3px var(--ok)}
 .sc em{font-style:normal;font-size:11px;color:var(--ok);height:14px}.sc.cur em::before{content:"\25BC"}
 @media (max-width:560px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
@@ -251,7 +251,7 @@ function publicHome(el) {
     <div class="grid g2" style="margin:12px 0"><span class="btn up">Up</span><span class="btn dn">Down</span></div>
     <div class="bn ok" style="box-shadow:none;animation:none;max-width:none">${I.ok}<div><b>You won $0.40</b><span>$1.40 returned.</span></div></div></div></section>
   <section class="w" style="padding-bottom:64px"><h2 style="font-size:34px">Five ways to play</h2><p class="m" style="margin:8px 0 24px">From 30-second calls to last-one-standing survival.</p>
-    <div class="grid g5">${g(I.trend, "Up or Down", "Call the next 30 or 60 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.fire, "Last One Standing", "Survive every round to win.", "Entry $2")}</div></section>
+    <div class="grid g5">${g(I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.fire, "Last One Standing", "Survive every round to win.", "Entry $2")}</div></section>
   <section class="w" style="padding-bottom:64px"><div class="card grid g3" style="gap:24px"><div><h3 style="font-size:16px">18+ only</h3><p class="m sm" style="margin:6px 0 0">You confirm your age when you join.</p></div><div><h3 style="font-size:16px">Your limits</h3><p class="m sm" style="margin:6px 0 0">Weekly deposit limits and self-exclusion breaks.</p></div><div><h3 style="font-size:16px">Clear results</h3><p class="m sm" style="margin:6px 0 0">A won or lost notice after every round.</p></div></div></section>
   <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><span>Battle Zone. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
 }
@@ -310,7 +310,7 @@ async function playHome(el) {
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Choose a game</h1>
   <p class="m" style="margin:-8px 0 0">${S.mode === "demo" ? "You are on the demo balance. Switch to Real above when you have deposited." : "You are playing with real balance."} ${btc ? "Live Bitcoin price: <b>$" + Number(btc).toLocaleString() + "</b>." : ""}</p>
-  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call Bitcoin for the next 30 or 60 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +50% on Match, +20% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
+  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +50% on Match, +20% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
 }
 
 /* ---------- shared game-screen pieces ---------- */
@@ -331,13 +331,13 @@ async function recentRounds(game, host) {
 
 /* ---------- Up or Down ---------- */
 async function upDown(el, my) {
-  let hist = [], secs = 30; const active = [];
+  let hist = [], secs = 5; const active = [];
   const load = async () => { const rows = await rpc("price_history", { p_market: "Bitcoin", p_minutes: 3 }); hist = (rows || []).map(r => ({ t: new Date(r.ts).getTime(), p: num(r.price) })); };
   await load();
   el.innerHTML = `<div class="gm">${gtabs("ud")}
   <div class="card" style="padding:0;overflow:hidden"><div class="row" style="padding:14px 16px 4px"><div style="display:flex;gap:10px;align-items:center"><span class="ico" style="width:36px;height:36px;border-radius:10px;background:var(--okbg)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round"><path d="M6 20V10M12 20V4M18 20v-7"/></svg></span><div><b style="font-size:15px">Live price (USD)</b><div class="sm"><span id="px"></span> <span id="chg" style="font-weight:600"></span></div></div></div><span class="m xs" id="upd"></span></div><div id="cv" class="cv"></div></div>
   <div class="card col">${amountBox()}
-    <div><div class="xs m" style="letter-spacing:.08em;margin-bottom:6px">TIME</div><div class="seg" id="sc"><button data-s="30" class="on">30 seconds</button><button data-s="60">60 seconds</button></div></div>
+    <div><div class="xs m" style="letter-spacing:.08em;margin-bottom:6px">TIME</div><div class="seg" id="sc">${[5, 6, 7, 8, 9, 10].map(n => `<button data-s="${n}" class="${n === 5 ? "on" : ""}">${n}s</button>`).join("")}</div></div>
     <div class="grid g2"><button class="mb up2" data-d="up"><b>Up</b><span>Price ends higher</span></button><button class="mb dn2" data-d="down"><b>Down</b><span>Price ends lower</span></button></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card"><div class="rt"><button data-r="open" class="on">Open (<span id="oc">0</span>)</button><button data-r="closed">Closed</button></div><div id="act" class="m sm">No open rounds. Make a call above.</div><div id="rec" hidden></div></div></div>`;
@@ -411,13 +411,13 @@ async function matches(el, my) {
     <div class="grid g2" id="mbtns"><button class="mb mt" id="bm"><b>Match</b><span class="pc">+50%</span><span id="wm"></span></button><button class="mb mdf" id="bd"><b>Differ</b><span class="pc">+20%</span><span id="wd"></span></button></div>
     <div id="autobtn" hidden class="col"><button class="btn" id="as" style="min-height:52px">Start auto play</button><div class="m sm" id="astat"></div></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div>
-    <p class="m xs" style="margin:0">The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 5 to 9 of the 10 digits also get a hidden red circle. A red circle always loses, even if the cursor is on it, so most rounds are lost even with perfect timing. No timer: play at your own pace.</p>
+    <p class="m xs" style="margin:0">The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 5 to 9 of the 10 digits also get a hidden dark grey circle. A digit with a dark grey circle always loses, even if the cursor is on it, so most rounds are lost even with perfect timing. No timer: play at your own pace.</p>
     <p class="m xs" style="margin:0"><b>Auto:</b> the site taps for you, one round at a time, for the number of rounds you choose. On Match it waits until the cursor is on your digit. It stops if you reach your loss limit, run low on balance, or press Stop. Auto only runs while this page is open.</p></div>
   <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
   const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
   const pot = () => { const v = num($("#st").value); $("#wm").textContent = "Win " + usd(v * 0.5); $("#wd").textContent = "Win " + usd(v * 0.2); }; wireAmount(pot); pot();
   recentRounds("matches_and_differ", $("#rec"));
-  const showCur = n => { shown = n; if (busy || Date.now() < hold) return; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur", "red")); if (n >= 0) cells[n].classList.add("cur"); };
+  const showCur = n => { shown = n; if (busy || Date.now() < hold) return; const cells = [...$("#sp").querySelectorAll(".sc")]; cells.forEach(c => c.classList.remove("cur")); if (n >= 0) cells[n].classList.add("cur"); };
   const follow = async () => { if (!live(my)) return; let wait = 1200; try { const c = await rpc("cursor_now"); showCur(c.digit); wait = Math.max(120, num(c.ms_left) + 25); } catch { } if (live(my)) setTimeout(follow, wait); };
   follow(); every(() => { if (!busy && Date.now() >= hold && shown >= 0) showCur(shown); }, 500);
   $("#dg").onclick = e => { const b = e.target.closest(".dg"); if (!b || busy || auto) return; pick = +b.dataset.n; $("#pk").textContent = pick; $("#pk").className = "tag ok"; $("#dg").querySelectorAll(".dg").forEach(x => x.classList.toggle("pick", x === b)); };
