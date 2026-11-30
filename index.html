@@ -285,7 +285,7 @@ function authView(kind, el) {
   el.innerHTML = `<header class="w row" style="height:76px">${logo}<a class="btn o" href="#/">Home</a></header>
   <div class="w"><form class="card auth col" id="f" novalidate><h2 style="font-size:28px">${signup ? "Create your account" : "Welcome back"}</h2>
    <button type="button" class="btn o" id="g">Continue with Google</button><div class="m sm" style="text-align:center">or use email</div>
-   ${signup ? `<div><label for="u">Username</label><input id="u" autocomplete="username" maxlength="20" placeholder="amara_x"></div>` : ""}
+   ${signup ? `<div><label for="u">Username</label><input id="u" autocomplete="username" maxlength="20" placeholder="amara_x"><div class="m xs" id="un" style="margin-top:4px"></div></div>` : ""}
    <div><label for="e">Email</label><input id="e" type="email" autocomplete="email"></div>
    <div><label for="p">Password</label><input id="p" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8"></div>
    ${signup ? `<div><label for="r">Referral code (optional)</label><input id="r" value="${esc(S.ref || "")}"></div>
@@ -299,6 +299,18 @@ function authView(kind, el) {
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } });
     if (error) er(error.message);
   };
+  const nameCheck = async () => {
+    const v = $("#u").value.trim(), box = $("#un"); if (!box) return true; box.innerHTML = "";
+    if (!v) return false;
+    try {
+      const r = await rpc("username_available", { p_name: v });
+      if (r.ok) { box.innerHTML = '<span style="color:var(--ok,#16a34a)">Name is available.</span>'; return true; }
+      box.innerHTML = esc(r.reason) + (r.suggestions?.length ? " Try: " + r.suggestions.map(x => `<a href="#" class="sg" style="color:var(--tint);font-weight:700;margin-right:8px">${esc(x)}</a>`).join("") : "");
+      box.querySelectorAll(".sg").forEach(a => (a.onclick = e => { e.preventDefault(); $("#u").value = a.textContent; nameCheck(); }));
+      return false;
+    } catch { return true; }
+  };
+  if (signup) { let tm; $("#u").oninput = () => { clearTimeout(tm); tm = setTimeout(nameCheck, 400); }; }
   $("#f").onsubmit = async ev => {
     ev.preventDefault(); er(""); const btn = $("#go"); const email = $("#e").value.trim(), password = $("#p").value;
     if (!email || !password) return er("Enter your email and password.");
@@ -309,6 +321,7 @@ function authView(kind, el) {
         if (!/^[A-Za-z0-9_.]{3,20}$/.test(username)) throw new Error("Username: 3 to 20 letters, numbers, dots or underscores.");
         if (password.length < 8) throw new Error("Password needs at least 8 characters.");
         if (!$("#a").checked) throw new Error("Confirm you are 18 or older to join.");
+        if (!(await nameCheck())) throw new Error("Pick a different username. Add a number if yours is taken.");
         const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { username, age_confirmed: true, referral_code: $("#r").value.trim().toUpperCase() || null } } });
         if (error) throw error;
         if (!data.session) { el.querySelector("form").innerHTML = `<h2 style="font-size:26px">Check your email</h2><p class="m">We sent a confirmation link to <b>${esc(email)}</b>. Open it, then log in.</p><a class="btn" href="#/login">Go to log in</a>`; return; }
@@ -331,9 +344,29 @@ async function playHome(el) {
   const L = await rpc("lobby");
   const t = (to, p, name, d, tag) => `<a href="#/play/${to}" class="card col" style="gap:8px">${icon(p)}<h3 style="font-size:19px">${name}</h3><span class="m sm">${d}</span><span class="tag" style="align-self:flex-start">${tag}</span></a>`;
   const btc = L.prices?.Bitcoin?.price;
-  el.innerHTML = `<h1 style="font-size:30px">Choose a game</h1>
+  el.innerHTML = `<h1 style="font-size:30px">Welcome, ${esc(S.profile?.username || "player")}</h1><div id="chl"></div><h2 style="font-size:20px;margin:0">Choose a game</h2>
   <p class="m" style="margin:-8px 0 0">${S.mode === "demo" ? "You are on the demo balance. Switch to Real above when you have deposited." : "You are playing with real balance."} ${btc ? "Live Bitcoin price: <b>$" + Number(btc).toLocaleString() + "</b>." : ""}</p>
   <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +20% on Match, +10% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. Win +60%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
+  challengeList($("#chl"));
+}
+/* ---------- pick your opponent ---------- */
+const GNAME = { snl: "Snakes and Ladders", gem: "Gem Duel" };
+async function challengeList(box) {
+  let rows = []; try { rows = (await rpc("my_challenges")) || []; } catch { }
+  box.innerHTML = rows.map(c => `<div class="card row" style="margin-bottom:10px;gap:10px"><div style="flex:1;min-width:0"><b>${esc(c.from_username)}</b> challenges you to ${GNAME[c.game]}<div class="m sm">${usd(c.stake_usd)} stake &middot; ${c.mode} balance</div></div><button class="btn sm" data-a="${c.game}|${c.game_id}">Accept</button><button class="btn o sm" data-d="${c.game}|${c.game_id}">Decline</button></div>`).join("");
+  box.querySelectorAll("[data-a]").forEach(b => (b.onclick = async () => { const [g, id] = b.dataset.a.split("|"); b.disabled = true; try { await rpc("accept_challenge", { p_game: g, p_id: id }); await loadWallets(); location.hash = "#/play/" + g + "/" + id; } catch (e) { b.disabled = false; alert_(box, e.message); } }));
+  box.querySelectorAll("[data-d]").forEach(b => (b.onclick = async () => { const [g, id] = b.dataset.d.split("|"); b.disabled = true; try { await rpc("decline_challenge", { p_game: g, p_id: id }); } catch { } challengeList(box); }));
+}
+const alert_ = (box, m) => { const d = document.createElement("div"); d.className = "err"; d.textContent = m; box.prepend(d); };
+function pickPlayer(host, game) {
+  host.innerHTML = `<h3 style="font-size:18px">Play someone you choose</h3><p class="m sm" style="margin:0">Search for a player by name. They get your challenge and the game starts when they accept. Your stake is returned if they decline or do not answer.</p>
+  <input id="ps" placeholder="Search player name" autocomplete="off" aria-label="Search players"><div id="pr" class="col" style="gap:6px"></div><div class="m xs" id="pm"></div>${amountBox()}<div class="err" id="pe" role="alert"></div>`;
+  wireAmount(); let tm, chosen = null;
+  const draw = r => { $("#pr").innerHTML = r.map(x => `<button type="button" class="btn o sm" data-n="${esc(x.username)}" style="justify-content:flex-start">${esc(x.username)}</button>`).join("") || ($("#ps").value.trim().length > 1 ? '<span class="m sm">No player found with that name.</span>' : "");
+    $("#pr").querySelectorAll("button").forEach(b => (b.onclick = () => { chosen = b.dataset.n; $("#ps").value = chosen; $("#pr").innerHTML = ""; $("#pm").innerHTML = "Challenge <b>" + esc(chosen) + "</b>"; $("#cg").disabled = false; })); };
+  $("#ps").oninput = () => { chosen = null; $("#cg").disabled = true; $("#pm").textContent = ""; clearTimeout(tm); tm = setTimeout(async () => { try { draw((await rpc("search_players", { p_query: $("#ps").value.trim() })) || []); } catch { } }, 300); };
+  host.insertAdjacentHTML("beforeend", `<button class="btn" id="cg" style="min-height:52px" disabled>Send challenge</button>`);
+  $("#cg").onclick = async () => { $("#pe").textContent = ""; $("#cg").disabled = true; try { const r = await rpc("challenge_player", { p_game: game, p_mode: S.mode, p_stake: num($("#st").value), p_username: chosen }); await loadWallets(); location.hash = "#/play/" + game + "/" + r.game_id; } catch (e) { $("#pe").textContent = e.message; $("#cg").disabled = false; } };
 }
 
 /* ---------- shared game-screen pieces ---------- */
@@ -656,8 +689,12 @@ function gemUI(host, o) {
 async function gemsHome(el) {
   const cur = await rpc("my_gem_game"); if (cur) { location.hash = "#/play/gems/" + cur; return; }
   el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Gem Duel</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col"><h3 style="font-size:18px">Duel another player</h3><p class="m sm" style="margin:0">You and a random player get the same board and 15 moves. Highest score wins and takes 1.7x the stake. A tie sends you both to a tougher tiebreaker board with fewer moves (up to 2 times); if still tied, both stakes are returned. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
+  <div id="chl"></div><div class="seg" style="max-width:340px"><button class="on" id="t1">Random opponent</button><button id="t2">Pick a player</button></div><div class="card col" id="pk" hidden></div>
+  <div class="card col" id="rnd"><h3 style="font-size:18px">Duel another player</h3><p class="m sm" style="margin:0">You and a random player get the same board and 15 moves. Highest score wins and takes 1.7x the stake. A tie sends you both to a tougher tiebreaker board with fewer moves (up to 2 times); if still tied, both stakes are returned. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card col"><h3 style="font-size:18px">Practice alone</h3><p class="m sm" style="margin:0">Free single-player practice. No stake and no prizes.</p><a class="btn o" href="#/play/gems/practice">Start practice</a></div></div>`;
+  challengeList($("#chl")); let pk = false;
+  $("#t2").onclick = () => { $("#t1").classList.remove("on"); $("#t2").classList.add("on"); $("#rnd").hidden = true; $("#pk").hidden = false; if (!pk) { pk = true; pickPlayer($("#pk"), "gem"); } };
+  $("#t1").onclick = () => { $("#t2").classList.remove("on"); $("#t1").classList.add("on"); $("#rnd").hidden = false; $("#pk").hidden = true; };
   wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")";
   $("#go").onclick = async () => { $("#er").textContent = ""; $("#go").disabled = true; try { const r = await rpc("join_gem_duel", { p_mode: S.mode, p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/gems/" + r.game_id; } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; } };
 }
@@ -741,8 +778,12 @@ function snlBoardSvg() {
 async function snlHome(el) {
   const cur = await rpc("my_snl_game"); if (cur) { location.hash = "#/play/snl/" + cur; return; }
   el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Snakes and Ladders</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col"><h3 style="font-size:18px">Race another player to 100</h3><p class="m sm" style="margin:0">You and a random player take turns rolling two dice. Ladders lift you up, snakes drop you down. First to reach square 100 wins 1.7x the stake. The server rolls the dice, so nobody can cheat. If you do not roll within 20 seconds, the dice roll for you. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
+  <div id="chl"></div><div class="seg" style="max-width:340px"><button class="on" id="t1">Random opponent</button><button id="t2">Pick a player</button></div><div class="card col" id="pk" hidden></div>
+  <div class="card col" id="rnd"><h3 style="font-size:18px">Race another player to 100</h3><p class="m sm" style="margin:0">You and a random player take turns rolling two dice. Ladders lift you up, snakes drop you down. First to reach square 100 wins 1.7x the stake. The server rolls the dice, so nobody can cheat. If you do not roll within 20 seconds, the dice roll for you. You are playing with your <b>${S.mode}</b> balance.</p>${amountBox()}<button class="btn" id="go" style="min-height:52px">Find an opponent</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card col"><h3 style="font-size:18px">Practice alone</h3><p class="m sm" style="margin:0">Free game against the computer, with a short guide to how the game works. No stake and no prizes.</p><a class="btn o" href="#/play/snl/practice">Start practice</a></div></div>`;
+  challengeList($("#chl")); let pk = false;
+  $("#t2").onclick = () => { $("#t1").classList.remove("on"); $("#t2").classList.add("on"); $("#rnd").hidden = true; $("#pk").hidden = false; if (!pk) { pk = true; pickPlayer($("#pk"), "snl"); } };
+  $("#t1").onclick = () => { $("#t2").classList.remove("on"); $("#t1").classList.add("on"); $("#rnd").hidden = false; $("#pk").hidden = true; };
   wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")";
   $("#go").onclick = async () => { $("#er").textContent = ""; $("#go").disabled = true; try { const r = await rpc("join_snl_duel", { p_mode: S.mode, p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/snl/" + r.game_id; } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; } };
 }
@@ -909,7 +950,7 @@ async function referralsView(el) {
 async function accountView(el) {
   const p = S.profile;
   el.innerHTML = `<h1 style="font-size:30px">Account</h1>
-  <div class="grid g2" style="align-items:start"><div class="card col"><h3 style="font-size:18px">Profile</h3><div><div class="m sm">Username</div><b>${esc(p.username)}</b></div><div><div class="m sm">Email</div><b>${esc(S.user.email || p.email || "")}</b></div>
+  <div class="grid g2" style="align-items:start"><div class="card col"><h3 style="font-size:18px">Profile</h3><div><label for="un2">Username</label><div class="row" style="gap:8px"><input id="un2" value="${esc(p.username)}" maxlength="20" style="flex:1"><button class="btn o sm" id="sun">Save name</button></div><div class="m xs" id="unm"></div></div><div><div class="m sm">Email</div><b>${esc(S.user.email || p.email || "")}</b></div>
    <div><label for="cu">Your currency (for deposits and withdrawals)</label><input id="cu" list="cl" value="${esc(p.local_currency || "USD")}" maxlength="3" style="text-transform:uppercase"><datalist id="cl"><option>USD</option><option>UGX</option><option>KES</option><option>TZS</option><option>NGN</option><option>GHS</option><option>ZAR</option><option>RWF</option></datalist></div>
    <button class="btn" id="sc">Save currency</button><div class="err" id="e1"></div></div>
   <div class="card col"><h3 style="font-size:18px">Safe play</h3>
@@ -917,6 +958,7 @@ async function accountView(el) {
    <div><label for="xd">Take a break</label><select id="xd"><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option><option value="180">180 days</option></select></div>
    <button class="btn o" id="sx">Start break</button>${p.self_excluded_until && new Date(p.self_excluded_until) > Date.now() ? `<p class="m sm" style="margin:0">On a break until ${when(p.self_excluded_until)}.</p>` : ""}<div class="err" id="e2"></div></div></div>`;
   const done = async (id, fn, msg) => { try { await fn(); S.profile = await q(sb.from("profiles").select("*").eq("id", S.user.id).single()); S.rate = await rpc("get_today_rate").catch(() => null); banner("info", msg, ""); accountView(el); } catch (e) { $(id).textContent = e.message; } };
+  $("#sun").onclick = async () => { const m = $("#unm"); m.textContent = ""; try { await rpc("set_username", { p_name: $("#un2").value.trim() }); await loadMe(); m.textContent = "Name saved."; } catch (e) { m.textContent = e.message; } };
   $("#sc").onclick = () => done("#e1", () => rpc("set_my_currency", { p_currency: $("#cu").value.trim().toUpperCase() }), "Currency saved");
   $("#sl").onclick = () => done("#e2", () => rpc("set_deposit_limit", { p_limit: $("#dl").value === "" ? null : num($("#dl").value) }), "Limit saved");
   $("#sx").onclick = () => done("#e2", () => rpc("self_exclude", { p_days: +$("#xd").value }), "Break started");
