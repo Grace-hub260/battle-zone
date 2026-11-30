@@ -217,6 +217,7 @@ async function route() {
   const parts = (location.hash || "#/").slice(1).split("/").filter(Boolean);
   const [a, b, c] = parts;
   if (a === "join") { S.ref = (b || "").toUpperCase(); location.hash = "#/signup"; return; }
+  if (!a && S.user) { location.hash = "#/play"; return; }
   if (!a) return view(my, publicHome);
   if (a === "login") return S.user ? (location.hash = "#/play") : view(my, authView.bind(null, "login"));
   if (a === "signup") return S.user ? (location.hash = "#/play") : view(my, authView.bind(null, "signup"));
@@ -976,7 +977,7 @@ async function adminView(el) {
 (async function boot() {
   try { await loadMe(); } catch (e) { console.error(e); }
   sb.auth.onAuthStateChange((ev, session) => {
-    if (ev === "SIGNED_IN" && session?.user?.id !== S.user?.id || ev === "SIGNED_OUT") setTimeout(async () => { try { await loadMe(); } catch { } if (ev === "SIGNED_IN" && /^#\/(login|signup)?$|^$/.test(location.hash)) location.hash = "#/play"; route(); }, 0);
+    if (ev === "SIGNED_IN" && session?.user?.id !== S.user?.id || ev === "SIGNED_OUT") setTimeout(async () => { try { await loadMe(); } catch { } if (ev === "SIGNED_IN" && S.user && !/^#\/(play|wallet|referrals|account|admin)(\/|$)/.test(location.hash)) location.hash = "#/play"; route(); }, 0);
   });
   window.addEventListener("hashchange", route);
   route();
