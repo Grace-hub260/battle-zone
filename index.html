@@ -481,12 +481,18 @@ async function matches(el, my) {
 }
 
 /* ---------- Tournaments ---------- */
+const SESS = { Morning: "8:00 am – 11:00 am", Afternoon: "12:00 noon – 3:00 pm", Evening: "5:00 pm – 8:00 pm" };
+const sessOf = n => { const m = String(n || "").split(" · ")[1]; return SESS[m] ? m : ""; };
 async function tournaments(el) {
   const L = await rpc("lobby"); const list = L.tournaments;
+  const card = t => `<a class="card col" href="#/play/tournaments/${t.id}" style="gap:8px"><div class="row"><h3 style="font-size:18px">${esc(String(t.name).split(" · ")[0])}</h3>${t.joined ? '<span class="tag ok">Joined</span>' : '<span class="tag">' + (t.status === "live" ? "Live now" : "Opens " + when(t.starts_at)) + "</span>"}</div>
+    <span class="m sm">Entry ${usd(t.entry_fee_usd)} · ${t.players} players</span><span class="m xs">${t.ends_at ? "Ends " + when(t.ends_at) : ""}</span></a>`;
+  const groups = ["Morning", "Afternoon", "Evening"].map(k => [k, list.filter(t => sessOf(t.name) === k)]).filter(g => g[1].length), other = list.filter(t => !sessOf(t.name));
   el.innerHTML = `<div class="row"><h1 style="font-size:30px">Tournaments</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <p class="m" style="margin:-8px 0 0">Every tournament has a leaderboard. The top three players win prizes.</p>
-  <div class="grid g3">${list.length ? list.map(t => `<a class="card col" href="#/play/tournaments/${t.id}" style="gap:8px"><div class="row"><h3 style="font-size:18px">${esc(t.name)}</h3>${t.joined ? '<span class="tag ok">Joined</span>' : '<span class="tag">' + esc(t.status) + "</span>"}</div>
-    <span class="m sm">Entry ${usd(t.entry_fee_usd)} · ${t.players} players</span><span class="m xs">${t.ends_at ? "Ends " + when(t.ends_at) : ""}</span></a>`).join("") : '<div class="card m">No tournaments are open right now. Check back soon.</div>'}</div>`;
+  <p class="m" style="margin:-8px 0 0">Three tournaments run every morning, afternoon and evening: Stack Up ($2), Elite Cup ($5) and Diamond Cup ($10). Times are East Africa Time. Every tournament has a leaderboard and the top three players win prizes.</p>
+  ${groups.map(([k, ts]) => `<div class="row" style="margin-top:6px"><h2 style="font-size:20px">${k}</h2><span class="m sm">${SESS[k]}</span></div><div class="grid g3">${ts.map(card).join("")}</div>`).join("")}
+  ${other.length ? `<h2 style="font-size:20px;margin-top:6px">Other tournaments</h2><div class="grid g3">${other.map(card).join("")}</div>` : ""}
+  ${list.length ? "" : '<div class="card m">No tournaments are open right now. Check back soon.</div>'}`;
 }
 async function tournamentRoom(el, my, [, id]) {
   let last = null, first = true;
@@ -541,8 +547,8 @@ async function duelRoom(el, my, [, id]) {
 async function los(el) {
   const L = await rpc("lobby");
   el.innerHTML = `<div class="row"><h1 style="font-size:30px">Last One Standing</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <p class="m" style="margin:-8px 0 0">Make the right call every round. Get one wrong and you are out. The last player standing wins the prize.</p>
-  <div class="grid g3">${L.los.length ? L.los.map(g => `<a class="card col" href="#/play/los/${g.id}" style="gap:8px"><div class="row"><h3 style="font-size:18px">Entry ${usd(g.entry_fee_usd)}</h3>${g.joined ? '<span class="tag ok">Joined</span>' : '<span class="tag">' + esc(g.status) + "</span>"}</div><span class="m sm">${g.players} players${g.status === "open" ? " · starts at " + (L.los_start_players || "?") : " · round " + g.current_round}</span></a>`).join("") : '<div class="card m">No games are open right now. Check back soon.</div>'}</div>`;
+  <p class="m" style="margin:-8px 0 0">Make the right call every round. Get one wrong and you are out. The last player standing wins the prize. Three games run every day: morning (8:00 am), afternoon (12:00 noon) and evening (5:00 pm), East Africa Time.</p>
+  <div class="grid g3">${L.los.length ? L.los.map(g => `<a class="card col" href="#/play/los/${g.id}" style="gap:8px"><div class="row"><h3 style="font-size:18px">${g.name ? esc(String(g.name).split(" · ")[1] || g.name) + " game" : "Entry " + usd(g.entry_fee_usd)}</h3>${g.joined ? '<span class="tag ok">Joined</span>' : '<span class="tag">' + (g.status === "open" ? "Open" : "Live now") + "</span>"}</div><span class="m sm">Entry ${usd(g.entry_fee_usd)} · ${g.players} players${g.status === "open" ? (g.starts_at ? " · starts " + when(g.starts_at) : " · starts at " + (L.los_start_players || "?") + " players") : " · round " + g.current_round}</span>${g.status === "open" && g.starts_at ? `<span class="m xs">Starts at the time shown, or sooner if ${L.los_start_players || 32} players join. At least 2 players are needed or everyone is refunded.</span>` : ""}</a>`).join("") : '<div class="card m">No games are open right now. Check back soon.</div>'}</div>`;
 }
 async function losRoom(el, my, [, id]) {
   let prev = null;
