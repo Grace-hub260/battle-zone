@@ -218,9 +218,10 @@ const rateText = () => S.rate && S.rate.local_per_usd ? `1 USD = ${Number(S.rate
 /* ---------- router ---------- */
 async function route() {
   clearTimers(); const my = ++routeToken;
+  if (!S.ref) { try { S.ref = sessionStorage.getItem("bz-ref") || ""; } catch { } }
   const parts = (location.hash || "#/").slice(1).split("/").filter(Boolean);
   const [a, b, c] = parts;
-  if (a === "join") { S.ref = (b || "").toUpperCase(); location.hash = "#/signup"; return; }
+  if (a === "join") { S.ref = (b || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20); try { sessionStorage.setItem("bz-ref", S.ref); } catch { } location.hash = "#/"; return; }
   if (!a && S.user) { location.hash = "#/play"; return; }
   if (!a) return view(my, publicHome);
   if (a === "login") return S.user ? (location.hash = "#/play") : view(my, authView.bind(null, "login"));
@@ -264,7 +265,7 @@ function wireShell() {
 function publicHome(el) {
   const g = (p, t, d, tag) => `<div class="card">${icon(p)}<h3 style="font-size:18px;margin:14px 0 6px">${t}</h3><p class="m sm" style="margin:0 0 14px">${d}</p><span class="tag">${tag}</span></div>`;
   el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px">${S.user ? '<a class="btn" href="#/play">Open games</a>' : '<a class="btn o" href="#/login">Log in</a><a class="btn" href="#/signup">Join now</a>'}</div></header>
-  <section class="w hero"><div><span class="tag">18+ only. Play responsibly.</span><h1>Quick games.<br>Real prizes.</h1>
+  <section class="w hero"><div><span class="tag">18+ only. Play responsibly.</span>${S.ref && !S.user ? `<div class="tag ok" style="margin:10px 0 0;display:inline-block">You were invited. Referral code ${esc(S.ref)} will be added when you join.</div>` : ""}<h1>Quick games.<br>Real prizes.</h1>
     <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Battle Zone is where adults play fast, simple games. Practise on the free demo, deposit from $5, and see every win or loss the moment a round ends.</p>
     <div class="row" style="justify-content:flex-start"><a class="btn" href="#/signup">Join Battle Zone</a><a class="btn o" href="#/signup">Try the demo</a></div>
     <p class="m sm" style="margin-top:16px">Deposit from $5. Withdraw from $5. Stakes from $1. All payments follow the daily dollar rate.</p></div>
