@@ -938,7 +938,7 @@ async function walletView(el) {
 
 /* ---------- Referrals (view only + claim) ---------- */
 async function referralsView(el) {
-  const [link, rows] = await Promise.all([q(sb.from("referral_links").select("code,status,commission_rate").limit(1).maybeSingle()), q(sb.from("my_referrals").select("*").order("created_at", { ascending: false }))]);
+  const [link, rows] = await Promise.all([q(sb.from("referral_links").select("code,status,commission_rate").order("status", { ascending: true }).order("created_at", { ascending: false }).limit(1).maybeSingle()), q(sb.from("my_referrals").select("*").order("created_at", { ascending: false }))]);
   const sum = s => rows.filter(r => r.status === s).reduce((a, r) => a + num(r.commission_usd), 0);
   const url = link ? location.href.split("#")[0] + "#/join/" + link.code : null;
   el.innerHTML = `<div class="row"><h1 style="font-size:30px">My referrals</h1><span class="tag">View only</span></div>
