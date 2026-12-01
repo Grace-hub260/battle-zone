@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Battle Zone</title>
+<title>Diamond Traders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -17,6 +17,7 @@
   color-scheme:dark;
 }
 :root[data-theme="light"]{--bg:#F3F5FA;--side:#FFFFFF;--panel:#FFFFFF;--panel2:#EDF0F8;--line:#E1E6F1;--line2:#CFD7E8;--text:#161B2E;--muted:#5A6580;--accent:#5B4BE0;--accent2:#4A3BD0;--tint:#4A3BD0;--ok:#15803D;--okbg:#E4F5EA;--okline:#A8DDBD;--bad:#DC2626;--badbg:#FDEBEB;--badline:#F1B3B3;color-scheme:light}
+#wabtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border-radius:999px;background:#25D366;color:#073b1a;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #themebtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:50;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);cursor:pointer;font-size:13px;font-weight:600}#themebtn.inl{position:static;box-shadow:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -148,7 +149,7 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 <body>
 <div id="app"></div>
 <div id="banner" role="status" aria-live="polite"></div>
-<noscript><p style="padding:24px">Battle Zone needs JavaScript to run.</p></noscript>
+<noscript><p style="padding:24px">Diamond Traders needs JavaScript to run.</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* ============ CONFIG (publishable key only; never put the secret key here) ============ */
@@ -157,7 +158,7 @@ const SUPABASE_KEY = "sb_publishable_7Gb5G4djeAejL2FcN63jvA_dBrpEdiN";
 /* ======================================================================================= */
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-const S = { user: null, profile: null, wallets: { demo: 0, real: 0 }, mode: "demo", rate: null, isAdmin: false, ref: null };
+const S = { adminDemo: false, user: null, profile: null, wallets: { demo: 0, real: 0 }, mode: "real", rate: null, isAdmin: false, ref: null };
 let timers = [], routeToken = 0;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -185,7 +186,7 @@ const I = {
   info: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>'
 };
 const icon = p => `<span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
-const logo = `<a href="#/" class="logo"><i>${I.bolt}</i>Battle Zone</a>`;
+const logo = `<a href="#/" class="logo"><i>${I.bolt}</i>Diamond Traders</a>`;
 
 /* ---------- won / lost banner shown after every round ---------- */
 let bannerTimer;
@@ -228,7 +229,7 @@ async function route() {
   if (a === "signup") return S.user ? (location.hash = "#/play") : view(my, authView.bind(null, "signup"));
   if (!S.user) { location.hash = "#/login"; return; }
   if (!S.profile?.age_confirmed_at) return view(my, ageGate);
-  const map = { play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
+  const map = { help: helpView, play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
   let fn = map[a] || playHome, arg = [b, c];
   if (a === "play" && b) fn = { updown: upDown, matches: matches, tournaments: tournaments, duels: duels, los: los, gems: gemsHome, snl: snlHome, cups: cupsView }[b] || playHome;
   if (a === "play" && b === "snl" && c) fn = c === "practice" ? snlPractice : snlRoom;
@@ -242,23 +243,35 @@ async function route() {
   wireShell();
   try { await fn($("#main"), my, arg); } catch (e) { if (my === routeToken) $("#main").innerHTML = `<div class="card"><h3>Something went wrong</h3><p class="m">${esc(e.message)}</p><a class="btn o" href="#/play">Back to games</a></div>`; }
 }
+const WA = "256770863283";
+const waLink = t => "https://wa.me/" + WA + "?text=" + encodeURIComponent(t);
+const waMsg = t => "Hello Diamond Traders support. My username is " + (S.profile?.username || "(not signed in)") + ". " + t;
+async function helpView(el) {
+  const topics = [["Deposit help", "I want to deposit money.", "Send your amount and the phone number (MTN or Airtel) you paid from."], ["Withdrawal help", "I want to withdraw money.", "Tell us the amount and the number to send it to."], ["A game problem", "I had a problem in a game.", "Say which game, roughly when, and what you saw."], ["My account", "I need help with my account.", "Sign-in, username, limits or self-exclusion."], ["Something else", "I have a question.", "Ask us anything."]];
+  el.innerHTML = `<h1 style="font-size:30px">Help</h1><div class="card col"><h3 style="font-size:18px">Talk to a real person on WhatsApp</h3><p class="m sm" style="margin:0">Message us on <b>0770 863 283</b>. Pick a topic and WhatsApp opens with your username filled in. We reply as soon as we can.</p>
+  <div class="grid g2">${topics.map((t, i) => `<a class="btn o" style="flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;text-align:left" target="_blank" rel="noopener" href="${waLink(waMsg(t[1]))}"><b>${t[0]}</b><span class="m xs" style="font-weight:400">${t[2]}</span></a>`).join("")}</div></div>
+  <div class="card col"><h3 style="font-size:18px">Quick answers</h3>
+  <p class="m sm" style="margin:0"><b>How do I deposit?</b> Open Wallet, choose Deposit, enter the amount and send it. We confirm it after the money arrives and your balance updates.</p>
+  <p class="m sm" style="margin:0"><b>How do I withdraw?</b> Open Wallet, choose Withdraw. The amount leaves your balance at once and we pay it out, then confirm.</p>
+  <p class="m sm" style="margin:0"><b>A game ended oddly.</b> Every round is saved with its result. Message us the game and the time and we will check it.</p>
+  <p class="m sm" style="margin:0"><b>I want a break.</b> Account has deposit limits and self-exclusion for 1, 7, 30 or 180 days.</p></div>`;
+}
 const live = my => my === routeToken;
 function view(my, fn) { $("#app").innerHTML = ""; fn($("#app")); window.scrollTo(0, 0); }
 
 function shell(nav, inner) {
   const link = (k, t) => `<a class="nv ${nav === k ? "on" : ""}" href="#/${k}">${t}</a>`;
-  if (!S.isAdmin) S.mode = "real";
+  S.mode = S.isAdmin && S.adminDemo ? "demo" : "real";
   return `<div class="shell"><aside class="side"><div style="padding:0 6px 18px">${logo}</div>
-    ${link("play", "Games")}${link("wallet", "Wallet")}${link("referrals", "My referrals")}${link("account", "Account")}${S.isAdmin ? link("admin", "Admin") : ""}
+    ${link("play", "Games")}${link("wallet", "Wallet")}${link("referrals", "My referrals")}${link("account", "Account")}${link("help", "Help")}${S.isAdmin ? link("admin", "Admin") : ""}
     <div style="flex:1"></div><button class="nv" id="out" style="background:none;border:0;text-align:left;cursor:pointer">Sign out</button></aside>
     <main class="main"><div class="top"><div><div class="m sm">Signed in as</div><b>${esc(S.profile?.username || S.user.email)}</b></div>
-      <div class="row" style="gap:10px"><span class="tag" title="Daily dollar rate">${esc(rateText())}</span>
-      ${S.isAdmin ? `<div class="seg" style="min-width:190px"><button data-m="demo" class="${S.mode === "demo" ? "on" : ""}">Demo</button><button data-m="real" class="${S.mode === "real" ? "on" : ""}">Real</button></div>` : '<span class="tag ok">Real balance</span>'}
+      <div class="row" style="gap:10px"><span class="tag" title="Daily dollar rate">${esc(rateText())}</span>${S.mode === "demo" ? '<span class="tag" style="color:#f59e0b">ADMIN TEST MODE</span>' : ""}
       <span class="big" id="bal" style="font-size:22px;min-width:84px;text-align:right">${usd(S.wallets[S.mode])}</span></div></div>
     ${inner}</main></div>`;
 }
 function wireShell() {
-  $("#out").onclick = async () => { try { await rpc("reset_demo_balance"); } catch { } await sb.auth.signOut(); S.user = null; location.hash = "#/"; route(); };
+  $("#out").onclick = async () => { await sb.auth.signOut(); S.user = null; location.hash = "#/"; route(); };
   document.querySelectorAll(".seg button[data-m]").forEach(b => (b.onclick = () => { S.mode = b.dataset.m; route(); }));
 }
 
@@ -267,8 +280,8 @@ function publicHome(el) {
   const g = (p, t, d, tag) => `<div class="card">${icon(p)}<h3 style="font-size:18px;margin:14px 0 6px">${t}</h3><p class="m sm" style="margin:0 0 14px">${d}</p><span class="tag">${tag}</span></div>`;
   el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px">${S.user ? '<a class="btn" href="#/play">Open games</a>' : '<a class="btn o" href="#/login">Log in</a><a class="btn" href="#/signup">Join now</a>'}</div></header>
   <section class="w hero"><div><span class="tag">18+ only. Play responsibly.</span>${S.ref && !S.user ? `<div class="tag ok" style="margin:10px 0 0;display:inline-block">You were invited. Referral code ${esc(S.ref)} will be added when you join.</div>` : ""}<h1>Quick games.<br>Real prizes.</h1>
-    <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Battle Zone is where adults play fast, simple games. Practise on the free demo, deposit from $5, and see every win or loss the moment a round ends.</p>
-    <div class="row" style="justify-content:flex-start"><a class="btn" href="#/signup">Join Battle Zone</a><a class="btn o" href="#/signup">Try the demo</a></div>
+    <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Diamond Traders is where adults play fast, simple games. Deposit from $5, play fast simple games, and see every win or loss the moment a round ends. Need help? Chat with us on WhatsApp any time.</p>
+    <div class="row" style="justify-content:flex-start"><a class="btn" href="#/signup">Join Diamond Traders</a><a class="btn o" href="#/login">Log in</a></div>
     <p class="m sm" style="margin-top:16px">Deposit from $5. Withdraw from $5. Stakes from $1. All payments follow the daily dollar rate.</p></div>
     <div class="card"><div class="row" style="margin-bottom:10px"><span class="lg" style="font-size:18px;font-weight:700">Up or Down</span><span class="tag">Live Bitcoin price</span></div>
     <svg viewBox="0 0 420 120" width="100%" aria-hidden="true"><polyline fill="none" stroke="#7C6CFF" stroke-width="2.5" stroke-linejoin="round" points="0,88 40,80 80,86 120,62 160,68 200,48 240,58 280,36 320,50 360,28 420,34"/><circle cx="420" cy="34" r="4" fill="#7C6CFF"/></svg>
@@ -277,7 +290,7 @@ function publicHome(el) {
   <section class="w" style="padding-bottom:64px"><h2 style="font-size:34px">Eight ways to play</h2><p class="m" style="margin:8px 0 24px">From 30-second calls to last-one-standing survival.</p>
     <div class="grid g3">${g(I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.gem, "Gem Duel", "Match gems against another player, or practise alone.", "From $1")}${g(I.cupg, "Find the Ball", "Follow the ball and pick the right cup.", "$1 to $1,000")}${g(I.dice, "Snakes and Ladders", "Race another player to square 100.", "From $1 each")}${g(I.fire, "Last One Standing", "Survive every round to win.", "Entry $2")}</div></section>
   <section class="w" style="padding-bottom:64px"><div class="card grid g3" style="gap:24px"><div><h3 style="font-size:16px">18+ only</h3><p class="m sm" style="margin:6px 0 0">You confirm your age when you join.</p></div><div><h3 style="font-size:16px">Your limits</h3><p class="m sm" style="margin:6px 0 0">Weekly deposit limits and self-exclusion breaks.</p></div><div><h3 style="font-size:16px">Clear results</h3><p class="m sm" style="margin:6px 0 0">A won or lost notice after every round.</p></div></div></section>
-  <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><span>Battle Zone. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
+  <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><a href="${waLink("Hello Diamond Traders, I need help.")}" target="_blank" rel="noopener" style="color:var(--tint);font-weight:700">Help on WhatsApp: 0770 863 283</a><span>Diamond Traders. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
 }
 
 /* ---------- sign in / up ---------- */
@@ -291,7 +304,7 @@ function authView(kind, el) {
    <div><label for="p">Password</label><input id="p" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8"></div>
    ${signup ? `<div><label for="r">Referral code (optional)</label><input id="r" value="${esc(S.ref || "")}"></div>
    <label class="chk"><input type="checkbox" id="a"><span>I am 18 or older and I accept the terms.</span></label>` : ""}
-   <div class="err" id="er" role="alert"></div><button class="btn" id="go">${signup ? "Join Battle Zone" : "Log in"}</button>
+   <div class="err" id="er" role="alert"></div><button class="btn" id="go">${signup ? "Join Diamond Traders" : "Log in"}</button>
    <p class="m sm" style="margin:0">${signup ? 'Already a member? <a href="#/login" style="color:var(--tint)">Log in</a>' : 'New here? <a href="#/signup" style="color:var(--tint)">Create an account</a>'}. No ID upload is needed.</p></form></div>`;
   const er = m => ($("#er").textContent = m);
   const back = location.href.split("#")[0];
@@ -320,11 +333,11 @@ function authView(kind, el) {
   };
 }
 function ageGate(el) {
-  el.innerHTML = `<div class="w"><div class="card auth col"><h2 style="font-size:26px">One last step</h2><p class="m">Battle Zone is for adults only. Confirm your age to continue.</p>
+  el.innerHTML = `<div class="w"><div class="card auth col"><h2 style="font-size:26px">One last step</h2><p class="m">Diamond Traders is for adults only. Confirm your age to continue.</p>
   <label class="chk"><input type="checkbox" id="a"><span>I am 18 or older and I accept the terms.</span></label><div class="err" id="er"></div>
   <button class="btn" id="go">Continue</button><button class="btn o" id="so">Sign out</button></div></div>`;
   $("#go").onclick = async () => { if (!$("#a").checked) return ($("#er").textContent = "Tick the box to continue."); try { await rpc("confirm_age"); await loadMe(); location.hash = "#/play"; route(); } catch (e) { $("#er").textContent = e.message; } };
-  $("#so").onclick = async () => { try { await rpc("reset_demo_balance"); } catch { } await sb.auth.signOut(); };
+  $("#so").onclick = async () => { await sb.auth.signOut(); };
 }
 
 /* ---------- games home ---------- */
@@ -333,7 +346,7 @@ async function playHome(el) {
   const t = (to, p, name, d, tag) => `<a href="#/play/${to}" class="card col" style="gap:8px">${icon(p)}<h3 style="font-size:19px">${name}</h3><span class="m sm">${d}</span><span class="tag" style="align-self:flex-start">${tag}</span></a>`;
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Welcome, ${esc(S.profile?.username || "player")}</h1><div id="chl"></div><h2 style="font-size:20px;margin:0">Choose a game</h2>
-  <p class="m" style="margin:-8px 0 0">${S.mode === "demo" ? "You are on the demo balance. Switch to Real above when you have deposited." : "You are playing with real balance."} ${btc ? "Live Bitcoin price: <b>$" + Number(btc).toLocaleString() + "</b>." : ""}</p>
+  <p class="m" style="margin:-8px 0 0">${btc ? "Live Bitcoin price: <b>$" + Number(btc).toLocaleString() + "</b>." : ""}</p>
   <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +20% on Match, +10% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. Win +60%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
   challengeList($("#chl"));
 }
@@ -385,7 +398,7 @@ async function upDown(el, my) {
     <div class="grid g2"><button class="mb up2" data-d="up"><b>Up</b><span>Price ends higher</span></button><button class="mb dn2" data-d="down"><b>Down</b><span>Price ends lower</span></button></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div><p class="m xs" style="margin:0">Win if the price ends higher (Up) or lower (Down) when the timer ends. There are no ties: if the price has not moved, the round counts as a loss.</p></div>
   <div class="card"><div class="rt"><button data-r="open" class="on">Open (<span id="oc">0</span>)</button><button data-r="closed">Closed</button></div><div id="act" class="m sm">No open rounds. Make a call above.</div><div id="rec" hidden></div></div></div>`;
-  wireAmount(); const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"); bal();
+  wireAmount(); const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode])); bal();
   const draw = () => {
     if (!live(my)) return; const host = $("#cv"); if (!host) return; $("#oc").textContent = active.length;
     const W = host.clientWidth || 360, H = 250, padR = 78, padT = 14, padB = 22, now = Date.now(), t0 = now - 180000;
@@ -458,7 +471,7 @@ async function matches(el, my) {
     <p class="m xs" style="margin:0">The cursor moves every second and is the same for every player. Tap Match or Differ to lock in your call: your result is the digit the cursor is on when your tap reaches our server. At that moment, 3 to 5 of the 10 digits also get a hidden grey ring (a few more if you win very often). A digit with a grey ring always loses, even if the cursor is on it. No timer: play at your own pace.</p>
     <p class="m xs" style="margin:0"><b>Auto:</b> the site taps for you, one round at a time, for the number of rounds you choose. On Match it waits until the cursor is on your digit. It stops if you reach your loss limit, run low on balance, or press Stop. Auto only runs while this page is open.</p></div>
   <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
-  const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"; $("#chip").textContent = (S.mode === "demo" ? "PRACTICE " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
+  const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]); $("#chip").textContent = "BALANCE " + usd(S.wallets[S.mode]); }; bal();
   const hist = []; const pcts = () => { const cs = [...$("#sp").querySelectorAll(".sc em")]; cs.forEach((e, i) => (e.textContent = hist.length ? (hist.filter(x => x === i).length * 100 / hist.length).toFixed(1) + "%" : "0.0%")); };
   let tt = 0; const toast = (ok, label, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>" + label + "</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
   const pot = () => { const v = num($("#st").value); $("#wm").textContent = (v * 1.2).toFixed(2) + " USD"; $("#wd").textContent = (v * 1.1).toFixed(2) + " USD"; }; wireAmount(pot); pot();
@@ -683,7 +696,7 @@ async function gemsHome(el) {
   challengeList($("#chl")); let pk = false;
   $("#t2").onclick = () => { $("#t1").classList.remove("on"); $("#t2").classList.add("on"); $("#rnd").hidden = true; $("#pk").hidden = false; if (!pk) { pk = true; pickPlayer($("#pk"), "gem"); } };
   $("#t1").onclick = () => { $("#t2").classList.remove("on"); $("#t1").classList.add("on"); $("#rnd").hidden = false; $("#pk").hidden = true; };
-  wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")";
+  wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]);
   $("#go").onclick = async () => { $("#er").textContent = ""; $("#go").disabled = true; try { const r = await rpc("join_gem_duel", { p_mode: S.mode, p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/gems/" + r.game_id; } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; } };
 }
 async function gemPractice(el, my) {
@@ -772,7 +785,7 @@ async function snlHome(el) {
   challengeList($("#chl")); let pk = false;
   $("#t2").onclick = () => { $("#t1").classList.remove("on"); $("#t2").classList.add("on"); $("#rnd").hidden = true; $("#pk").hidden = false; if (!pk) { pk = true; pickPlayer($("#pk"), "snl"); } };
   $("#t1").onclick = () => { $("#t2").classList.remove("on"); $("#t1").classList.add("on"); $("#rnd").hidden = false; $("#pk").hidden = true; };
-  wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")";
+  wireAmount(); $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]);
   $("#go").onclick = async () => { $("#er").textContent = ""; $("#go").disabled = true; try { const r = await rpc("join_snl_duel", { p_mode: S.mode, p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/snl/" + r.game_id; } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; } };
 }
 async function snlPractice(el, my) {
@@ -858,7 +871,7 @@ async function cupsView(el, my) {
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Recent rounds</h3><div id="rec"></div></div>
   <p class="m xs" style="margin:0">Your stake is taken when you pick a cup. Win and you get your stake back plus 60 cents per $1. The ball is placed at random when you choose, so every cup has the same 1 in 3 chance.</p></div>`;
   const cups = [...el.querySelectorAll(".cup")], ball = $("#ball"), stg = $("#cst");
-  const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + " (" + S.mode + ")"; $("#chip").textContent = (S.mode === "demo" ? "PRACTICE " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
+  const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]); $("#chip").textContent = "BALANCE " + usd(S.wallets[S.mode]); }; bal();
   let tt = 0; const toast = (ok, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>Find the Ball</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
   const layout = () => cups.forEach((c, i) => (c.style.left = slots[i] * 33.333 + "%"));
   const msg = t => ($("#cmsg").textContent = t);
@@ -893,8 +906,7 @@ async function walletView(el) {
     const rate = S.rate?.local_per_usd, cur = S.rate?.currency || "USD";
     const [tx, pr] = await Promise.all([q(sb.from("transactions").select("*").order("created_at", { ascending: false }).limit(30)), q(sb.from("payment_requests").select("*").order("created_at", { ascending: false }).limit(10))]);
     el.innerHTML = `<h1 style="font-size:30px">Wallet</h1>
-    <div class="grid g2"><div class="card"><div class="m sm">Demo balance</div><div class="big" style="font-size:38px">${usd(S.wallets.demo)}</div><div class="m xs">Practice funds. Not withdrawable.</div></div>
-    <div class="card"><div class="m sm">Real balance</div><div class="big" style="font-size:38px">${usd(S.wallets.real)}</div><div class="m xs">Deposit and withdraw from $5. ${esc(rateText())}.</div></div></div>
+    <div class="grid g2"><div class="card"><div class="m sm">Your balance</div><div class="big" style="font-size:38px">${usd(S.wallets.real)}</div><div class="m xs">Deposit and withdraw from $5. ${esc(rateText())}.</div></div></div>
     <div class="card col" style="max-width:640px"><div class="seg" id="tb"><button data-t="deposit" class="${tab === "deposit" ? "on" : ""}">Deposit</button><button data-t="withdraw" class="${tab === "withdraw" ? "on" : ""}">Withdraw</button></div>
       <div><label for="am">Amount (USD, minimum $5)</label><input id="am" type="number" min="5" step="1" value="5"></div>
       <div class="m sm" id="loc"></div>
@@ -925,7 +937,7 @@ async function referralsView(el) {
   const sum = s => rows.filter(r => r.status === s).reduce((a, r) => a + num(r.commission_usd), 0);
   const url = link ? location.href.split("#")[0] + "#/join/" + link.code : null;
   el.innerHTML = `<div class="row"><h1 style="font-size:30px">My referrals</h1><span class="tag">View only</span></div>
-  <div class="card col">${link ? `<div class="m sm">Your referral link</div><div class="row" style="justify-content:flex-start"><code style="word-break:break-all;border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:1">${esc(url)}</code><button class="btn o sm" id="cp">Copy</button></div>` : '<p class="m" style="margin:0">Referral links are issued by Battle Zone. You do not have one yet.</p>'}
+  <div class="card col">${link ? `<div class="m sm">Your referral link</div><div class="row" style="justify-content:flex-start"><code style="word-break:break-all;border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:1">${esc(url)}</code><button class="btn o sm" id="cp">Copy</button></div>` : '<p class="m" style="margin:0">Referral links are issued by Diamond Traders. You do not have one yet.</p>'}
   <p class="m xs" style="margin:0">You earn 10% of a referred player's first deposit once they play a real game.</p></div>
   <div class="grid g3"><div class="card"><div class="m sm">Pending</div><div class="big" style="font-size:28px">${usd(sum("pending"))}</div></div><div class="card"><div class="m sm">Available</div><div class="big" style="font-size:28px;color:var(--ok)">${usd(sum("available"))}</div></div><div class="card"><div class="m sm">Claimed</div><div class="big" style="font-size:28px">${usd(sum("claimed"))}</div></div></div>
   <div class="card col" style="align-items:flex-start"><button class="btn" id="cl" ${sum("available") > 0 ? "" : "disabled"}>Claim earnings</button><div class="err" id="er"></div></div>
@@ -946,6 +958,7 @@ async function accountView(el) {
    <div><label for="xd">Take a break</label><select id="xd"><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option><option value="180">180 days</option></select></div>
    <button class="btn o" id="sx">Start break</button>${p.self_excluded_until && new Date(p.self_excluded_until) > Date.now() ? `<p class="m sm" style="margin:0">On a break until ${when(p.self_excluded_until)}.</p>` : ""}<div class="err" id="e2"></div></div></div>`;
   const done = async (id, fn, msg) => { try { await fn(); S.profile = await q(sb.from("profiles").select("*").eq("id", S.user.id).single()); S.rate = await rpc("get_today_rate").catch(() => null); banner("info", msg, ""); accountView(el); } catch (e) { $(id).textContent = e.message; } };
+  if (S.isAdmin) { const c = document.createElement("div"); c.className = "card col"; c.innerHTML = `<h3 style="font-size:18px">Admin testing</h3><p class="m sm" style="margin:0">Play with test money so no real balance is used. Only you can see this.</p><button class="btn o" id="adm">${S.adminDemo ? "Switch back to real balance" : "Use test balance"}</button>`; el.appendChild(c); $("#adm").onclick = () => { S.adminDemo = !S.adminDemo; route(); }; }
   $("#sun").onclick = async () => { const m = $("#unm"); m.textContent = ""; try { await rpc("set_username", { p_name: $("#un2").value.trim() }); await loadMe(); m.textContent = "Name saved."; } catch (e) { m.textContent = e.message; } };
   $("#sc").onclick = () => done("#e1", () => rpc("set_my_currency", { p_currency: $("#cu").value.trim().toUpperCase() }), "Currency saved");
   $("#sl").onclick = () => done("#e2", () => rpc("set_deposit_limit", { p_limit: $("#dl").value === "" ? null : num($("#dl").value) }), "Limit saved");
@@ -1008,6 +1021,15 @@ async function adminView(el) {
   load();
 }
 
+/* ---------- WhatsApp help button ---------- */
+(function waButton() {
+  const a = document.createElement("a"); a.id = "wabtn"; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Chat with support on WhatsApp");
+  a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a11 11 0 0 1-4.9-3.6c-1-1.2-1.7-2.6-1.8-2.9-.2-.3-.9-1.4-.9-2.6s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg><span>Help</span>';
+  const set = () => { a.href = waLink(waMsg("I need help.")); };
+  set(); a.addEventListener("click", set); a.addEventListener("focus", set);
+  document.body.appendChild(a);
+})();
+
 /* ---------- light / dark mode ---------- */
 (function themeToggle() {
   const root = document.documentElement, b = document.createElement("button"); b.id = "themebtn"; b.type = "button";
@@ -1022,7 +1044,7 @@ async function adminView(el) {
 (async function boot() {
   try { await loadMe(); } catch (e) { console.error(e); }
   sb.auth.onAuthStateChange((ev, session) => {
-    if (ev === "SIGNED_IN" && session?.user?.id !== S.user?.id || ev === "SIGNED_OUT") setTimeout(async () => { if (ev === "SIGNED_IN") { try { await rpc("reset_demo_balance"); } catch { } } try { await loadMe(); } catch { } if (ev === "SIGNED_IN" && S.user && !/^#\/(play|wallet|referrals|account|admin)(\/|$)/.test(location.hash)) location.hash = "#/play"; route(); }, 0);
+    if (ev === "SIGNED_IN" && session?.user?.id !== S.user?.id || ev === "SIGNED_OUT") setTimeout(async () => { if (ev === "SIGNED_IN") { } try { await loadMe(); } catch { } if (ev === "SIGNED_IN" && S.user && !/^#\/(play|wallet|referrals|account|admin)(\/|$)/.test(location.hash)) location.hash = "#/play"; route(); }, 0);
   });
   window.addEventListener("hashchange", route);
   route();
