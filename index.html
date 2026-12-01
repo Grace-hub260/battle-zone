@@ -17,7 +17,7 @@
   color-scheme:dark;
 }
 :root[data-theme="light"]{--bg:#F3F5FA;--side:#FFFFFF;--panel:#FFFFFF;--panel2:#EDF0F8;--line:#E1E6F1;--line2:#CFD7E8;--text:#161B2E;--muted:#5A6580;--accent:#5B4BE0;--accent2:#4A3BD0;--tint:#4A3BD0;--ok:#15803D;--okbg:#E4F5EA;--okline:#A8DDBD;--bad:#DC2626;--badbg:#FDEBEB;--badline:#F1B3B3;color-scheme:light}
-#themebtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);box-shadow:0 4px 14px #0003;cursor:pointer;font-size:13px;font-weight:600}
+#themebtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:50;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);cursor:pointer;font-size:13px;font-weight:600}#themebtn.inl{position:static;box-shadow:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -247,12 +247,13 @@ function view(my, fn) { $("#app").innerHTML = ""; fn($("#app")); window.scrollTo
 
 function shell(nav, inner) {
   const link = (k, t) => `<a class="nv ${nav === k ? "on" : ""}" href="#/${k}">${t}</a>`;
+  if (!S.isAdmin) S.mode = "real";
   return `<div class="shell"><aside class="side"><div style="padding:0 6px 18px">${logo}</div>
     ${link("play", "Games")}${link("wallet", "Wallet")}${link("referrals", "My referrals")}${link("account", "Account")}${S.isAdmin ? link("admin", "Admin") : ""}
     <div style="flex:1"></div><button class="nv" id="out" style="background:none;border:0;text-align:left;cursor:pointer">Sign out</button></aside>
     <main class="main"><div class="top"><div><div class="m sm">Signed in as</div><b>${esc(S.profile?.username || S.user.email)}</b></div>
       <div class="row" style="gap:10px"><span class="tag" title="Daily dollar rate">${esc(rateText())}</span>
-      <div class="seg" style="min-width:190px"><button data-m="demo" class="${S.mode === "demo" ? "on" : ""}">Demo</button><button data-m="real" class="${S.mode === "real" ? "on" : ""}">Real</button></div>
+      ${S.isAdmin ? `<div class="seg" style="min-width:190px"><button data-m="demo" class="${S.mode === "demo" ? "on" : ""}">Demo</button><button data-m="real" class="${S.mode === "real" ? "on" : ""}">Real</button></div>` : '<span class="tag ok">Real balance</span>'}
       <span class="big" id="bal" style="font-size:22px;min-width:84px;text-align:right">${usd(S.wallets[S.mode])}</span></div></div>
     ${inner}</main></div>`;
 }
@@ -1012,7 +1013,9 @@ async function adminView(el) {
   const root = document.documentElement, b = document.createElement("button"); b.id = "themebtn"; b.type = "button";
   const paint = () => { const light = root.getAttribute("data-theme") === "light"; b.innerHTML = light ? "&#9790; Dark mode" : "&#9728; Light mode"; b.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode"); };
   b.onclick = () => { const next = root.getAttribute("data-theme") === "light" ? "dark" : "light"; root.setAttribute("data-theme", next); try { localStorage.setItem("bz-theme", next); } catch { } paint(); };
-  paint(); document.body.appendChild(b);
+  paint();
+  const mount = () => { const host = document.querySelector(".top .row"), want = host || document.body; if (b.parentNode !== want || (host && host.firstChild !== b)) { b.classList.toggle("inl", !!host); host ? host.insertBefore(b, host.firstChild) : document.body.appendChild(b); } };
+  mount(); new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
 })();
 
 /* ---------- boot ---------- */
