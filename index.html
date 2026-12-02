@@ -288,7 +288,7 @@ function publicHome(el) {
     <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Diamond Traders is where adults play fast, simple games. Deposit from $5, play fast simple games, and see every win or loss the moment a round ends. Need help? Chat with us on WhatsApp any time.</p>
     <div class="row" style="justify-content:flex-start"><a class="btn" href="#/signup">Join Diamond Traders</a><a class="btn o" href="#/login">Log in</a></div>
     <p class="m sm" style="margin-top:16px">Deposit from $5. Withdraw from $5. Stakes from $1. All payments follow the daily dollar rate.</p></div>
-    <div class="card"><div class="row" style="margin-bottom:10px"><span class="lg" style="font-size:18px;font-weight:700">Up or Down</span><span class="tag">Live Bitcoin price</span></div>
+    <div class="card"><div class="row" style="margin-bottom:10px"><span class="lg" style="font-size:18px;font-weight:700">Up or Down</span><span class="tag">Diamond Index</span></div>
     <svg viewBox="0 0 420 120" width="100%" aria-hidden="true"><polyline fill="none" stroke="#7C6CFF" stroke-width="2.5" stroke-linejoin="round" points="0,88 40,80 80,86 120,62 160,68 200,48 240,58 280,36 320,50 360,28 420,34"/><circle cx="420" cy="34" r="4" fill="#7C6CFF"/></svg>
     <div class="grid g2" style="margin:12px 0"><span class="btn up">Up</span><span class="btn dn">Down</span></div>
     <div class="bn ok" style="box-shadow:none;animation:none;max-width:none">${I.ok}<div><b>You won $0.40</b><span>$1.40 returned.</span></div></div></div></section>
@@ -351,7 +351,7 @@ async function playHome(el) {
   const t = (to, p, name, d, tag) => `<a href="#/play/${to}" class="card col" style="gap:8px">${icon(p)}<h3 style="font-size:19px">${name}</h3><span class="m sm">${d}</span><span class="tag" style="align-self:flex-start">${tag}</span></a>`;
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Welcome, ${esc(S.profile?.username || "player")}</h1><div id="chl"></div><h2 style="font-size:20px;margin:0">Choose a game</h2>
-  <p class="m" style="margin:-8px 0 0">${btc ? "Live Bitcoin price: <b>$" + Number(btc).toLocaleString() + "</b>." : ""}</p>
+  <p class="m" style="margin:-8px 0 0">${btc ? "Diamond Index: <b>" + Number(btc).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "</b>. A price made by Diamond Traders, anchored to the daily dollar rate. It moves up or down at random." : ""}</p>
   <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +20% on Match, +10% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. Win +60%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
   challengeList($("#chl"));
 }
@@ -552,7 +552,7 @@ async function tournamentRoom(el, my, [, id]) {
     const pend = s.pending_settle_at && new Date(s.pending_settle_at) > Date.now();
     $("#pan").innerHTML = `<div class="row"><span class="tag">${esc(s.status)}</span><span class="m sm">${s.players} players · Entry ${usd(s.entry_fee_usd)}</span></div>` +
       (s.status === "finished" ? `<h3 style="font-size:20px">Finished</h3><p class="m">${s.final_rank ? "You finished #" + s.final_rank + (num(s.prize_usd) > 0 ? " and won " + usd(s.prize_usd) : "") + "." : "Thanks for playing."}</p>` :
-       !s.joined ? `<p class="m">Join to start making Bitcoin calls. Entry fee ${usd(s.entry_fee_usd)} is taken from your ${S.mode} balance.</p><button class="btn" id="jn">Join for ${usd(s.entry_fee_usd)}</button>` :
+       !s.joined ? `<p class="m">Join to start making Up or Down calls on the Diamond Index. Entry fee ${usd(s.entry_fee_usd)} is taken from your ${S.mode} balance.</p><button class="btn" id="jn">Join for ${usd(s.entry_fee_usd)}</button>` :
        `<div class="grid g2"><div><div class="m sm">Your score</div><div class="big" style="font-size:28px">${num(s.my_score).toFixed(2)}</div></div><div><div class="m sm">Your rank</div><div class="big" style="font-size:28px">#${s.my_rank}</div></div></div>
         <div class="grid g2"><button class="btn up" data-d="up" ${pend ? "disabled" : ""}>Up</button><button class="btn dn" data-d="down" ${pend ? "disabled" : ""}>Down</button></div><p class="m xs" style="margin:0">${pend ? "Your call is running. Result at " + new Date(s.pending_settle_at).toLocaleTimeString() + "." : "Call the next Bitcoin move to gain or lose points."}</p>`) + '<div class="err" id="er" role="alert"></div>';
     const j = $("#jn"); if (j) j.onclick = async () => { try { await rpc("join_tournament", { p_tournament: id }); await loadWallets(); banner("info", "You are in", "Good luck."); tick(); } catch (e) { $("#er").textContent = e.message; } };
@@ -565,7 +565,7 @@ async function tournamentRoom(el, my, [, id]) {
 async function duels(el, my) {
   const L = await rpc("lobby"); if (L.duel) { location.hash = "#/play/duels/" + L.duel; return; }
   el.innerHTML = `<div class="row"><h1 style="font-size:30px">Random duels</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col" style="max-width:520px"><p class="m" style="margin:0">You are matched with a random player. Both stake the same amount, make Up or Down calls on Bitcoin, and the winner takes 1.7x the stake.</p>
+  <div class="card col" style="max-width:520px"><p class="m" style="margin:0">You are matched with a random player. Both stake the same amount, make Up or Down calls on the Diamond Index, and the winner takes 1.7x the stake.</p>
   <div><label for="st">Stake (USD)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div><button class="btn" id="go">Find an opponent</button><div class="err" id="er" role="alert"></div></div>`;
   $("#go").onclick = async () => { try { const r = await rpc("join_duel_queue", { p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/duels/" + r.duel_id; } catch (e) { $("#er").textContent = e.message; } };
 }
