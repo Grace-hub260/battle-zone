@@ -301,7 +301,7 @@ function publicHome(el) {
 /* ---------- sign in / up ---------- */
 function authView(kind, el) {
   const signup = kind === "signup";
-  el.innerHTML = `<header class="w row" style="height:76px">${logo}<a class="btn o" href="#/">Home</a></header>
+  el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px"><a class="btn o" href="#/">Home</a></div></header>
   <div class="w"><form class="card auth col" id="f" novalidate><h2 style="font-size:28px">${signup ? "Create your account" : "Welcome back"}</h2>
    <button type="button" class="btn o" id="g">Continue with Google</button><div class="m sm" style="text-align:center">or use email</div>
    ${signup ? `<div><label for="u">Username</label><input id="u" autocomplete="username" maxlength="20" placeholder="Amaraxyz"><div class="m xs" style="margin-top:4px">4 to 20 letters only: no numbers or symbols.</div></div>` : ""}
@@ -1040,7 +1040,7 @@ async function adminView(el) {
   const paint = () => { const light = root.getAttribute("data-theme") === "light"; b.innerHTML = light ? "&#9790; Dark mode" : "&#9728; Light mode"; b.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode"); };
   b.onclick = () => { const next = root.getAttribute("data-theme") === "light" ? "dark" : "light"; root.setAttribute("data-theme", next); try { localStorage.setItem("bz-theme", next); } catch { } paint(); };
   paint();
-  const mount = () => { const host = document.querySelector(".top .row"), want = host || document.body; if (b.parentNode !== want || (host && host.firstChild !== b)) { b.classList.toggle("inl", !!host); host ? host.insertBefore(b, host.firstChild) : document.body.appendChild(b); } };
+  const mount = () => { const host = document.querySelector(".top .row") || document.querySelector("header.w > .row"), want = host || document.body; if (b.parentNode !== want || (host && host.firstChild !== b)) { b.classList.toggle("inl", !!host); host ? host.insertBefore(b, host.firstChild) : document.body.appendChild(b); } };
   mount(); new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
 })();
 
