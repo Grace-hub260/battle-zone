@@ -212,8 +212,8 @@ async function loadMe() {
   try { S.rate = await rpc("get_today_rate"); } catch { S.rate = null; }
 }
 async function loadWallets() {
-  const rows = await q(sb.from("wallets").select("mode,balance_usd"));
-  S.wallets = { demo: 0, real: 0 }; rows.forEach(r => (S.wallets[r.mode] = num(r.balance_usd)));
+  const rows = await q(sb.from("wallets").select("mode,balance_usd,locked_usd"));
+  S.wallets = { demo: 0, real: 0 }; S.locked = 0; rows.forEach(r => { S.wallets[r.mode] = num(r.balance_usd); if (r.mode === "real") S.locked = num(r.locked_usd); });
   const b = $("#bal"); if (b) b.textContent = usd(S.wallets[S.mode]);
 }
 const rateText = () => S.rate && S.rate.local_per_usd ? `1 USD = ${Number(S.rate.local_per_usd).toLocaleString()} ${S.rate.currency}` : "Today's rate not set yet";
@@ -960,7 +960,7 @@ async function walletView(el) {
     const rate = S.rate?.local_per_usd, cur = S.rate?.currency || "USD";
     const [tx, pr] = await Promise.all([q(sb.from("transactions").select("*").order("created_at", { ascending: false }).limit(30)), q(sb.from("payment_requests").select("*").order("created_at", { ascending: false }).limit(10))]);
     el.innerHTML = `<h1 style="font-size:30px">Wallet</h1>
-    <div class="grid g2"><div class="card"><div class="m sm">Your balance</div><div class="big" style="font-size:38px">${usd(S.wallets.real)}</div><div class="m xs">Deposit and withdraw from $5. ${esc(rateText())}.</div></div></div>
+    <div class="grid g2"><div class="card"><div class="m sm">Your balance</div><div class="big" style="font-size:38px">${usd(S.wallets.real)}</div><div class="m xs">Deposit and withdraw from $5. ${esc(rateText())}.</div>${S.locked > 0 ? `<div class="m sm" style="margin-top:10px">Includes a locked bonus of <b>${usd(S.locked)}</b> that can be played with but never withdrawn.<br>You can withdraw up to <b>${usd(Math.max(0, S.wallets.real - S.locked))}</b>.</div>` : ""}</div></div>
     <div class="card col" style="max-width:640px"><div class="seg" id="tb"><button data-t="deposit" class="${tab === "deposit" ? "on" : ""}">Deposit</button><button data-t="withdraw" class="${tab === "withdraw" ? "on" : ""}">Withdraw</button></div>
       <div><label for="am">Amount (USD, minimum $5)</label><input id="am" type="number" min="5" step="1" value="5"></div>
       <div class="m sm" id="loc"></div>
