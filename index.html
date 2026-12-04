@@ -70,6 +70,10 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 .bn.ok{background:var(--okbg);border:1px solid var(--okline);color:var(--ok)} .bn.no{background:var(--badbg);border:1px solid var(--badline);color:var(--bad)} .bn.info{background:var(--panel2);border:1px solid var(--line2);color:var(--text)}
 .bn b{display:block;font-size:17px;font-family:var(--f-head)} .bn span{font-size:13px;color:var(--text);opacity:.85}
 .bn button{margin-left:auto;background:transparent;border:0;color:inherit;font-size:22px;cursor:pointer;line-height:1}
+.dlive{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--ok)}.dlive i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:dblink 1.2s infinite}
+@keyframes dblink{50%{opacity:.25;transform:scale(.7)}}@keyframes dpulse{0%{r:4;opacity:.4}100%{r:13;opacity:0}}.dpulse{animation:dpulse 1.4s ease-out infinite}
+.dres{min-height:58px;display:flex;align-items:center}.dhist{display:flex;flex-wrap:wrap;gap:6px;min-height:0}.dchip{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.dchip.w{background:var(--okbg);color:var(--ok);border:1px solid var(--okline)}.dchip.l{background:var(--badbg);color:var(--bad);border:1px solid var(--badline)}
+@media (prefers-reduced-motion:reduce){.dlive i,.dpulse{animation:none}}
 @keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.bn{animation:none}}
 /* games */
@@ -288,19 +292,59 @@ function wireShell() {
 /* ---------- public home ---------- */
 function publicHome(el) {
   const g = (p, t, d, tag) => `<div class="card">${icon(p)}<h3 style="font-size:18px;margin:14px 0 6px">${t}</h3><p class="m sm" style="margin:0 0 14px">${d}</p><span class="tag">${tag}</span></div>`;
-  el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px">${S.user ? '<a class="btn" href="#/play">Open games</a>' : '<a class="btn o" href="#/login">Log in</a><a class="btn" href="#/signup">Join now</a>'}</div></header>
-  <section class="w hero"><div><span class="tag">18+ only. Play responsibly.</span>${S.ref && !S.user ? `<div class="tag ok" style="margin:10px 0 0;display:inline-block">You were invited. Referral code ${esc(S.ref)} will be added when you join.</div>` : ""}<h1>Quick games.<br>Real prizes.</h1>
+  el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px">${S.user ? '<a class="btn" href="#/play">Open games</a>' : '<a class="btn o" href="#/login">Log in</a><a class="btn" href="#/signup">Register</a>'}</div></header>
+  <section class="w hero"><div><span class="tag">18+ only. Play responsibly.</span>${S.ref && !S.user ? `<div class="tag ok" style="margin:10px 0 0;display:inline-block">You were invited. Referral code ${esc(S.ref)} will be added when you register.</div>` : ""}<h1>Quick games.<br>Real prizes.</h1>
     <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Diamond Traders is where adults play fast, simple games. Deposit from $5, play fast simple games, and see every win or loss the moment a round ends. Need help? Chat with us on WhatsApp any time.</p>
-    <div class="row" style="justify-content:flex-start"><a class="btn" href="#/signup">Join Diamond Traders</a><a class="btn o" href="#/login">Log in</a></div>
+    <div class="row" style="justify-content:flex-start"><a class="btn" href="#/signup">Register</a><a class="btn o" href="#/login">Log in</a></div>
     <p class="m sm" style="margin-top:16px">Deposit from $5. Withdraw from $5. Stakes from $1. All payments follow the daily dollar rate.</p></div>
-    <div class="card"><div class="row" style="margin-bottom:10px"><span class="lg" style="font-size:18px;font-weight:700">Up or Down</span><span class="tag">Diamond Index</span></div>
-    <svg viewBox="0 0 420 120" width="100%" aria-hidden="true"><polyline fill="none" stroke="#7C6CFF" stroke-width="2.5" stroke-linejoin="round" points="0,88 40,80 80,86 120,62 160,68 200,48 240,58 280,36 320,50 360,28 420,34"/><circle cx="420" cy="34" r="4" fill="#7C6CFF"/></svg>
-    <div class="grid g2" style="margin:12px 0"><span class="btn up">Up</span><span class="btn dn">Down</span></div>
-    <div class="bn ok" style="box-shadow:none;animation:none;max-width:none">${I.ok}<div><b>You won $0.40</b><span>$1.40 returned.</span></div></div></div></section>
+    <div class="gm" id="demo" style="max-width:none"></div></section>
   <section class="w" style="padding-bottom:64px"><h2 style="font-size:34px">Eight ways to play</h2><p class="m" style="margin:8px 0 24px">From 30-second calls to last-one-standing survival.</p>
     <div class="grid g3">${g(I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.gem, "Gem Duel", "Match gems against another player, or practise alone.", "From $1")}${g(I.cupg, "Find the Ball", "Follow the ball and pick the right cup.", "$1 to $1,000")}${g(I.dice, "Snakes and Ladders", "Race another player to square 100.", "From $1 each")}${g(I.fire, "Last One Standing", "Survive every round to win.", "Entry $2")}</div></section>
   <section class="w" style="padding-bottom:64px"><div class="card grid g3" style="gap:24px"><div><h3 style="font-size:16px">18+ only</h3><p class="m sm" style="margin:6px 0 0">You confirm your age when you join.</p></div><div><h3 style="font-size:16px">Your limits</h3><p class="m sm" style="margin:6px 0 0">Weekly deposit limits and self-exclusion breaks.</p></div><div><h3 style="font-size:16px">Clear results</h3><p class="m sm" style="margin:6px 0 0">A won or lost notice after every round.</p></div></div></section>
   <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><a href="${waLink("Hello Diamond Traders, I need help.")}" target="_blank" rel="noopener" style="color:var(--tint);font-weight:700">Help on WhatsApp: 0770 863 283</a><span>Diamond Traders. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
+  heroDemo($("#demo"));
+}
+
+/* ---------- animated practice preview on the home page (pretend money, simulated price) ---------- */
+function heroDemo(host) {
+  const BASE = 4315, N = 360, STEP = 500, WIN = 180000;
+  let secs = 5, pos = null, price = BASE, hist = [], busy = false, results = [];
+  const now0 = Date.now(); let p = BASE;
+  for (let i = N; i >= 0; i--) { p += (BASE - p) * 0.01 + (Math.random() - 0.5) * 2.2; hist.push({ t: now0 - i * STEP / 1, p }); }
+  price = p;
+  host.innerHTML = `<div class="card" style="padding:0;overflow:hidden"><div class="row" style="padding:14px 16px 4px;align-items:flex-start"><div style="display:flex;gap:10px;align-items:center"><span class="ico" style="width:36px;height:36px;border-radius:10px;background:var(--okbg)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round"><path d="M6 20V10M12 20V4M18 20v-7"/></svg></span><div><b style="font-size:15px">Diamond Index (USD)</b><div class="sm"><span id="dpx" style="font-weight:700;font-variant-numeric:tabular-nums"></span> <span id="dchg" style="font-weight:600"></span></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="dlive"><i></i>LIVE</span><span class="tag" style="font-size:11px">Practice preview</span></div></div><div id="dcv" class="cv"></div></div>
+  <div class="card col" style="gap:12px"><div class="row" style="gap:10px"><div><div class="xs m" style="letter-spacing:.08em;margin-bottom:6px">STAKE</div><b style="font:700 22px var(--f-head)">$1.00</b></div><div style="flex:1;max-width:230px"><div class="xs m" style="letter-spacing:.08em;margin-bottom:6px;text-align:right">TIME</div><div class="seg" id="dsc">${[5,6,7,8,9,10].map(n => `<button data-s="${n}" class="${n === 5 ? "on" : ""}">${n}s</button>`).join("")}</div></div></div>
+  <div class="grid g2"><button class="mb up2" data-d="up"><b>Up</b><span>Price ends higher</span><span class="pc">+40%</span></button><button class="mb dn2" data-d="down"><b>Down</b><span>Price ends lower</span><span class="pc">+40%</span></button></div>
+  <div id="dres" class="dres" aria-live="polite"><span class="m sm">Tap Up or Down to try a round. It is only a practice preview with pretend money.</span></div>
+  <div id="dhist" class="dhist"></div>
+  <div class="row" style="gap:10px;justify-content:space-between"><span class="m xs">Win and your $1 stake returns $1.40.</span><a class="btn" href="#/signup" style="min-height:40px">Register to play for real</a></div></div>`;
+  const $d = s => host.querySelector(s), fmt = v => v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const draw = () => {
+    const cv = $d("#dcv"); if (!cv) return;
+    const W = cv.clientWidth || 340, H = 240, padR = 74, padT = 14, padB = 22, now = Date.now(), t0 = now - WIN;
+    const pts = hist.filter(h => h.t >= t0), first = pts[0].p, up = price >= first, col = up ? "#16A34A" : "#E5484D", d = ((price - first) / first) * 100;
+    $d("#dpx").textContent = "$" + fmt(price); const ch = $d("#dchg"); ch.textContent = (d >= 0 ? "\u25B2 +" : "\u25BC ") + d.toFixed(2) + "%"; ch.style.color = col;
+    const all = pts.map(h => h.p).concat(pos ? [pos.entry] : []); let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo || 1) * 0.18; lo -= pad; hi += pad;
+    const X = t => ((t - t0) / WIN) * (W - padR), Y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+    const line = pts.map(h => X(h.t).toFixed(1) + "," + Y(h.p).toFixed(1)), lx = X(pts[pts.length - 1].t), ly = Y(price);
+    let grid = ""; for (let i = 0; i < 5; i++) { const v = lo + ((hi - lo) * i) / 4, y = Y(v); grid += `<line x1="0" x2="${W - padR}" y1="${y}" y2="${y}" stroke="var(--line2)" stroke-opacity=".6"/><text x="${W - padR + 8}" y="${y + 4}" font-size="11" fill="var(--muted)">${fmt(v)}</text>`; }
+    let ent = ""; if (pos) { const y = Y(pos.entry), c = pos.dir === "up" ? "#16A34A" : "#E5484D", left = Math.max(0, Math.ceil((pos.settle - now) / 1000)); ent = `<line x1="0" x2="${W - padR}" y1="${y}" y2="${y}" stroke="${c}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="6" y="${y - 6}" font-size="11" font-weight="700" fill="${c}">${pos.dir === "up" ? "Up" : "Down"} $1.00 entry \u00B7 ${left}s left</text>`; }
+    cv.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Practice price chart"><defs><linearGradient id="dgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".30"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>${grid}
+      <polygon fill="url(#dgr)" points="${X(pts[0].t).toFixed(1)},${H - padB} ${line.join(" ")} ${lx.toFixed(1)},${H - padB}"/><polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" points="${line.join(" ")}"/>${ent}
+      <line x1="${lx}" x2="${W - padR}" y1="${ly}" y2="${ly}" stroke="${col}" stroke-dasharray="2 3"/><circle cx="${lx}" cy="${ly}" r="9" fill="${col}" opacity=".18" class="dpulse"/><circle cx="${lx}" cy="${ly}" r="3.5" fill="${col}"/>
+      <rect x="${W - padR + 2}" y="${ly - 11}" width="${padR - 4}" height="22" rx="5" fill="${col}"/><text x="${W - padR + 8}" y="${ly + 4}" font-size="11.5" font-weight="700" fill="#fff">${fmt(price)}</text>
+      <text x="4" y="${H - 6}" font-size="11" fill="var(--muted)">3 min ago</text><text x="${W - padR - 4}" y="${H - 6}" font-size="11" fill="var(--muted)" text-anchor="end">now</text></svg>`;
+  };
+  const drawHist = () => { $d("#dhist").innerHTML = results.slice(-6).map(r => `<span class="dchip ${r ? "w" : "l"}">${r ? "Won +$0.40" : "Lost -$1.00"}</span>`).join(""); };
+  const tick = () => { const vol = pos ? 1.9 : 1.5; price += (BASE - price) * 0.01 + (Math.random() - 0.5) * vol * 2; hist.push({ t: Date.now(), p: price }); const cut = Date.now() - WIN - 2000; while (hist.length > 2 && hist[0].t < cut) hist.shift(); };
+  const settle = () => {
+    const w = pos.dir === "up" ? price > pos.entry : price < pos.entry; results.push(w); drawHist();
+    $d("#dres").innerHTML = w ? `<div class="bn ok" style="box-shadow:none;animation:none;max-width:none">${I.ok}<div><b>You won $0.40</b><span>$1.40 returned. This was a practice round.</span></div></div>` : `<div class="bn no" style="box-shadow:none;animation:none;max-width:none"><div><b>You lost $1.00</b><span>The price went the other way. Practice round, no real money.</span></div></div>`;
+    pos = null; busy = false; host.querySelectorAll(".mb").forEach(b => (b.disabled = false));
+  };
+  host.querySelector("#dsc").onclick = e => { const b = e.target.closest("button"); if (!b || busy) return; secs = +b.dataset.s; host.querySelectorAll("#dsc button").forEach(x => x.classList.toggle("on", x === b)); };
+  host.querySelectorAll(".mb").forEach(b => (b.onclick = () => { if (busy) return; busy = true; host.querySelectorAll(".mb").forEach(x => (x.disabled = true)); pos = { dir: b.dataset.d, entry: price, settle: Date.now() + secs * 1000 }; $d("#dres").innerHTML = `<span class="m sm">Round running. Watch the price...</span>`; setTimeout(() => { if (pos) settle(); }, secs * 1000); }));
+  drawHist(); draw(); every(() => { tick(); draw(); }, 400);
 }
 
 /* ---------- sign in / up ---------- */
@@ -315,7 +359,7 @@ function authView(kind, el) {
    <label class="chk"><input type="checkbox" id="sp"><span>Show password</span></label>${signup ? "" : '<div class="m sm"><a href="#/forgot" style="color:var(--tint)">Forgot your password?</a></div>'}
    ${signup ? `<div><label for="r">Referral code (optional)</label><input id="r" value="${esc(S.ref || "")}"></div>
    <label class="chk"><input type="checkbox" id="a"><span>I am 18 or older and I accept the terms.</span></label>` : ""}
-   <div class="err" id="er" role="alert"></div><button class="btn" id="go">${signup ? "Join Diamond Traders" : "Log in"}</button>
+   <div class="err" id="er" role="alert"></div><button class="btn" id="go">${signup ? "Register" : "Log in"}</button>
    <p class="m sm" style="margin:0">${signup ? 'Already a member? <a href="#/login" style="color:var(--tint)">Log in</a>' : 'New here? <a href="#/signup" style="color:var(--tint)">Create an account</a>'}. No ID upload is needed.</p></form></div>`;
   const er = m => ($("#er").textContent = m);
   const back = location.href.split("#")[0];
