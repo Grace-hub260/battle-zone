@@ -91,6 +91,8 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 .gz-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(#7DFFB0,#16A34A);width:0;transition:width .5s cubic-bezier(.2,.9,.3,1);box-shadow:0 0 12px rgba(94,255,160,.7)}
 .gz-bar i::after{content:"";position:absolute;inset:2px 6px auto 6px;height:4px;border-radius:9px;background:rgba(255,255,255,.55)}
 .gz-bar em{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;font-style:normal;font-size:16px;line-height:20px;text-align:center;filter:grayscale(1) brightness(.7);transition:filter .3s,transform .3s}.gz-bar em.on{filter:none;transform:scale(1.25)}
+.gz-sc.vs{padding:8px 12px 10px}.gz-sc .vsr{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}.gz-sc .vp{display:flex;flex-direction:column;min-width:0;max-width:50%}.gz-sc .vp.r{align-items:flex-end;text-align:right}.gz-sc .vp span{font-size:12px;font-weight:800;letter-spacing:.04em;color:#C9D0FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.gz-sc .vp b{font:800 26px/1.05 var(--f-head)}.gz-sc .vp.l b{color:#7DFFB0}.gz-sc .vp.r b{color:#FF9AA5}
+.gz-sc .vsbar{position:relative;height:14px;border-radius:99px;background:linear-gradient(#FF7A88,#E5484D);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.45)}.gz-sc .vsbar i{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(#7DFFB0,#16A34A);transition:width .6s cubic-bezier(.2,.9,.3,1);box-shadow:2px 0 0 #fff,0 0 10px rgba(94,255,160,.7)}
 .gz-tm{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:64px;background:rgba(10,12,50,.55);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#C9D0FF}.gz-tm b{font:800 18px var(--f-head);color:#fff!important;letter-spacing:0}
 .gz .gb{position:relative;background:linear-gradient(#F6C45B,#D58A1E);padding:7px;border-radius:18px;gap:3px;max-width:480px;box-shadow:0 0 0 3px #7A4A0E,0 14px 30px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.55)}
 .gz .gc{background:linear-gradient(#FFF7FB,#E7DDF7);border-radius:9px;padding:3px;box-shadow:inset 0 -2px 0 rgba(120,90,170,.25)}
@@ -335,6 +337,7 @@ async function helpView(el) {
   <div class="grid g2">${topics.map((t, i) => `<a class="btn o" style="flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;text-align:left" target="_blank" rel="noopener" href="${waLink(waMsg(t[1]))}"><b>${t[0]}</b><span class="m xs" style="font-weight:400">${t[2]}</span></a>`).join("")}</div></div>
   <div class="card col"><h3 style="font-size:18px">Quick answers</h3>
   <p class="m sm" style="margin:0"><b>How do I deposit?</b> Open Wallet, choose Deposit, enter the amount and send it. We confirm it after the money arrives and your balance updates.</p>
+  <p class="m sm" style="margin:0"><b>Who is Alex?</b> If no other player joins your duel within about 20 seconds, you play Alex, our house player. Alex plays by the same rules, and the same stake and prize apply.</p>
   <p class="m sm" style="margin:0"><b>How do I withdraw?</b> Open Wallet, choose Withdraw. The amount leaves your balance at once and we pay it out, then confirm.</p>
   <p class="m sm" style="margin:0"><b>A game ended oddly.</b> Every round is saved with its result. Message us the game and the time and we will check it.</p>
   <p class="m sm" style="margin:0"><b>I want a break.</b> Account has deposit limits and self-exclusion for 1, 7, 30 or 180 days.</p></div>`;
@@ -745,7 +748,7 @@ async function duelRoom(el, my, [, id]) {
     const stake = num(s.stake_usd);
     if (s.status === "finished" && prev && prev.status !== "finished") { await loadWallets(); s.winner === "me" ? banner("ok", "You won the duel " + usd(stake * 0.7), usd(stake * 1.7) + " returned. Balance " + usd(S.wallets[S.mode]) + ".") : s.winner === "opp" ? lost(stake) : banner("info", "Duel ended", "Your stake was handled by the rules."); }
     prev = s; const secs = s.round_ends_at ? Math.max(0, Math.ceil((new Date(s.round_ends_at) - Date.now()) / 1000)) : 0;
-    $("#pan").innerHTML = s.status === "waiting" ? `<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(stake)}. We will start the moment someone joins.</p><button class="btn o" id="cx">Cancel and refund</button>` :
+    $("#pan").innerHTML = s.status === "waiting" ? `<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(stake)}. We will start the moment someone joins.</p><p class="m xs" style="margin:0">No player yet? After about 20 seconds you will play <b>Alex</b>, our house player, so you never wait long.</p><button class="btn o" id="cx">Cancel and refund</button>` :
       s.status === "live" ? `<div class="row"><span class="tag">Round ${s.round_no}</span><span class="tag">${secs}s left</span></div><div class="grid g2"><div><div class="m sm">You</div><div class="big" style="font-size:34px">${s.my_score}</div></div><div><div class="m sm">${esc(s.opp_name || "Opponent")}</div><div class="big" style="font-size:34px">${s.opp_score}</div></div></div>
         <div class="grid g2"><button class="btn up" data-d="up" ${s.called ? "disabled" : ""}>Up</button><button class="btn dn" data-d="down" ${s.called ? "disabled" : ""}>Down</button></div><p class="m xs" style="margin:0">${s.called ? "Call locked in. Waiting for the round to end." : "Call the next Bitcoin move."}</p>` :
       `<h3 style="font-size:20px">${s.winner === "me" ? "You won" : s.winner === "opp" ? "You lost" : "Duel ended"}</h3><p class="m">Final score ${s.my_score} to ${s.opp_score}.</p><a class="btn" href="#/play/duels">Play again</a>`;
@@ -843,10 +846,15 @@ function gemLocalGame() {
 function gemUI(host, o) {
   const E = GemEngine; let board = o.board.slice(); const st = { stream: o.stream, ptr: 64 }, moves = []; let score = 0, left = o.maxMoves, sel = -1, locked = false, done = false, down = null;
   const MARKS = [150, 350, 600], SCALE = 700;
-  host.innerHTML = `<div class="gz"><div class="gz-hud"><div class="gz-mv"><small>Moves</small><b id="gl">${left}</b></div><div class="gz-sc"><div class="r"><span>SCORE</span><b id="gs">0</b></div><div class="gz-bar"><i id="gbar"></i>${MARKS.map(m => `<em data-m="${m}" style="left:${(m / SCALE) * 100}%">⭐</em>`).join("")}</div></div><div class="gz-tm"><span>TIME</span><b id="gt">&nbsp;</b></div></div><div class="gb" id="gb" role="grid" aria-label="Gem board"></div><p class="hint">Swipe or tap a gem, then the one next to it. Match 3 or more of the same gem.</p></div>`;
+  const vs = !!o.opp; let oppScore = 0;
+  host.innerHTML = `<div class="gz"><div class="gz-hud"><div class="gz-mv"><small>Moves</small><b id="gl">${left}</b></div>${vs ? `<div class="gz-sc vs"><div class="vsr"><div class="vp l"><span>${esc(o.me || "You")}</span><b id="gs">0</b></div><div class="vp r"><span>${esc(o.opp)}</span><b id="go">0</b></div></div><div class="vsbar"><i id="vbm"></i></div></div>` : `<div class="gz-sc"><div class="r"><span>SCORE</span><b id="gs">0</b></div><div class="gz-bar"><i id="gbar"></i>${MARKS.map(m => `<em data-m="${m}" style="left:${(m / SCALE) * 100}%">⭐</em>`).join("")}</div></div>`}<div class="gz-tm"><span>TIME</span><b id="gt">&nbsp;</b></div></div><div class="gb" id="gb" role="grid" aria-label="Gem board"></div><p class="hint">Swipe or tap a gem, then the one next to it. Match 3 or more of the same gem.</p></div>`;
   const gb = host.querySelector("#gb"); let cells = [];
   const bump = el => { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); };
-  const hud = () => { const gs = host.querySelector("#gs"), gl = host.querySelector("#gl"); if (gs.textContent != score) { gs.textContent = score; bump(gs); } if (gl.textContent != left) { gl.textContent = left; bump(gl); } host.querySelector("#gbar").style.width = Math.min(100, (score / SCALE) * 100) + "%"; host.querySelectorAll(".gz-bar em").forEach(e => e.classList.toggle("on", score >= +e.dataset.m)); };
+  const hud = () => {
+    const gs = host.querySelector("#gs"), gl = host.querySelector("#gl"); if (gs.textContent != score) { gs.textContent = score; bump(gs); } if (gl.textContent != left) { gl.textContent = left; bump(gl); }
+    if (vs) { const go = host.querySelector("#go"); if (go.textContent != oppScore) { go.textContent = oppScore; bump(go); } const tot = score + oppScore; host.querySelector("#vbm").style.width = (tot ? Math.min(96, Math.max(4, (score / tot) * 100)) : 50) + "%"; return; }
+    host.querySelector("#gbar").style.width = Math.min(100, (score / SCALE) * 100) + "%"; host.querySelectorAll(".gz-bar em").forEach(e => e.classList.toggle("on", score >= +e.dataset.m));
+  };
   const render = fresh => { gb.innerHTML = board.map((v, i) => `<button type="button" class="gc ${fresh && fresh.has(i) ? "drop" : ""} ${i === sel ? "sel" : ""}" data-i="${i}" aria-label="${GEM_NAME[v]}, row ${Math.floor(i / 8) + 1} column ${(i % 8) + 1}">${gemSvg(v)}</button>`).join(""); cells = [...gb.children]; };
   const mid = i => { const c = cells[i]; return [c.offsetLeft + c.offsetWidth / 2, c.offsetTop + c.offsetHeight / 2]; };
   const burst = i => { const [x, y] = mid(i); for (let k = 0; k < 6; k++) { const sp = document.createElement("i"), a = (Math.PI * 2 * k) / 6 + Math.random() * 0.6, r = 18 + Math.random() * 16; sp.className = "sp"; sp.style.left = x - 4 + "px"; sp.style.top = y - 4 + "px"; sp.style.setProperty("--dx", Math.cos(a) * r + "px"); sp.style.setProperty("--dy", Math.sin(a) * r + "px"); gb.appendChild(sp); setTimeout(() => sp.remove(), 600); } };
@@ -861,7 +869,7 @@ function gemUI(host, o) {
       s.cleared.forEach(i => { cells[i].classList.add("pop"); burst(i); }); fly(s.cleared, s.points);
       if (s.level >= 2) word(s.level === 2 ? "Nice!" : s.level === 3 ? "Great!" : "Wow!"); else if (s.cleared.length >= 5) word("Sweet!");
       await sleep(290);
-      const fresh = new Set(s.cleared); board = s.board; lvl = s.level; score += s.points; render(fresh); hud(); await sleep(300);
+      const fresh = new Set(s.cleared); board = s.board; lvl = s.level; score += s.points; render(fresh); hud(); o.onProgress && o.onProgress(score, moves.length); await sleep(300);
     }
     if (left === 0 || !E.hasMove(board)) { finish(); return; } locked = false;
   }
@@ -873,7 +881,7 @@ function gemUI(host, o) {
     const t = Math.abs(dx) > Math.abs(dy) ? i + (dx > 0 ? 1 : -1) : i + (dy > 0 ? 8 : -8); if (E.adjacent(i, t)) { sel = -1; tryMove(i, t); }
   });
   gb.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.i) { e.preventDefault(); tap(+e.target.dataset.i); } });
-  render(); return { setTime: t => (host.querySelector("#gt").textContent = t), finish, isDone: () => done, score: () => score };
+  hud(); render(); return { setOpp: n => { n = Math.max(0, +n || 0); if (n !== oppScore) { oppScore = n; hud(); } }, setTime: t => (host.querySelector("#gt").textContent = t), finish, isDone: () => done, score: () => score };
 }
 async function gemsHome(el) {
   const cur = await rpc("my_gem_game"); if (cur) { location.hash = "#/play/gems/" + cur; return; }
@@ -907,8 +915,8 @@ async function gemRoom(el, my, [, id]) {
     submitting = false; tick();
   };
   const draw = s => {
-    if (phase === "waiting") card(`<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(s.stake_usd)} (${esc(s.mode)}). The game starts as soon as someone joins.</p><button class="btn o" id="cx">Cancel and refund</button><div class="err" id="er"></div>`), $("#cx").onclick = async () => { try { await rpc("cancel_gem_duel", { p_game: id }); await loadWallets(); location.hash = "#/play/gems"; } catch (e) { $("#er").textContent = e.message; } };
-    else if (phase === "play") { G = s; host.innerHTML = `<div class="card col"><div class="row"><span class="tag">vs ${esc(s.opp_name || "Opponent")}</span><span class="tag">Stake ${usd(s.stake_usd)} &middot; ${esc(s.mode)}</span>${s.round_no > 1 ? `<span class="tag no">Tiebreaker ${s.round_no - 1} of 2: only ${s.max_moves} moves</span>` : ""}</div><div id="gboard"></div></div>`; ui = gemUI($("#gboard"), { board: s.board, stream: s.stream, maxMoves: s.max_moves, onFinish: submit }); }
+    if (phase === "waiting") card(`<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(s.stake_usd)} (${esc(s.mode)}). The game starts as soon as someone joins.</p><p class="m xs" style="margin:0">No player yet? After about 20 seconds you will play <b>Alex</b>, our house player, so you never wait long.</p><button class="btn o" id="cx">Cancel and refund</button><div class="err" id="er"></div>`), $("#cx").onclick = async () => { try { await rpc("cancel_gem_duel", { p_game: id }); await loadWallets(); location.hash = "#/play/gems"; } catch (e) { $("#er").textContent = e.message; } };
+    else if (phase === "play") { G = s; host.innerHTML = `<div class="card col"><div class="row"><span class="tag">vs ${esc(s.opp_name || "Opponent")}</span><span class="tag">Stake ${usd(s.stake_usd)} &middot; ${esc(s.mode)}</span>${s.round_no > 1 ? `<span class="tag no">Tiebreaker ${s.round_no - 1} of 2: only ${s.max_moves} moves</span>` : ""}</div><div id="gboard"></div></div>`; ui = gemUI($("#gboard"), { board: s.board, stream: s.stream, maxMoves: s.max_moves, me: s.me_name, opp: s.opp_name || "Opponent", onFinish: submit, onProgress: (sc, mv) => { rpc("gem_report", { p_game: id, p_score: sc, p_moves: mv }).catch(() => { }); } }); ui.setOpp(s.opp_live); }
     else if (phase === "wait") card(`<h3 style="font-size:20px">Your result is in</h3><p class="m">Your score: <b>${s.my_score}</b>. Waiting for your opponent to finish (up to about 2 minutes).</p>`);
     else if (phase === "finished") {
       loadWallets(); const st = num(s.stake_usd), pay = num(s.payout_usd);
@@ -919,10 +927,11 @@ async function gemRoom(el, my, [, id]) {
   const tick = async () => {
     if (stopped) return; const s = await rpc("gem_state", { p_game: id }); if (!live(my)) return;
     const ph = s.status === "waiting" ? "waiting" : s.status === "live" ? (s.submitted ? "wait" : "play") : s.status;
+    if (phase === "play" && ui && ph === "play") ui.setOpp(s.opp_live);
     if (ph !== phase) { if (phase === "play" && ph === "play") return; if (submitting && ph === "play") return; phase = ph; draw(s); if (ph === "finished" || ph === "cancelled") stopped = true; }
     if (phase === "play" && ui && G) { const left = Math.max(0, Math.ceil((new Date(G.deadline_at) - Date.now()) / 1000)); ui.setTime(Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0")); if (left === 0 && !ui.isDone()) ui.finish(); }
   };
-  await tick(); every(() => tick().catch(() => { }), 2000); every(() => { if (phase === "play" && ui && G) { const left = Math.max(0, Math.ceil((new Date(G.deadline_at) - Date.now()) / 1000)); ui.setTime(Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0")); } }, 1000);
+  await tick(); every(() => tick().catch(() => { }), 1500); every(() => { if (phase === "play" && ui && G) { const left = Math.max(0, Math.ceil((new Date(G.deadline_at) - Date.now()) / 1000)); ui.setTime(Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0")); } }, 1000);
 }
 
 /* ---------- Snakes and Ladders duel (server rolls the dice) ---------- */
@@ -1030,7 +1039,7 @@ async function snlRoom(el, my, [, id]) {
   };
   const turnUI = () => { if (phase !== "live" || !S0) return; const left = Math.max(0, Math.ceil((dl - Date.now()) / 1000)); $("#turn").textContent = S0.my_turn ? "Your turn · " + left + "s" : (S0.opp_name || "Opponent") + " is rolling · " + left + "s"; $("#rl").disabled = !S0.my_turn || rolling; };
   const draw = s => {
-    if (phase === "waiting") { card(`<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(s.stake_usd)} (${esc(s.mode)}). The game starts as soon as someone joins.</p><button class="btn o" id="cx">Cancel and refund</button><div class="err" id="er"></div>`); $("#cx").onclick = async () => { try { await rpc("cancel_snl_duel", { p_game: id }); await loadWallets(); location.hash = "#/play/snl"; } catch (e) { $("#er").textContent = e.message; } }; }
+    if (phase === "waiting") { card(`<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(s.stake_usd)} (${esc(s.mode)}). The game starts as soon as someone joins.</p><p class="m xs" style="margin:0">No player yet? After about 20 seconds you will play <b>Alex</b>, our house player, so you never wait long.</p><button class="btn o" id="cx">Cancel and refund</button><div class="err" id="er"></div>`); $("#cx").onclick = async () => { try { await rpc("cancel_snl_duel", { p_game: id }); await loadWallets(); location.hash = "#/play/snl"; } catch (e) { $("#er").textContent = e.message; } }; }
     else if (phase === "live") { S0 = s; board(s); }
     else if (phase === "finished") {
       loadWallets(); const st = num(s.stake_usd), pay = num(s.payout_usd);
