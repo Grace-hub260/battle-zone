@@ -74,6 +74,64 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 @keyframes dblink{50%{opacity:.25;transform:scale(.7)}}@keyframes dpulse{0%{r:4;opacity:.4}100%{r:13;opacity:0}}.dpulse{animation:dpulse 1.4s ease-out infinite}
 .dres{min-height:58px;display:flex;align-items:center}.dhist{display:flex;flex-wrap:wrap;gap:6px;min-height:0}.dchip{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.dchip.w{background:var(--okbg);color:var(--ok);border:1px solid var(--okline)}.dchip.l{background:var(--badbg);color:var(--bad);border:1px solid var(--badline)}
 @media (prefers-reduced-motion:reduce){.dlive i,.dpulse{animation:none}}
+
+/* Gem Duel: arcade look */
+.gz{position:relative;border-radius:20px;padding:12px;background:radial-gradient(120% 90% at 20% 0%,#5B3FD6 0%,#2B2A9E 38%,#161B63 100%);overflow:hidden;color:#fff;isolation:isolate}
+.gz::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(2px 2px at 12% 22%,#fff 60%,transparent),radial-gradient(2px 2px at 78% 14%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 42% 8%,#cfe 60%,transparent),radial-gradient(2px 2px at 90% 62%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 6% 70%,#fff 60%,transparent),radial-gradient(2px 2px at 60% 90%,#fdf 60%,transparent);animation:gztw 3.2s ease-in-out infinite alternate;opacity:.7}
+@keyframes gztw{to{opacity:.25;transform:translateY(-4px)}}
+.gz-hud{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.gz-mv{flex:none;min-width:78px;text-align:center;background:#fff;color:#1B2150;border-radius:14px;padding:16px 8px 8px;position:relative;box-shadow:0 4px 0 #B8C2F2,0 8px 18px rgba(0,0,0,.35)}
+.gz-mv small{position:absolute;left:50%;top:-8px;transform:translateX(-50%);background:linear-gradient(#7C6CFF,#5B4BE0);color:#fff;border-radius:8px;padding:1px 10px;font:800 11px var(--f-body);letter-spacing:.04em;box-shadow:0 2px 0 #3B2FB0}
+.gz-mv b{display:block;font:800 34px/1 var(--f-head)}.gz-mv b.bump{animation:gzbump .35s ease-out}
+@keyframes gzbump{40%{transform:scale(1.35);color:#E5484D}}
+.gz-sc{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;background:rgba(10,12,50,.55);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 12px}
+.gz-sc .r{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:700;letter-spacing:.08em;color:#C9D0FF}
+.gz-sc .r b{font:800 24px var(--f-head);color:#FFD66B;letter-spacing:0}.gz-sc .r b.bump{animation:gzbump2 .3s ease-out}@keyframes gzbump2{40%{transform:scale(1.25)}}
+.gz-bar{position:relative;height:16px;border-radius:99px;background:#0B0F3A;overflow:visible;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.gz-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(#7DFFB0,#16A34A);width:0;transition:width .5s cubic-bezier(.2,.9,.3,1);box-shadow:0 0 12px rgba(94,255,160,.7)}
+.gz-bar i::after{content:"";position:absolute;inset:2px 6px auto 6px;height:4px;border-radius:9px;background:rgba(255,255,255,.55)}
+.gz-bar em{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;font-style:normal;font-size:16px;line-height:20px;text-align:center;filter:grayscale(1) brightness(.7);transition:filter .3s,transform .3s}.gz-bar em.on{filter:none;transform:scale(1.25)}
+.gz-tm{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:64px;background:rgba(10,12,50,.55);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#C9D0FF}.gz-tm b{font:800 18px var(--f-head);color:#fff!important;letter-spacing:0}
+.gz .gb{position:relative;background:linear-gradient(#F6C45B,#D58A1E);padding:7px;border-radius:18px;gap:3px;max-width:480px;box-shadow:0 0 0 3px #7A4A0E,0 14px 30px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.55)}
+.gz .gc{background:linear-gradient(#FFF7FB,#E7DDF7);border-radius:9px;padding:3px;box-shadow:inset 0 -2px 0 rgba(120,90,170,.25)}
+.gz .gc:nth-child(odd){background:linear-gradient(#FFFFFF,#EFE6FA)}
+.gz .gc svg{filter:drop-shadow(0 2px 1.5px rgba(40,10,70,.4))}
+.gz .gc:active svg{transform:scale(.92)}
+.gz .gc.sel{background:linear-gradient(#FFF1B8,#FFD25A);box-shadow:0 0 0 3px #fff inset,0 0 14px rgba(255,210,90,.95);z-index:2}.gz .gc.sel svg{animation:gzsel .5s ease-in-out infinite alternate}
+@keyframes gzsel{to{transform:scale(1.14) rotate(-4deg)}}
+.gz .gc.pop{animation:gzpop .28s ease-out forwards}@keyframes gzpop{40%{transform:scale(1.28);filter:brightness(1.6)}to{transform:scale(.1);opacity:0}}
+.gz .gc.drop{animation:gzdrop .42s cubic-bezier(.3,1.4,.5,1)}@keyframes gzdrop{from{transform:translateY(-120%);opacity:.2}to{transform:none;opacity:1}}
+.gz .sp{position:absolute;width:9px;height:9px;pointer-events:none;z-index:5;background:#FFE680;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:gzsp .55s ease-out forwards}
+@keyframes gzsp{from{transform:translate(0,0) scale(1.3) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(200deg);opacity:0}}
+.gz .fly{position:absolute;z-index:6;pointer-events:none;font:800 22px var(--f-head);color:#fff;text-shadow:0 2px 0 #7A2BD0,0 0 10px rgba(255,214,107,.9);transform:translate(-50%,-50%);animation:gzfly .9s ease-out forwards}
+@keyframes gzfly{from{opacity:1;transform:translate(-50%,-30%) scale(.7)}30%{transform:translate(-50%,-70%) scale(1.25)}to{opacity:0;transform:translate(-50%,-210%) scale(1)}}
+.gz .cmb{position:absolute;left:50%;top:44%;z-index:7;pointer-events:none;font:800 34px var(--f-head);color:#FFE680;text-shadow:0 3px 0 #C2410C,0 0 18px rgba(255,160,40,.9);white-space:nowrap;transform:translate(-50%,-50%);animation:gzcmb 1s ease-out forwards}
+@keyframes gzcmb{from{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(3deg)}to{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.gz .hint{color:#C9D0FF;text-align:center;font-size:12px;margin:10px 0 0}
+@media (max-width:420px){.gz-mv{min-width:66px}.gz-mv b{font-size:28px}.gz-tm{min-width:56px}}
+@media (prefers-reduced-motion:reduce){.gz::before,.gz .gc.sel svg,.gz .gc.pop,.gz .gc.drop,.gz .sp,.gz .fly,.gz .cmb{animation:none}}
+/* animated tile art */
+.tile{position:relative;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}.tile:hover{transform:translateY(-3px);border-color:var(--accent2);box-shadow:0 10px 26px rgba(91,75,224,.25)}
+.ta{display:block;width:100%;height:92px;border-radius:12px;margin-bottom:12px;background:linear-gradient(135deg,var(--panel2),var(--bg));border:1px solid var(--line)}
+.ta *{transform-box:fill-box;transform-origin:center}
+.ta .dr{stroke-dasharray:240;stroke-dashoffset:240;animation:tadraw 3.4s ease-in-out infinite}@keyframes tadraw{0%{stroke-dashoffset:240}60%,100%{stroke-dashoffset:0}}
+.ta .pl{animation:tapl 1.2s ease-in-out infinite}@keyframes tapl{50%{transform:scale(1.8);opacity:.4}}
+.ta .bob{animation:tabob 2s ease-in-out infinite}@keyframes tabob{50%{transform:translateY(-5px)}}
+.ta .tw{animation:tatw 1.6s ease-in-out infinite}@keyframes tatw{50%{opacity:.15;transform:scale(.4)}}
+.ta .sw1{animation:tasw1 3s ease-in-out infinite}.ta .sw2{animation:tasw2 3s ease-in-out infinite}@keyframes tasw1{0%,20%{transform:translateX(0)}40%,70%{transform:translateX(26px)}100%{transform:translateX(0)}}@keyframes tasw2{0%,20%{transform:translateX(0)}40%,70%{transform:translateX(-26px)}100%{transform:translateX(0)}}
+.ta .gp{animation:tagp 3s ease-in-out infinite}@keyframes tagp{0%,60%{transform:scale(1);opacity:1}75%{transform:scale(1.5);opacity:.9}90%,100%{transform:scale(0);opacity:0}}
+.ta .sweep{animation:tasweep 2.6s ease-in-out infinite alternate}@keyframes tasweep{from{transform:translateX(0)}to{transform:translateX(112px)}}
+.ta .rg{animation:targ 2.6s ease-in-out infinite alternate}@keyframes targ{50%{opacity:.5}}
+.ta .vs1{animation:tavs1 2.4s ease-in-out infinite}.ta .vs2{animation:tavs2 2.4s ease-in-out infinite}@keyframes tavs1{0%,100%{transform:translateX(-10px)}45%,55%{transform:translateX(8px)}}@keyframes tavs2{0%,100%{transform:translateX(10px)}45%,55%{transform:translateX(-8px)}}
+.ta .flash{animation:taflash 2.4s ease-in-out infinite}@keyframes taflash{0%,35%,65%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.4)}}
+.ta .cA{animation:tacA 3.6s ease-in-out infinite}.ta .cB{animation:tacB 3.6s ease-in-out infinite}.ta .cC{animation:tacC 3.6s ease-in-out infinite}
+@keyframes tacA{0%,15%{transform:translateX(0)}35%,50%{transform:translateX(40px)}70%,100%{transform:translateX(0)}}@keyframes tacB{0%,15%{transform:translateX(0)}35%,50%{transform:translateX(-40px)}70%,100%{transform:translateX(0)}}@keyframes tacC{0%,100%{transform:translateY(0)}85%{transform:translateY(-12px)}92%{transform:translateY(0)}}
+.ta .hop{animation:tahop 3s ease-in-out infinite}@keyframes tahop{0%{transform:translate(0,0)}15%{transform:translate(0,-9px)}25%{transform:translate(22px,0)}40%{transform:translate(22px,-9px)}50%{transform:translate(44px,0)}65%{transform:translate(44px,-9px)}75%,100%{transform:translate(66px,0)}}
+.ta .dice{animation:tadice 3s ease-in-out infinite}@keyframes tadice{0%,60%{transform:rotate(0)}80%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}
+.ta .fl{animation:tafl .9s ease-in-out infinite alternate}@keyframes tafl{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.1) rotate(2deg)}}
+.ta .dot{animation:tadot 4.2s ease-in-out infinite}@keyframes tadot{0%,var(--o){opacity:1}100%{opacity:.15}}
+.ta .out1{animation:taout 5s ease-in infinite}.ta .out2{animation:taout 5s ease-in 1s infinite}.ta .out3{animation:taout 5s ease-in 2s infinite}@keyframes taout{0%,30%{opacity:1;transform:scale(1)}45%,100%{opacity:.12;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.ta *{animation:none!important}}
 @keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.bn{animation:none}}
 /* games */
@@ -191,6 +249,22 @@ const I = {
   no: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
   info: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>'
 };
+
+/* ---------- animated art for the game tiles ---------- */
+const tileArt = name => {
+  const wrap = b => `<svg class="ta" viewBox="0 0 200 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${b}</svg>`;
+  const T = {
+    "Up or Down": wrap(`<g stroke="var(--line2)" stroke-opacity=".5"><line x1="0" x2="200" y1="24" y2="24"/><line x1="0" x2="200" y1="46" y2="46"/><line x1="0" x2="200" y1="68" y2="68"/></g><polyline class="dr" fill="none" stroke="#22C55E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="8,70 36,58 58,64 84,40 110,48 138,26 164,36 188,16"/><circle cx="188" cy="16" r="4" fill="#22C55E"/><circle class="pl" cx="188" cy="16" r="4" fill="#22C55E"/><path class="bob" d="M20 30l8-10 8 10z" fill="#22C55E" opacity=".9"/><path class="bob" style="animation-delay:.8s" d="M44 80l8 10 8-10z" fill="#EF4444" opacity=".9" transform="translate(0,-6)"/>`),
+    "Matches and Differ": wrap(`${[0, 1, 2, 3, 4].map(i => `<circle class="rg" style="animation-delay:${i * 0.25}s" cx="${28 + i * 36}" cy="46" r="13" fill="none" stroke="#9AA4BD" stroke-width="3"/>`).join("")}<g class="sweep"><circle cx="28" cy="46" r="7" fill="#7C6CFF"/><circle cx="28" cy="46" r="12" fill="none" stroke="#7C6CFF" stroke-opacity=".4" stroke-width="2"/></g><text x="100" y="86" font-size="9" fill="var(--muted)" text-anchor="middle" style="letter-spacing:.1em">MATCH  ·  DIFFER</text>`),
+    "Tournaments": wrap(`<g class="bob"><path d="M82 22h36v14a18 18 0 01-36 0z" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><path d="M82 26H68v6a10 10 0 0010 10M118 26h14v6a10 10 0 01-10 10" fill="none" stroke="#B45309" stroke-width="2.5"/><rect x="93" y="54" width="14" height="9" fill="#F59E0B"/><rect x="84" y="62" width="32" height="7" rx="2" fill="#B45309"/><ellipse cx="94" cy="30" rx="3" ry="6" fill="#fff" opacity=".5"/></g><polygon class="tw" points="58,24 60,30 66,32 60,34 58,40 56,34 50,32 56,30" fill="#FDE68A"/><polygon class="tw" style="animation-delay:.6s" points="146,16 148,22 154,24 148,26 146,32 144,26 138,24 144,22" fill="#FDE68A"/><polygon class="tw" style="animation-delay:1.1s" points="150,60 151.5,64 156,65.5 151.5,67 150,71 148.5,67 144,65.5 148.5,64" fill="#FDE68A"/>`),
+    "Random duels": wrap(`<g class="vs1"><circle cx="56" cy="40" r="15" fill="#5B4BE0"/><circle cx="56" cy="35" r="5.5" fill="#fff" opacity=".9"/><path d="M42 58c2-8 8-11 14-11s12 3 14 11" fill="#fff" opacity=".9"/></g><g class="vs2"><circle cx="144" cy="40" r="15" fill="#EC4899"/><circle cx="144" cy="35" r="5.5" fill="#fff" opacity=".9"/><path d="M130 58c2-8 8-11 14-11s12 3 14 11" fill="#fff" opacity=".9"/></g><text class="flash" x="100" y="48" font-size="22" font-weight="800" fill="#FBBF24" text-anchor="middle" style="font-family:var(--f-head)">VS</text>`),
+    "Gem Duel": wrap(`${[[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]].map(([c, r], k) => `<rect x="${64 + c * 26}" y="${14 + r * 26}" width="22" height="22" rx="6" fill="${["#F43F5E", "#FBBF24", "#22C55E", "#38A3FF", "#A855F7", "#FF6FB5"][(c * 2 + r + k) % 6]}" opacity=".92"/>`).join("")}<g class="sw1"><rect x="64" y="40" width="22" height="22" rx="6" fill="#38A3FF" stroke="#fff" stroke-width="2"/></g><g class="sw2"><rect x="90" y="40" width="22" height="22" rx="6" fill="#F43F5E" stroke="#fff" stroke-width="2"/></g><rect class="gp" x="116" y="40" width="22" height="22" rx="6" fill="#F43F5E"/><polygon class="tw" points="150,20 152,26 158,28 152,30 150,36 148,30 142,28 148,26" fill="#FDE68A"/>`),
+    "Find the Ball": wrap(`<g><g class="cA"><path d="M44 30h28l-4 38H48z" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/></g><g class="cB"><path d="M84 30h28l-4 38H88z" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2" transform="translate(0,0)"/></g><g class="cC"><path d="M124 30h28l-4 38h-20z" fill="#22C55E" stroke="#14532D" stroke-width="2"/></g></g><ellipse cx="138" cy="76" rx="6" ry="4" fill="#fff" stroke="#1F2937" stroke-width="1.5"/><ellipse cx="100" cy="82" rx="60" ry="3" fill="#000" opacity=".12"/>`),
+    "Snakes and Ladders": wrap(`${[0, 1, 2, 3, 4].map(i => `<rect x="${20 + i * 30}" y="58" width="26" height="22" rx="5" fill="${i % 2 ? "var(--panel2)" : "var(--line2)"}"/>`).join("")}<path d="M60 58L44 22M76 58L60 22" stroke="#B45309" stroke-width="3" stroke-linecap="round"/><path d="M50 50h18M54 38h18" stroke="#B45309" stroke-width="3"/><path d="M150 20c-14 8 10 14-2 24s-6 14 4 14" fill="none" stroke="#22C55E" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="20" r="4" fill="#22C55E"/><g class="hop"><circle cx="33" cy="52" r="7" fill="#7C6CFF" stroke="#fff" stroke-width="2"/></g><g class="dice"><rect x="160" y="64" width="22" height="22" rx="5" fill="#fff" stroke="#1F2937" stroke-width="2"/><circle cx="167" cy="71" r="2" fill="#111827"/><circle cx="175" cy="79" r="2" fill="#111827"/><circle cx="171" cy="75" r="2" fill="#111827"/></g>`),
+    "Last One Standing": wrap(`<g class="fl"><path d="M100 12c4 14 20 18 20 38a20 20 0 01-40 0c0-8 4-13 8-17 0 8 4 12 8 12 0-12-2-22 4-33z" fill="#F97316"/><path d="M100 38c2 8 10 10 10 20a10 10 0 01-20 0c0-5 3-8 5-10 0 4 2 6 4 6 0-6-1-10 1-16z" fill="#FDE047"/></g>${[0, 1, 2].map(i => `<circle class="out${i + 1}" cx="${34 + i * 16}" cy="78" r="5" fill="#7C6CFF"/>`).join("")}${[0, 1, 2].map(i => `<circle class="out${i + 1}" cx="${130 + i * 16}" cy="78" r="5" fill="#EC4899"/>`).join("")}<circle cx="100" cy="82" r="6" fill="#22C55E" stroke="#fff" stroke-width="2"/>`)
+  };
+  return T[name] || "";
+};
 const icon = p => `<span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
 const logo = `<a href="#/" class="logo"><i>${I.bolt}</i>Diamond Traders</a>`;
 
@@ -291,7 +365,7 @@ function wireShell() {
 
 /* ---------- public home ---------- */
 function publicHome(el) {
-  const g = (p, t, d, tag) => `<div class="card">${icon(p)}<h3 style="font-size:18px;margin:14px 0 6px">${t}</h3><p class="m sm" style="margin:0 0 14px">${d}</p><span class="tag">${tag}</span></div>`;
+  const g = (p, t, d, tag) => `<div class="card tile">${tileArt(t)}<h3 style="font-size:18px;margin:2px 0 6px">${t}</h3><p class="m sm" style="margin:0 0 14px">${d}</p><span class="tag">${tag}</span></div>`;
   el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px">${S.user ? '<a class="btn" href="#/play">Open games</a>' : '<a class="btn o" href="#/login">Log in</a><a class="btn" href="#/signup">Register</a>'}</div></header>
   <section class="w hero"><div><span class="tag">18+ only. Play responsibly.</span>${S.ref && !S.user ? `<div class="tag ok" style="margin:10px 0 0;display:inline-block">You were invited. Referral code ${esc(S.ref)} will be added when you register.</div>` : ""}<h1>Quick games.<br>Real prizes.</h1>
     <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Diamond Traders is where adults play fast, simple games. Deposit from $5, play fast simple games, and see every win or loss the moment a round ends. Need help? Chat with us on WhatsApp any time.</p>
@@ -442,7 +516,7 @@ function ageGate(el) {
 /* ---------- games home ---------- */
 async function playHome(el) {
   const L = await rpc("lobby");
-  const t = (to, p, name, d, tag) => `<a href="#/play/${to}" class="card col" style="gap:8px">${icon(p)}<h3 style="font-size:19px">${name}</h3><span class="m sm">${d}</span><span class="tag" style="align-self:flex-start">${tag}</span></a>`;
+  const t = (to, p, name, d, tag) => `<a href="#/play/${to}" class="card col tile" style="gap:8px">${tileArt(name)}<h3 style="font-size:19px">${name}</h3><span class="m sm">${d}</span><span class="tag" style="align-self:flex-start">${tag}</span></a>`;
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Welcome, ${esc(S.profile?.username || "player")}</h1><div id="chl"></div><h2 style="font-size:20px;margin:0">Choose a game</h2>
   <p class="m" style="margin:-8px 0 0">${btc ? "Diamond Index: <b>" + Number(btc).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "</b>. A price made by Diamond Traders, anchored to the daily dollar rate. It moves up or down at random." : ""}</p>
@@ -750,10 +824,17 @@ const GemEngine = (() => {
 })();
 
 /* ---------- Gem Duel ---------- */
-const GEM_COL = ["#E5484D", "#F59E0B", "#16A34A", "#2F7DF6", "#8B5CF6", "#EC4899"];
-const GEM_NAME = ["red circle", "orange square", "green triangle", "blue diamond", "purple hexagon", "pink star"];
-const GEM_SHAPE = [c => `<circle cx="12" cy="12" r="9.5" fill="${c}"/>`, c => `<rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="${c}"/>`, c => `<polygon points="12,3 21.5,20 2.5,20" fill="${c}"/>`, c => `<polygon points="12,1.5 22.5,12 12,22.5 1.5,12" fill="${c}"/>`, c => `<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="${c}"/>`, c => `<polygon points="12,1.5 15,8.8 22.5,9.3 16.8,14.2 18.7,21.8 12,17.6 5.3,21.8 7.2,14.2 1.5,9.3 9,8.8" fill="${c}"/>`];
-const gemSvg = v => `<svg viewBox="0 0 24 24" aria-hidden="true">${GEM_SHAPE[v](GEM_COL[v])}<circle cx="9" cy="8.5" r="2" fill="#fff" opacity=".4"/></svg>`;
+const GEM_COL = ["#F43F5E", "#FBBF24", "#22C55E", "#38A3FF", "#A855F7", "#FF6FB5"];
+const GEM_DARK = ["#9F1239", "#B45309", "#166534", "#1D4ED8", "#6B21A8", "#BE185D"];
+const GEM_NAME = ["red heart", "yellow jar", "green clover", "blue diamond", "purple gem", "pink star"];
+const GEM_SHAPE = [
+  (c, d) => `<path d="M12 21.2C5 15.8 2.4 12.2 2.4 8.4 2.4 5.5 4.6 3.4 7.2 3.4c2 0 3.8 1.1 4.8 2.9 1-1.8 2.8-2.9 4.8-2.9 2.6 0 4.8 2.1 4.8 5 0 3.8-2.6 7.4-9.6 12.8z" fill="${c}" stroke="${d}" stroke-width="1.3" stroke-linejoin="round"/>`,
+  (c, d) => `<rect x="4.2" y="3" width="15.6" height="18" rx="5" fill="${c}" stroke="${d}" stroke-width="1.3"/><rect x="4.2" y="9.4" width="15.6" height="5.2" fill="${d}" opacity=".28"/>`,
+  (c, d) => `<g fill="${c}" stroke="${d}" stroke-width="1.2"><circle cx="12" cy="7.4" r="5"/><circle cx="6.6" cy="14" r="5"/><circle cx="17.4" cy="14" r="5"/><path d="M11 15h2l1.2 6.2h-4.4z" stroke="none" fill="${d}"/></g><circle cx="12" cy="12" r="2.6" fill="${c}"/>`,
+  (c, d) => `<polygon points="12,1.6 22.4,12 12,22.4 1.6,12" fill="${c}" stroke="${d}" stroke-width="1.3" stroke-linejoin="round"/><polygon points="12,1.6 22.4,12 12,12" fill="#fff" opacity=".22"/><polygon points="12,12 22.4,12 12,22.4" fill="${d}" opacity=".25"/>`,
+  (c, d) => `<polygon points="12,1.8 20.6,6.9 20.6,17.1 12,22.2 3.4,17.1 3.4,6.9" fill="${c}" stroke="${d}" stroke-width="1.3" stroke-linejoin="round"/><polygon points="12,6.6 16.6,9.3 16.6,14.7 12,17.4 7.4,14.7 7.4,9.3" fill="#fff" opacity=".3"/>`,
+  (c, d) => `<polygon points="12,1.6 15,8.6 22.4,9.2 16.8,14 18.6,21.4 12,17.5 5.4,21.4 7.2,14 1.6,9.2 9,8.6" fill="${c}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/>`];
+const gemSvg = v => `<svg viewBox="0 0 24 24" aria-hidden="true">${GEM_SHAPE[v](GEM_COL[v], GEM_DARK[v])}<ellipse cx="8.4" cy="7.2" rx="3" ry="1.7" fill="#fff" opacity=".55" transform="rotate(-28 8.4 7.2)"/><circle cx="6.4" cy="9.8" r=".9" fill="#fff" opacity=".6"/></svg>`;
 function gemLocalGame() {
   const stream = Array.from(crypto.getRandomValues(new Uint8Array(800)), x => x % 6), b = new Array(64).fill(0);
   for (let i = 0; i < 64; i++) { let c = stream[i]; const r = Math.floor(i / 8), col = i % 8; while ((col >= 2 && b[i - 1] === c && b[i - 2] === c) || (r >= 2 && b[i - 8] === c && b[i - 16] === c)) c = (c + 1) % 6; b[i] = c; }
@@ -761,18 +842,26 @@ function gemLocalGame() {
 }
 function gemUI(host, o) {
   const E = GemEngine; let board = o.board.slice(); const st = { stream: o.stream, ptr: 64 }, moves = []; let score = 0, left = o.maxMoves, sel = -1, locked = false, done = false, down = null;
-  host.innerHTML = `<div class="row gh" style="margin-bottom:10px"><div><div class="xs m">SCORE</div><div class="big" id="gs" style="font-size:28px">0</div></div><div style="text-align:center"><div class="xs m">MOVES LEFT</div><div class="big" id="gl" style="font-size:28px">${left}</div></div><div style="text-align:right"><div class="xs m">TIME LEFT</div><div class="big" id="gt" style="font-size:28px">&nbsp;</div></div></div><div class="gb" id="gb" role="grid" aria-label="Gem board"></div><p class="m xs" style="text-align:center;margin:10px 0 0">Tap a gem, then a gem next to it to swap. Match 3 or more of the same shape.</p>`;
+  const MARKS = [150, 350, 600], SCALE = 700;
+  host.innerHTML = `<div class="gz"><div class="gz-hud"><div class="gz-mv"><small>Moves</small><b id="gl">${left}</b></div><div class="gz-sc"><div class="r"><span>SCORE</span><b id="gs">0</b></div><div class="gz-bar"><i id="gbar"></i>${MARKS.map(m => `<em data-m="${m}" style="left:${(m / SCALE) * 100}%">⭐</em>`).join("")}</div></div><div class="gz-tm"><span>TIME</span><b id="gt">&nbsp;</b></div></div><div class="gb" id="gb" role="grid" aria-label="Gem board"></div><p class="hint">Swipe or tap a gem, then the one next to it. Match 3 or more of the same gem.</p></div>`;
   const gb = host.querySelector("#gb"); let cells = [];
-  const hud = () => { host.querySelector("#gs").textContent = score; host.querySelector("#gl").textContent = left; };
+  const bump = el => { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); };
+  const hud = () => { const gs = host.querySelector("#gs"), gl = host.querySelector("#gl"); if (gs.textContent != score) { gs.textContent = score; bump(gs); } if (gl.textContent != left) { gl.textContent = left; bump(gl); } host.querySelector("#gbar").style.width = Math.min(100, (score / SCALE) * 100) + "%"; host.querySelectorAll(".gz-bar em").forEach(e => e.classList.toggle("on", score >= +e.dataset.m)); };
   const render = fresh => { gb.innerHTML = board.map((v, i) => `<button type="button" class="gc ${fresh && fresh.has(i) ? "drop" : ""} ${i === sel ? "sel" : ""}" data-i="${i}" aria-label="${GEM_NAME[v]}, row ${Math.floor(i / 8) + 1} column ${(i % 8) + 1}">${gemSvg(v)}</button>`).join(""); cells = [...gb.children]; };
+  const mid = i => { const c = cells[i]; return [c.offsetLeft + c.offsetWidth / 2, c.offsetTop + c.offsetHeight / 2]; };
+  const burst = i => { const [x, y] = mid(i); for (let k = 0; k < 6; k++) { const sp = document.createElement("i"), a = (Math.PI * 2 * k) / 6 + Math.random() * 0.6, r = 18 + Math.random() * 16; sp.className = "sp"; sp.style.left = x - 4 + "px"; sp.style.top = y - 4 + "px"; sp.style.setProperty("--dx", Math.cos(a) * r + "px"); sp.style.setProperty("--dy", Math.sin(a) * r + "px"); gb.appendChild(sp); setTimeout(() => sp.remove(), 600); } };
+  const fly = (idx, pts) => { if (!idx.length || !pts) return; let x = 0, y = 0; idx.forEach(i => { const m = mid(i); x += m[0]; y += m[1]; }); const f = document.createElement("b"); f.className = "fly"; f.textContent = "+" + pts; f.style.left = x / idx.length + "px"; f.style.top = y / idx.length + "px"; gb.appendChild(f); setTimeout(() => f.remove(), 950); };
+  const word = t => { const w = document.createElement("div"); w.className = "cmb"; w.textContent = t; gb.appendChild(w); setTimeout(() => w.remove(), 1050); };
   const finish = () => { if (done) return; done = true; locked = true; o.onFinish(moves.slice(), score); };
   async function tryMove(a, b) {
     locked = true; if (!E.wouldMatch(board, a, b)) { cells[a].classList.add("shake"); cells[b].classList.add("shake"); await sleep(300); sel = -1; render(); locked = false; return; }
     const ea = cells[a], eb = cells[b]; ea.style.transform = `translate(${eb.offsetLeft - ea.offsetLeft}px,${eb.offsetTop - ea.offsetTop}px)`; eb.style.transform = `translate(${ea.offsetLeft - eb.offsetLeft}px,${ea.offsetTop - eb.offsetTop}px)`; await sleep(190);
     board = E.swapped(board, a, b); sel = -1; moves.push([a, b]); left--; render(); hud(); let lvl = 0, s;
     while ((s = E.step(board, st, lvl))) {
-      s.cleared.forEach(i => cells[i].classList.add("pop")); await sleep(270);
-      const fresh = new Set(s.cleared); board = s.board; lvl = s.level; score += s.points; render(fresh); hud(); await sleep(240);
+      s.cleared.forEach(i => { cells[i].classList.add("pop"); burst(i); }); fly(s.cleared, s.points);
+      if (s.level >= 2) word(s.level === 2 ? "Nice!" : s.level === 3 ? "Great!" : "Wow!"); else if (s.cleared.length >= 5) word("Sweet!");
+      await sleep(290);
+      const fresh = new Set(s.cleared); board = s.board; lvl = s.level; score += s.points; render(fresh); hud(); await sleep(300);
     }
     if (left === 0 || !E.hasMove(board)) { finish(); return; } locked = false;
   }
