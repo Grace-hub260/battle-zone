@@ -133,6 +133,23 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 .ta .fl{animation:tafl .9s ease-in-out infinite alternate}@keyframes tafl{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.1) rotate(2deg)}}
 .ta .dot{animation:tadot 4.2s ease-in-out infinite}@keyframes tadot{0%,var(--o){opacity:1}100%{opacity:.15}}
 .ta .out1{animation:taout 5s ease-in infinite}.ta .out2{animation:taout 5s ease-in 1s infinite}.ta .out3{animation:taout 5s ease-in 2s infinite}@keyframes taout{0%,30%{opacity:1;transform:scale(1)}45%,100%{opacity:.12;transform:scale(.6)}}
+
+/* Road Cross */
+.rcv{position:relative;overflow-x:auto;overflow-y:hidden;border-radius:14px;background:#2B3038;border:1px solid var(--line2);scrollbar-width:none}.rcv::-webkit-scrollbar{display:none}
+.rcs{position:relative;display:flex;height:150px;min-width:max-content}
+.rcs .ln{flex:0 0 84px;position:relative;border-right:3px dashed rgba(255,255,255,.35);display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;transition:background .3s}
+.rcs .ln.st{background:#4B8B3B;border-right:6px solid #E8E2CC;color:#fff;font:800 11px var(--f-head);letter-spacing:.1em}
+.rcs .ln b{font:800 13px var(--f-head);color:#E8E2CC;background:rgba(0,0,0,.35);border-radius:8px;padding:3px 7px}
+.rcs .ln.ok b{background:#16A34A;color:#fff}.rcs .ln.ok{background:rgba(34,197,94,.12)}
+.rcs .ln.nx b{outline:2px solid #FFD66B;color:#FFD66B}
+.rcs .wk{position:absolute;left:0;bottom:46px;width:46px;height:62px;margin-left:19px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);z-index:3}
+.rcs .wk.hop{animation:rchop .35s ease-out}@keyframes rchop{40%{margin-bottom:26px}}
+.rcs .wk.hit{animation:rchit .6s ease-out forwards}@keyframes rchit{30%{transform:var(--tx) rotate(25deg) scale(1.1)}to{transform:var(--tx) rotate(90deg) scale(.9);opacity:.6}}
+.rcs .hz{position:absolute;bottom:40px;width:70px;height:60px;margin-left:7px;z-index:2}
+.rcs .hz.truck{width:110px;margin-left:-13px;animation:rctr .5s ease-in}@keyframes rctr{from{transform:translateY(-140px)}}
+.rcs .hz svg{width:100%;height:100%}.rcs .puff{position:absolute;border-radius:50%;background:#fff;opacity:0;animation:rcpf .8s ease-out forwards;z-index:4}@keyframes rcpf{20%{opacity:.9}to{opacity:0;transform:translate(var(--dx),-40px) scale(2)}}
+.rcdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rcdiff button{min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--muted);font-weight:700;cursor:pointer}.rcdiff button.on{background:var(--tint);color:#fff;border-color:var(--tint)}
+.rcbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (prefers-reduced-motion:reduce){.ta *{animation:none!important}}
 @keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.bn{animation:none}}
@@ -263,7 +280,7 @@ const tileArt = name => {
     "Gem Duel": wrap(`${[[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]].map(([c, r], k) => `<rect x="${64 + c * 26}" y="${14 + r * 26}" width="22" height="22" rx="6" fill="${["#F43F5E", "#FBBF24", "#22C55E", "#38A3FF", "#A855F7", "#FF6FB5"][(c * 2 + r + k) % 6]}" opacity=".92"/>`).join("")}<g class="sw1"><rect x="64" y="40" width="22" height="22" rx="6" fill="#38A3FF" stroke="#fff" stroke-width="2"/></g><g class="sw2"><rect x="90" y="40" width="22" height="22" rx="6" fill="#F43F5E" stroke="#fff" stroke-width="2"/></g><rect class="gp" x="116" y="40" width="22" height="22" rx="6" fill="#F43F5E"/><polygon class="tw" points="150,20 152,26 158,28 152,30 150,36 148,30 142,28 148,26" fill="#FDE68A"/>`),
     "Find the Ball": wrap(`<g><g class="cA"><path d="M44 30h28l-4 38H48z" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/></g><g class="cB"><path d="M84 30h28l-4 38H88z" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2" transform="translate(0,0)"/></g><g class="cC"><path d="M124 30h28l-4 38h-20z" fill="#22C55E" stroke="#14532D" stroke-width="2"/></g></g><ellipse cx="138" cy="76" rx="6" ry="4" fill="#fff" stroke="#1F2937" stroke-width="1.5"/><ellipse cx="100" cy="82" rx="60" ry="3" fill="#000" opacity=".12"/>`),
     "Snakes and Ladders": wrap(`${[0, 1, 2, 3, 4].map(i => `<rect x="${20 + i * 30}" y="58" width="26" height="22" rx="5" fill="${i % 2 ? "var(--panel2)" : "var(--line2)"}"/>`).join("")}<path d="M60 58L44 22M76 58L60 22" stroke="#B45309" stroke-width="3" stroke-linecap="round"/><path d="M50 50h18M54 38h18" stroke="#B45309" stroke-width="3"/><path d="M150 20c-14 8 10 14-2 24s-6 14 4 14" fill="none" stroke="#22C55E" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="20" r="4" fill="#22C55E"/><g class="hop"><circle cx="33" cy="52" r="7" fill="#7C6CFF" stroke="#fff" stroke-width="2"/></g><g class="dice"><rect x="160" y="64" width="22" height="22" rx="5" fill="#fff" stroke="#1F2937" stroke-width="2"/><circle cx="167" cy="71" r="2" fill="#111827"/><circle cx="175" cy="79" r="2" fill="#111827"/><circle cx="171" cy="75" r="2" fill="#111827"/></g>`),
-    "Last One Standing": wrap(`<g class="fl"><path d="M100 12c4 14 20 18 20 38a20 20 0 01-40 0c0-8 4-13 8-17 0 8 4 12 8 12 0-12-2-22 4-33z" fill="#F97316"/><path d="M100 38c2 8 10 10 10 20a10 10 0 01-20 0c0-5 3-8 5-10 0 4 2 6 4 6 0-6-1-10 1-16z" fill="#FDE047"/></g>${[0, 1, 2].map(i => `<circle class="out${i + 1}" cx="${34 + i * 16}" cy="78" r="5" fill="#7C6CFF"/>`).join("")}${[0, 1, 2].map(i => `<circle class="out${i + 1}" cx="${130 + i * 16}" cy="78" r="5" fill="#EC4899"/>`).join("")}<circle cx="100" cy="82" r="6" fill="#22C55E" stroke="#fff" stroke-width="2"/>`)
+    "Road Cross": wrap(`<rect x="0" y="50" width="200" height="44" fill="#2B3038"/><path d="M0 72h200" stroke="#E8E2CC" stroke-width="2" stroke-dasharray="10 8"/><g class="hop"><circle cx="34" cy="46" r="7" fill="#FBBF24"/><path d="M27 43a7 7 0 0114 0z" fill="#F97316"/><rect x="29" y="53" width="10" height="14" rx="3" fill="#7C6CFF"/></g><g class="bob"><path d="M150 60l8 16h-16z" fill="#F97316"/><path d="M146 70h12" stroke="#fff" stroke-width="2"/></g><text x="100" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#FFD66B">x2.25</text>`)
   };
   return T[name] || "";
 };
@@ -316,11 +333,10 @@ async function route() {
   if (!S.profile?.age_confirmed_at) return view(my, ageGate);
   const map = { help: helpView, play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
   let fn = map[a] || playHome, arg = [b, c];
-  if (a === "play" && b) fn = { updown: upDown, matches: matches, tournaments: tournaments, duels: duels, los: los, gems: gemsHome, snl: snlHome, cups: cupsView }[b] || playHome;
+  if (a === "play" && b) fn = { updown: upDown, matches: matches, tournaments: tournaments, duels: duels, road: roadCross, gems: gemsHome, snl: snlHome, cups: cupsView }[b] || playHome;
   if (a === "play" && b === "snl" && c) fn = c === "practice" ? snlPractice : snlRoom;
   if (a === "play" && b === "gems" && c) fn = c === "practice" ? gemPractice : gemRoom;
   if (a === "play" && b === "tournaments" && c) fn = tournamentRoom;
-  if (a === "play" && b === "los" && c) fn = losRoom;
   if (a === "play" && b === "duels" && c) fn = duelRoom;
   if (a === "admin" && !S.isAdmin) fn = playHome;
   const nav = a || "play";
@@ -376,7 +392,7 @@ function publicHome(el) {
     <p class="m sm" style="margin-top:16px">Deposit from $5. Withdraw from $5. Stakes from $1. All payments follow the daily dollar rate.</p></div>
     <div class="gm" id="demo" style="max-width:none"></div></section>
   <section class="w" style="padding-bottom:64px"><h2 style="font-size:34px">Eight ways to play</h2><p class="m" style="margin:8px 0 24px">From 30-second calls to last-one-standing survival.</p>
-    <div class="grid g3">${g(I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.gem, "Gem Duel", "Match gems against another player, or practise alone.", "From $1")}${g(I.cupg, "Find the Ball", "Follow the ball and pick the right cup.", "$1 to $1,000")}${g(I.dice, "Snakes and Ladders", "Race another player to square 100.", "From $1 each")}${g(I.fire, "Last One Standing", "Survive every round to win.", "Entry $2")}</div></section>
+    <div class="grid g3">${g(I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.gem, "Gem Duel", "Match gems against another player, or practise alone.", "From $1")}${g(I.cupg, "Find the Ball", "Follow the ball and pick the right cup.", "$1 to $1,000")}${g(I.dice, "Snakes and Ladders", "Race another player to square 100.", "From $1 each")}${g(I.fire, "Road Cross", "Cross lane by lane. Cash out before the hazard.", "$1 to $1,000")}</div></section>
   <section class="w" style="padding-bottom:64px"><div class="card grid g3" style="gap:24px"><div><h3 style="font-size:16px">18+ only</h3><p class="m sm" style="margin:6px 0 0">You confirm your age when you join.</p></div><div><h3 style="font-size:16px">Your limits</h3><p class="m sm" style="margin:6px 0 0">Weekly deposit limits and self-exclusion breaks.</p></div><div><h3 style="font-size:16px">Clear results</h3><p class="m sm" style="margin:6px 0 0">A won or lost notice after every round.</p></div></div></section>
   <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><a href="${waLink("Hello Diamond Traders, I need help.")}" target="_blank" rel="noopener" style="color:var(--tint);font-weight:700">Help on WhatsApp: 0770 863 283</a><span>Diamond Traders. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
   heroDemo($("#demo"));
@@ -523,7 +539,7 @@ async function playHome(el) {
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Welcome, ${esc(S.profile?.username || "player")}</h1><div id="chl"></div><h2 style="font-size:20px;margin:0">Choose a game</h2>
   <p class="m" style="margin:-8px 0 0">${btc ? "Diamond Index: <b>" + Number(btc).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "</b>. A price made by Diamond Traders, anchored to the daily dollar rate. It moves up or down at random." : ""}</p>
-  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +20% on Match, +10% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. Win +60%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("los", I.fire, "Last One Standing", L.los.filter(x => x.status === "open").length + " waiting for players.", "Entry $2")}</div>`;
+  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +20% on Match, +10% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. Win +60%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("road", I.fire, "Road Cross", "Step across the road. Cash out any time.", "Up to 500x")}</div>`;
   challengeList($("#chl"));
 }
 /* ---------- pick your opponent ---------- */
@@ -759,33 +775,89 @@ async function duelRoom(el, my, [, id]) {
   await tick(); every(() => tick().catch(() => { }), 2000);
 }
 
-/* ---------- Last One Standing ---------- */
-async function los(el) {
-  const L = await rpc("lobby");
-  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Last One Standing</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <p class="m" style="margin:-8px 0 0">Make the right call every round. Get one wrong and you are out. The last player standing wins the prize. Three games run every day: morning (8:00 am), afternoon (12:00 noon) and evening (5:00 pm), East Africa Time.</p>
-  <div class="grid g3">${L.los.length ? L.los.map(g => `<a class="card col" href="#/play/los/${g.id}" style="gap:8px"><div class="row"><h3 style="font-size:18px">${g.name ? esc(String(g.name).split(" · ")[1] || g.name) + " game" : "Entry " + usd(g.entry_fee_usd)}</h3>${g.joined ? '<span class="tag ok">Joined</span>' : '<span class="tag">' + (g.status === "open" ? "Open" : "Live now") + "</span>"}</div><span class="m sm">Entry ${usd(g.entry_fee_usd)} · ${g.players} players${g.status === "open" ? (g.starts_at ? " · starts " + when(g.starts_at) : " · starts at " + (L.los_start_players || "?") + " players") : " · round " + g.current_round}</span>${g.status === "open" && g.starts_at ? `<span class="m xs">Starts at the time shown, or sooner if ${L.los_start_players || 32} players join. At least 5 players are needed or everyone is refunded.</span>` : ""}</a>`).join("") : '<div class="card m">No games are open right now. Check back soon.</div>'}</div>`;
-}
-async function losRoom(el, my, [, id]) {
-  let prev = null;
-  el.innerHTML = `<div class="row"><h1 style="font-size:30px">Last One Standing</h1><a class="btn o sm" href="#/play/los">All games</a></div><div class="card col" id="pan" style="max-width:560px"></div>`;
-  const tick = async () => {
-    const s = await rpc("los_state", { p_game: id }); if (!live(my)) return;
-    if (prev && s.joined) {
-      if (s.status === "finished" && prev.status !== "finished") { await loadWallets(); s.winner === "me" ? banner("ok", "You are the last one standing", "You won " + usd(s.prize_usd) + ". Balance " + usd(S.wallets[S.mode]) + ".") : s.eliminated_in_round ? banner("no", "You are out", "You were eliminated in round " + s.eliminated_in_round + ".") : banner("info", "Game ended", ""); }
-      else if (s.eliminated_in_round && !prev.eliminated_in_round) banner("no", "You are out", "You were eliminated in round " + s.eliminated_in_round + ". Lost " + usd(s.entry_fee_usd) + ".");
-      else if (s.current_round > prev.current_round && !s.eliminated_in_round && s.status === "live") banner("ok", "You survived round " + prev.current_round, s.alive + " players still standing.");
-    }
-    prev = s; const secs = s.round_ends_at ? Math.max(0, Math.ceil((new Date(s.round_ends_at) - Date.now()) / 1000)) : 0;
-    $("#pan").innerHTML = `<div class="row"><span class="tag">${esc(s.status)}</span><span class="m sm">${s.alive} of ${s.players} standing · Entry ${usd(s.entry_fee_usd)}</span></div>` +
-      (!s.joined ? (s.status === "open" ? `<p class="m">Join with ${usd(s.entry_fee_usd)} from your ${S.mode} balance. The game starts when enough players join.</p><button class="btn" id="jn">Join for ${usd(s.entry_fee_usd)}</button>` : '<p class="m">This game has already started.</p>') :
-       s.status === "open" ? '<h3 style="font-size:20px">You are in</h3><p class="m">Waiting for more players to join.</p>' :
-       s.status === "live" ? (s.eliminated_in_round ? `<h3 style="font-size:20px">You are out</h3><p class="m">Eliminated in round ${s.eliminated_in_round}.</p>` : `<div class="row"><span class="tag">Round ${s.current_round}</span><span class="tag">${secs}s left</span></div><div class="grid g2"><button class="btn up" data-d="up" ${s.called ? "disabled" : ""}>Up</button><button class="btn dn" data-d="down" ${s.called ? "disabled" : ""}>Down</button></div><p class="m xs" style="margin:0">${s.called ? "Call locked in. Waiting for the round to end." : "Call the next Bitcoin move. Be right to survive."}</p>`) :
-       `<h3 style="font-size:20px">${s.winner === "me" ? "You won " + usd(s.prize_usd) : "Game over"}</h3><p class="m">${s.winner === "me" ? "You were the last one standing." : "Thanks for playing."}</p><a class="btn" href="#/play/los">More games</a>`) + '<div class="err" id="er" role="alert"></div>';
-    const j = $("#jn"); if (j) j.onclick = async () => { try { await rpc("join_los", { p_game: id }); await loadWallets(); tick(); } catch (e) { $("#er").textContent = e.message; } };
-    document.querySelectorAll("#pan [data-d]").forEach(b => (b.onclick = async () => { try { await rpc("los_call", { p_game: id, p_direction: b.dataset.d }); tick(); } catch (e) { $("#er").textContent = e.message; } }));
-  };
-  await tick(); every(() => tick().catch(() => { }), 2000);
+/* ---------- Road Cross ---------- */
+const RC_WORKER = `<svg viewBox="0 0 46 62" aria-hidden="true"><circle cx="23" cy="16" r="9" fill="#FBBF24" stroke="#1F2937" stroke-width="2"/><path d="M12 14a11 11 0 0122 0z" fill="#F97316" stroke="#1F2937" stroke-width="2"/><rect x="9" y="26" width="28" height="22" rx="7" fill="#7C6CFF" stroke="#1F2937" stroke-width="2"/><path d="M14 36h18" stroke="#FDE047" stroke-width="3"/><rect x="12" y="48" width="9" height="12" rx="3" fill="#1F2937"/><rect x="25" y="48" width="9" height="12" rx="3" fill="#1F2937"/></svg>`;
+const RC_HZ = {
+  pothole: `<svg viewBox="0 0 70 60"><ellipse cx="35" cy="42" rx="30" ry="12" fill="#111827"/><ellipse cx="35" cy="40" rx="22" ry="8" fill="#000"/></svg>`,
+  cone: `<svg viewBox="0 0 70 60"><path d="M35 4l20 50H15z" fill="#F97316" stroke="#1F2937" stroke-width="2"/><path d="M26 28h18M21 41h28" stroke="#fff" stroke-width="5"/><rect x="10" y="52" width="50" height="6" rx="2" fill="#1F2937"/></svg>`,
+  truck: `<svg viewBox="0 0 110 60"><rect x="4" y="8" width="66" height="38" rx="4" fill="#E11D2A" stroke="#1F2937" stroke-width="2"/><path d="M70 20h22l14 14v12H70z" fill="#FBBF24" stroke="#1F2937" stroke-width="2"/><circle cx="26" cy="50" r="8" fill="#1F2937"/><circle cx="88" cy="50" r="8" fill="#1F2937"/></svg>`
+};
+async function roadCross(el, my) {
+  const LW = 84; let gid = null, g = null, busy = false, diff = "easy", mults = [];
+  el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Road Cross</h1><a class="btn o sm" href="#/play">All games</a></div>
+  <div class="card col"><div class="row"><span class="tag" id="chip"></span><span class="m xs" id="rinfo"></span></div><div class="mdtoast" id="mdt" hidden></div>
+    <div class="rcv" id="rcv"><div class="rcs" id="rcs"></div></div>
+    <div class="m sm" id="rmsg" style="text-align:center;min-height:20px">Press GO to step onto the first lane.</div>
+    <div class="rcdiff" id="rdf"><button data-d="easy" class="on">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
+    ${amountBox()}
+    <div class="rcbtns"><button class="btn" id="rgo" style="min-height:52px">GO</button><button class="btn o" id="rco" style="min-height:52px" disabled>Cash out</button></div>
+    <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
+  <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Recent rounds</h3><div id="rec"></div></div>
+  <p class="m xs" style="margin:0">Press GO to place your stake and step across the first lane. Each safe lane raises your multiplier. Cash out at any time to keep stake times multiplier. If a hazard (pothole, cone or truck) is in the next lane, the round ends and the stake is lost. Easy has fewer hazards and slower growth; Hard has more hazards and faster growth. The hazard position is decided when you press GO and cannot be changed. A game left idle for 5 minutes cashes out automatically. Highest payout per game is limited.</p></div>`;
+  wireAmount(() => paintBtns());
+  const rcs = $("#rcs"), rcv = $("#rcv");
+  const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
+  let tt = 0; const toast = (ok, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>Road Cross</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
+  const live_ = () => g && g.status === "live";
+  function build() {
+    rcs.innerHTML = '<div class="ln st"><span>START</span></div>' + mults.map((x, i) => `<div class="ln" data-k="${i + 1}"><b>x${Number(x).toFixed(2)}</b></div>`).join("") + `<div class="wk" id="wk">${RC_WORKER}</div>`;
+    place(g ? g.step : 0, false);
+  }
+  function place(k, hop) {
+    const wk = $("#wk"); if (!wk) return; const x = k * LW; wk.style.setProperty("--tx", `translateX(${x}px)`); wk.style.transform = `translateX(${x}px)`;
+    if (hop) { wk.classList.remove("hop"); void wk.offsetWidth; wk.classList.add("hop"); }
+    rcs.querySelectorAll(".ln[data-k]").forEach(l => { const n = +l.dataset.k; l.classList.toggle("ok", n <= k); l.classList.toggle("nx", n === k + 1 && live_()); });
+    rcv.scrollTo({ left: Math.max(0, x - rcv.clientWidth / 2 + LW), behavior: hop ? "smooth" : "auto" });
+  }
+  function paintBtns() {
+    const L = live_(); $("#rgo").disabled = busy; $("#rgo").textContent = L ? "GO" : "GO";
+    $("#rco").disabled = busy || !L || g.step < 1; $("#rco").textContent = L && g.step >= 1 ? "Cash out " + usd(g.stake_usd * g.mult) : "Cash out";
+    $("#st").disabled = L; $("#amd").disabled = $("#amu").disabled = L; $("#rdf").querySelectorAll("button").forEach(b => (b.disabled = L));
+    document.querySelectorAll(".chips button").forEach(b => (b.disabled = L));
+    $("#rinfo").textContent = L ? `${g.difficulty} · stake ${usd(g.stake_usd)} · x${Number(g.mult).toFixed(2)}` : "";
+  }
+  async function loadPreview() { try { mults = await rpc("road_preview", { p_diff: diff }); } catch (e) { mults = []; } if (!live(my)) return; build(); }
+  async function recent() { try { const r = await q(sb.from("game_rounds").select("*").eq("game", "road_cross").eq("mode", S.mode).order("created_at", { ascending: false }).limit(8)); $("#rec").innerHTML = r.length ? `<div class="scroll"><table><tbody>${r.map(x => `<tr><td>${when(x.created_at)}</td><td>${usd(x.stake_usd)}</td><td>${x.details && x.details.steps} lanes</td><td><span class="tag ${x.result === "won" ? "ok" : ""}">${x.result === "won" ? "Won " + usd(x.payout_usd - x.stake_usd) : x.result === "lost" ? "Lost" : "Even"}</span></td></tr>`).join("")}</tbody></table></div>` : '<div class="m sm">No rounds yet.</div>'; } catch (e) { } }
+  function crashFx(k, h) {
+    const wk = $("#wk"); wk.classList.add("hit");
+    const lane = rcs.querySelector(`.ln[data-k="${k}"]`); const x = k * LW;
+    const d = document.createElement("div"); d.className = "hz " + h; d.style.left = x + "px"; d.innerHTML = RC_HZ[h]; rcs.appendChild(d);
+    for (let i = 0; i < 6; i++) { const p = document.createElement("div"); p.className = "puff"; const sz = 10 + Math.random() * 14; p.style.cssText = `left:${x + 20 + Math.random() * 40}px;bottom:${40 + Math.random() * 30}px;width:${sz}px;height:${sz}px;--dx:${(Math.random() - .5) * 60}px`; rcs.appendChild(p); }
+    rcv.scrollTo({ left: Math.max(0, x - rcv.clientWidth / 2 + LW), behavior: "smooth" });
+  }
+  async function finishUI(res, endStep) {
+    await loadWallets(); bal();
+    if (res.status === "cashed") { const w = res.payout_usd - g.stake_usd; w > 0 ? (banner("ok", "You cashed out " + usd(res.payout_usd), "Profit " + usd(w) + ". Balance " + usd(S.wallets[S.mode]) + "."), toast(true, "+" + usd(w))) : banner("info", "Stake returned", ""); $("#rmsg").textContent = "Cashed out at x" + Number(res.mult || g.mult).toFixed(2) + (res.auto ? " (maximum reached)" : "") + ". Press GO to play again."; }
+    else { lost(g.stake_usd); toast(false, "-" + usd(g.stake_usd)); $("#rmsg").textContent = "Hazard ahead. Press GO to try again."; }
+    g.status = res.status; paintBtns(); recent();
+  }
+  async function go() {
+    if (busy) return; busy = true; $("#er").textContent = ""; paintBtns();
+    try {
+      if (!live_()) {
+        const stake = num($("#st").value);
+        const r = await rpc("road_start", { p_mode: S.mode, p_stake: stake, p_diff: diff });
+        gid = r.game_id; mults = r.mults; g = { status: "live", step: 0, mult: 1, stake_usd: r.stake_usd, difficulty: diff }; build(); await loadWallets(); bal(); await sleep(150);
+      }
+      const r = await rpc("road_step", { p_game: gid });
+      if (r.status === "crashed") { g.step = r.step; place(r.step - 1, false); await sleep(100); crashFx(r.step, r.hazard); await sleep(900); await finishUI(r); }
+      else { g.step = r.step; g.mult = r.mult; place(r.step, true); $("#rmsg").textContent = "Safe! x" + Number(r.mult).toFixed(2) + ". Cash out or go on."; if (r.status === "cashed") { await sleep(400); await finishUI(r); } }
+    } catch (e) { $("#er").textContent = e.message; if (live_()) await sync(); }
+    busy = false; paintBtns();
+  }
+  async function cash() {
+    if (busy || !live_() || g.step < 1) return; busy = true; paintBtns(); $("#er").textContent = "";
+    try { const r = await rpc("road_cashout", { p_game: gid }); await finishUI(r); } catch (e) { $("#er").textContent = e.message; }
+    busy = false; paintBtns();
+  }
+  async function sync() {
+    try { const s = await rpc("road_state", { p_game: gid }); g = s; mults = s.mults; diff = s.difficulty; build(); paintBtns(); } catch (e) { }
+  }
+  $("#rgo").onclick = go; $("#rco").onclick = cash;
+  $("#rdf").onclick = e => { const b = e.target.closest("button"); if (!b || live_() || busy) return; diff = b.dataset.d; $("#rdf").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); loadPreview(); };
+  try { gid = await rpc("my_road_game"); } catch (e) { gid = null; }
+  if (gid) { await sync(); $("#rdf").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.d === diff)); $("#rmsg").textContent = "Game in progress. Cash out or go on."; } else await loadPreview();
+  paintBtns(); recent();
 }
 
 /* Gem Duel engine. Must match the server (private.gem_play) exactly. */
@@ -1197,16 +1269,12 @@ async function adminView(el) {
     ab.querySelectorAll("[data-no]").forEach(b => (b.onclick = async () => { try { await rpc(b.dataset.dir === "deposit" ? "fail_deposit" : "fail_withdrawal", { p_request: b.dataset.no }); load(); } catch (e) { err("#er", e); } }));
   }
   async function games() {
-    const [ts, ls] = await Promise.all([q(sb.from("tournaments").select("*").order("created_at", { ascending: false }).limit(15)), q(sb.from("los_games").select("*").order("created_at", { ascending: false }).limit(15))]);
+    const [ts] = await Promise.all([q(sb.from("tournaments").select("*").order("created_at", { ascending: false }).limit(15))]);
     ab.innerHTML = `<div class="grid g2" style="align-items:start"><div class="card col"><h3 style="font-size:18px">New tournament</h3><div><label for="tn">Name</label><input id="tn" value="Daily Cup"></div><div><label for="tf">Entry fee</label><select id="tf"><option>2</option><option selected>5</option><option>10</option></select></div><div><label for="th">Runs for (hours)</label><input id="th" type="number" min="1" value="24"></div><button class="btn" id="ct">Create tournament</button><div class="err" id="e1"></div></div>
-    <div class="card col"><h3 style="font-size:18px">New Last One Standing game</h3><p class="m sm" style="margin:0">Entry fee is $2.</p><button class="btn" id="cl">Create game</button><div class="err" id="e2"></div></div></div>
-    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Tournaments</h3><div class="scroll"><table><tbody>${ts.map(t => `<tr><td>${esc(t.name)}</td><td>${usd(t.entry_fee_usd)}</td><td><span class="tag">${esc(t.status)}</span></td><td>${t.ends_at ? when(t.ends_at) : ""}</td><td>${t.status !== "finished" ? `<button class="btn o sm" data-ft="${t.id}">Finish and pay prizes</button>` : ""}</td></tr>`).join("") || '<tr><td class="m">None yet.</td></tr>'}</tbody></table></div></div>
-    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Last One Standing</h3><div class="scroll"><table><tbody>${ls.map(g => `<tr><td>${usd(g.entry_fee_usd)}</td><td><span class="tag">${esc(g.status)}</span></td><td>Round ${g.current_round}</td><td>${g.status === "open" ? `<button class="btn o sm" data-sl="${g.id}">Start now</button>` : ""}${g.status !== "finished" ? ` <button class="btn o sm" data-fl="${g.id}">End</button>` : ""}</td></tr>`).join("") || '<tr><td class="m">None yet.</td></tr>'}</tbody></table></div></div>`;
+    </div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Tournaments</h3><div class="scroll"><table><tbody>${ts.map(t => `<tr><td>${esc(t.name)}</td><td>${usd(t.entry_fee_usd)}</td><td><span class="tag">${esc(t.status)}</span></td><td>${t.ends_at ? when(t.ends_at) : ""}</td><td>${t.status !== "finished" ? `<button class="btn o sm" data-ft="${t.id}">Finish and pay prizes</button>` : ""}</td></tr>`).join("") || '<tr><td class="m">None yet.</td></tr>'}</tbody></table></div></div>`;
     $("#ct").onclick = async () => { try { await q(sb.from("tournaments").insert({ name: $("#tn").value.trim(), entry_fee_usd: num($("#tf").value), status: "open", starts_at: new Date().toISOString(), ends_at: new Date(Date.now() + num($("#th").value) * 3600e3).toISOString() })); load(); } catch (e) { err("#e1", e); } };
-    $("#cl").onclick = async () => { try { await q(sb.from("los_games").insert({ entry_fee_usd: 2, status: "open" })); load(); } catch (e) { err("#e2", e); } };
     ab.querySelectorAll("[data-ft]").forEach(b => (b.onclick = async () => { try { await rpc("finish_tournament", { p_tournament: b.dataset.ft }); load(); } catch (e) { err("#e1", e); } }));
-    ab.querySelectorAll("[data-sl]").forEach(b => (b.onclick = async () => { try { await rpc("start_los_game", { p_game: b.dataset.sl }); load(); } catch (e) { err("#e2", e); } }));
-    ab.querySelectorAll("[data-fl]").forEach(b => (b.onclick = async () => { try { await rpc("finish_los", { p_game: b.dataset.fl }); load(); } catch (e) { err("#e2", e); } }));
   }
   async function rate() {
     const rows = await q(sb.from("daily_rates").select("*").order("rate_date", { ascending: false }).order("created_at", { ascending: false }).limit(15));
