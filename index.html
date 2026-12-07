@@ -810,52 +810,49 @@ async function roadCross(el, my) {
     <div class="rcbtns"><button class="btn" id="rgo" style="min-height:52px">GO</button><button class="btn o" id="rco" style="min-height:52px" disabled>Cash out</button></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Recent rounds</h3><div id="rec"></div></div>
-  <p class="m xs" style="margin:0">Press GO to place your stake. Your worker waits for a gap in the traffic and crosses into the next lane. Each lane crossed safely raises your multiplier, and you can cash out at any time to keep stake times multiplier. If a vehicle is going to hit you in the next lane, the round ends and the stake is lost. Easy has fewer hits and slower growth; Hard has more hits and faster growth. Whether a lane is safe is decided on our server when you press GO and cannot be changed. A game left idle for 5 minutes cashes out automatically. The highest payout per game is limited.</p></div>`;
+  <p class="m xs" style="margin:0">Press GO to place your stake. Your worker waits for a gap in the traffic and crosses into the next lane. Each lane crossed safely raises your multiplier, and you can cash out at any time to keep stake times multiplier. If a vehicle is going to hit you in the next lane, the round ends and the stake is lost. Easy has the fewest hits and the smallest multiplier steps; Hard has the most hits and the biggest steps. Whether a lane is safe is decided on our server when you press GO and cannot be changed. A game left idle for 5 minutes cashes out automatically. The highest payout per game is limited.</p></div>`;
   wireAmount(() => paintBtns());
   const rcs = $("#rcs"), rcv = $("#rcv");
   const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
   let tt = 0; const toast = (ok, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>Road Cross</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
   const live_ = () => g && g.status === "live";
   const CH = 96, PH = 84; let cars = [], hold = {}, raf = 0, lastT = 0, hitDone = true, H = 340, pt = 200;
-  const spd = k => 85 + ((k * 7) % 9) * 16;
-  function mkCar(k, i, n) {
-    const up = k % 2 === 0, bus = (k + i) % 7 === 3, el = document.createElement("div");
-    el.className = "cr" + (up ? " up" : ""); el.innerHTML = bus ? busSvg : carSvg(CAR_COLS[(k * 3 + i * 5) % CAR_COLS.length]);
-    const lane = rcs.querySelector(`.ln[data-k="${k}"]`); lane.appendChild(el);
-    const span = H + 2 * CH, y = up ? H - ((i + .5) / n) * span + CH : -CH + ((i + .5) / n) * span - CH * 0.2;
-    return { el, k, up, v: spd(k), y: Math.min(H, Math.max(-CH, y)), hit: false };
+  const spd = k => 430 + ((k * 5) % 7) * 45;
+  function mkCar(k) {
+    const up = k % 2 === 0, bus = k % 7 === 3, el = document.createElement("div");
+    el.className = "cr" + (up ? " up" : ""); el.innerHTML = bus ? busSvg : carSvg(CAR_COLS[(k * 3) % CAR_COLS.length]);
+    el.style.visibility = "hidden"; rcs.querySelector(`.ln[data-k="${k}"]`).appendChild(el);
+    return { el, k, up, v: spd(k), y: up ? H + 4 : -CH - 4, hit: false, wait: Math.random() * 2 };
   }
   function spawnCars() {
     cars = []; H = rcs.clientHeight || 340; pt = Math.round(H * 0.6); rcs.style.setProperty("--py", pt + "px");
-    mults.forEach((_, i) => { const k = i + 1, n = 2 + (k % 2); for (let j = 0; j < n; j++) cars.push(mkCar(k, j, n)); });
+    mults.forEach((_, i) => cars.push(mkCar(i + 1)));
   }
   function frame(t) {
     if (!live(my) || !rcs.isConnected) return; const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
-    const lanes = {}; cars.forEach(c => (lanes[c.k] = lanes[c.k] || []).push(c));
-    for (const k in lanes) {
-      const L = lanes[k], up = L[0].up; L.sort((a, b) => (up ? a.y - b.y : b.y - a.y)); // front car first
-      L.forEach((c, i) => {
-        let ny = c.y + (up ? -1 : 1) * (c.hit ? 900 : c.v) * dt;
-        if (!c.hit) {
-          if (hold[k]) { // yield: stop before the player's spot
-            if (!up && c.y + CH <= pt - 14) ny = Math.min(ny, pt - 14 - CH);
-            if (up && c.y >= pt + PH + 14) ny = Math.max(ny, pt + PH + 14);
-          }
-          const a = i ? L[i - 1] : null; // keep distance from the car in front
-          if (a && !a.hit) { if (!up) ny = Math.min(ny, a.y - CH - 12); else ny = Math.max(ny, a.y + CH + 12); }
-        }
-        c.y = ny;
-        if (!c.hit && ((!up && c.y > H + 4) || (up && c.y < -CH - 4))) { c.y = up ? H + 4 : -CH - 4; }
-        if (c.hit && ((!up && c.y > H + 220) || (up && c.y < -CH - 220))) { c.el.remove(); cars = cars.filter(x => x !== c); }
-        c.el.style.transform = `translateY(${c.y}px)`;
-        if (c.hit && !hitDone && c.y + CH > pt + 8 && c.y < pt + PH - 8) { hitDone = true; onHit(c); }
-      });
-    }
+    cars.slice().forEach(c => {
+      const up = c.up;
+      if (c.wait > 0) { if (!hold[c.k]) c.wait -= dt; if (c.wait > 0) return; c.el.style.visibility = "visible"; }
+      let ny = c.y + (up ? -1 : 1) * (c.hit ? 1100 : c.v) * dt;
+      if (!c.hit && hold[c.k]) { // yield: stop before the player's spot
+        if (!up && c.y + CH <= pt - 14) ny = Math.min(ny, pt - 14 - CH);
+        if (up && c.y >= pt + PH + 14) ny = Math.max(ny, pt + PH + 14);
+      }
+      c.y = ny;
+      if ((!up && c.y > H + 4) || (up && c.y < -CH - 4)) {
+        if (c.hit) { c.el.remove(); cars = cars.filter(x => x !== c); return; }
+        c.y = up ? H + 4 : -CH - 4; c.wait = .5 + Math.random() * 1.8; c.el.style.visibility = "hidden";
+      }
+      c.el.style.transform = `translateY(${c.y}px)`;
+      if (c.hit && !hitDone && c.y + CH > pt + 8 && c.y < pt + PH - 8) { hitDone = true; onHit(c); }
+    });
     raf = requestAnimationFrame(frame);
   }
   function laneClear(k) {
-    return !cars.some(c => { if (c.k !== k || c.hit) return false; const front = c.up ? pt + PH + 40 - c.y : c.y + CH - (pt - 40); // overlap or close
-      if (c.up) return c.y < pt + PH + 70 && c.y + CH > pt - 20; return c.y + CH > pt - 70 && c.y < pt + PH + 20; });
+    const c = cars.find(x => x.k === k && !x.hit); if (!c || c.wait > 0.35) return true;
+    if (c.wait > 0) return true;
+    if (c.up) return c.y + CH < pt - 20 ? true : (c.y > pt + PH + 20 ? (c.y - (pt + PH + 20)) / c.v > 0.5 : false) || c.y + CH < pt - 20;
+    return c.y > pt + PH + 20 ? true : (c.y + CH < pt - 20 ? (pt - 20 - (c.y + CH)) / c.v > 0.5 : false);
   }
   async function waitGap(k) { const t0 = Date.now(); while (!laneClear(k) && Date.now() - t0 < 4500 && live(my)) await sleep(40); if (!laneClear(k)) { hold[k] = true; while (!laneClear(k) && live(my)) await sleep(40); } }
   function build() {
@@ -886,8 +883,9 @@ async function roadCross(el, my) {
     const up = k % 2 === 0, el = document.createElement("div"), big = h === "truck";
     el.className = "cr" + (up ? " up" : "") + (big ? " big" : ""); el.innerHTML = big ? RC_HZ.truck : carSvg(CAR_COLS[Math.floor(Math.random() * CAR_COLS.length)]);
     if (big) { const sv = el.querySelector("svg"); sv.style.transform = up ? "rotate(180deg)" : "none"; }
+    cars.filter(x => x.k === k && !x.hit).forEach(x => x.el.remove()); cars = cars.filter(x => !(x.k === k && !x.hit)); hold[k] = false;
     rcs.querySelector(`.ln[data-k="${k}"]`).appendChild(el); hitDone = false;
-    const hh = big ? 150 : CH; cars.push({ el, k, up, v: 900, y: up ? H + 4 : -hh - 4, hit: true });
+    const hh = big ? 150 : CH; cars.push({ el, k, up, v: 1100, y: up ? H + 4 : -hh - 4, hit: true, wait: 0 });
     rcv.scrollTo({ left: Math.max(0, 150 + (k - 1) * LW - rcv.clientWidth / 2 + 80), behavior: "smooth" });
   }
   async function finishUI(res, endStep) {
