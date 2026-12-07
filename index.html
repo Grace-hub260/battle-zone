@@ -135,21 +135,40 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 .ta .out1{animation:taout 5s ease-in infinite}.ta .out2{animation:taout 5s ease-in 1s infinite}.ta .out3{animation:taout 5s ease-in 2s infinite}@keyframes taout{0%,30%{opacity:1;transform:scale(1)}45%,100%{opacity:.12;transform:scale(.6)}}
 
 /* Road Cross */
-.rcv{position:relative;overflow-x:auto;overflow-y:hidden;border-radius:14px;background:#2B3038;border:1px solid var(--line2);scrollbar-width:none}.rcv::-webkit-scrollbar{display:none}
-.rcs{position:relative;display:flex;height:150px;min-width:max-content}
-.rcs .ln{flex:0 0 84px;position:relative;border-right:3px dashed rgba(255,255,255,.35);display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;transition:background .3s}
-.rcs .ln.st{background:#4B8B3B;border-right:6px solid #E8E2CC;color:#fff;font:800 11px var(--f-head);letter-spacing:.1em}
-.rcs .ln b{font:800 13px var(--f-head);color:#E8E2CC;background:rgba(0,0,0,.35);border-radius:8px;padding:3px 7px}
-.rcs .ln.ok b{background:#16A34A;color:#fff}.rcs .ln.ok{background:rgba(34,197,94,.12)}
+.rcv{position:relative;overflow-x:auto;overflow-y:hidden;border-radius:16px;background:#1F242B;border:1px solid var(--line2);scrollbar-width:none;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}.rcv::-webkit-scrollbar{display:none}
+.rcs{position:relative;display:flex;height:min(62vh,400px);min-height:330px;min-width:max-content}
+.rcs .ln{flex:0 0 112px;position:relative;display:flex;flex-direction:column;border-right:4px dashed rgba(255,235,160,.55);background:linear-gradient(#2A3039,#323943)}
+.rcs .ln .rd{position:relative;flex:1;overflow:hidden}
+.rcs .ln .rd::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 30px,rgba(255,255,255,.07) 30px 34px)}
+.rcs .ln .isl{flex:0 0 96px;position:relative;background:linear-gradient(#8E8A80,#6F6B62);border-top:5px solid #E8E2CC;display:flex;align-items:flex-start;justify-content:center;padding-top:22px}
+.rcs .ln .isl::before{content:"";position:absolute;left:6px;right:6px;top:10px;height:8px;background:repeating-linear-gradient(90deg,#fff 0 12px,transparent 12px 22px);opacity:.75}
+.rcs .ln.st{flex-basis:150px;background:linear-gradient(#5FA84A,#3F7D33);border-right:6px solid #E8E2CC}
+.rcs .ln.st .isl{background:linear-gradient(#B9B3A4,#938D7E)}
+.rcs .ln.st .rd{display:flex;align-items:flex-end;justify-content:space-around;padding-bottom:6px}
+.rcs .ln b{font:800 14px var(--f-head);color:#E8E2CC;background:rgba(0,0,0,.55);border-radius:8px;padding:3px 8px;position:relative;z-index:1}
+.rcs .ln.ok .isl{background:linear-gradient(#5CC27A,#2F9A52)}.rcs .ln.ok b{background:#15803D;color:#fff}
 .rcs .ln.nx b{outline:2px solid #FFD66B;color:#FFD66B}
-.rcs .wk{position:absolute;left:0;bottom:46px;width:46px;height:62px;margin-left:19px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);z-index:3}
-.rcs .wk.hop{animation:rchop .35s ease-out}@keyframes rchop{40%{margin-bottom:26px}}
-.rcs .wk.hit{animation:rchit .6s ease-out forwards}@keyframes rchit{30%{transform:var(--tx) rotate(25deg) scale(1.1)}to{transform:var(--tx) rotate(90deg) scale(.9);opacity:.6}}
-.rcs .hz{position:absolute;bottom:40px;width:70px;height:60px;margin-left:7px;z-index:2}
-.rcs .hz.truck{width:110px;margin-left:-13px;animation:rctr .5s ease-in}@keyframes rctr{from{transform:translateY(-140px)}}
-.rcs .hz svg{width:100%;height:100%}.rcs .puff{position:absolute;border-radius:50%;background:#fff;opacity:0;animation:rcpf .8s ease-out forwards;z-index:4}@keyframes rcpf{20%{opacity:.9}to{opacity:0;transform:translate(var(--dx),-40px) scale(2)}}
+.rcs .cr{position:absolute;left:50%;width:50px;height:96px;margin-left:-25px;top:0;animation:rcdrv var(--sp) linear var(--dl) infinite;will-change:transform}
+.rcs .cr.up{animation-name:rcdrvu}.rcs .cr svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}.rcs .cr.up svg{transform:rotate(180deg)}
+@keyframes rcdrv{from{transform:translateY(-110px)}to{transform:translateY(var(--h))}}
+@keyframes rcdrvu{from{transform:translateY(var(--h))}to{transform:translateY(-110px)}}
+.rcs .wk{position:absolute;left:0;bottom:12px;width:58px;height:84px;margin-left:27px;transition:transform .4s cubic-bezier(.3,1.2,.5,1);z-index:6;filter:drop-shadow(0 5px 3px rgba(0,0,0,.45))}
+.rcs .wk svg{width:100%;height:100%;overflow:visible}
+.rcs .wk .body{animation:rcidle 1.6s ease-in-out infinite;transform-origin:50% 100%}@keyframes rcidle{50%{transform:translateY(-2px) scaleY(1.02)}}
+.rcs .wk .lg1,.rcs .wk .lg2,.rcs .wk .ar1,.rcs .wk .ar2{transform-box:fill-box;transform-origin:50% 0}
+.rcs .wk.walk .lg1{animation:rcsw .18s ease-in-out 3 alternate}.rcs .wk.walk .lg2{animation:rcsw .18s ease-in-out 3 alternate-reverse}
+.rcs .wk.walk .ar1{animation:rcsw .18s ease-in-out 3 alternate-reverse}.rcs .wk.walk .ar2{animation:rcsw .18s ease-in-out 3 alternate}
+@keyframes rcsw{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.rcs .wk.hop{animation:rchop .4s ease-out}@keyframes rchop{40%{margin-bottom:22px}}
+.rcs .wk.hit{animation:rchit .7s ease-out forwards}@keyframes rchit{25%{transform:var(--tx) rotate(-20deg) translateY(-10px)}to{transform:var(--tx) rotate(90deg) translateY(30px);opacity:.55}}
+.rcs .hz{position:absolute;z-index:7;pointer-events:none}.rcs .hz svg{width:100%;height:100%}
+.rcs .hz.truck{width:70px;height:170px;animation:rctr .55s cubic-bezier(.5,0,1,1) forwards}@keyframes rctr{from{transform:translateY(-420px)}to{transform:translateY(0)}}
+.rcs .hz.pothole{width:76px;height:44px;animation:rcpp .3s ease-out}.rcs .hz.cone{width:50px;height:60px;animation:rcpp .3s ease-out}@keyframes rcpp{from{transform:translateY(-60px) scale(1.4);opacity:0}}
+.rcs .puff{position:absolute;border-radius:50%;background:radial-gradient(#fff,#cfd3d8);opacity:0;animation:rcpf .9s ease-out forwards;z-index:8}@keyframes rcpf{20%{opacity:.95}to{opacity:0;transform:translate(var(--dx),-50px) scale(2.2)}}
+.rcs .sp{position:absolute;bottom:14px;width:34px;height:64px;z-index:2;animation:rcidle 2.2s ease-in-out infinite}.rcs .sp svg{width:100%;height:100%}
 .rcdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rcdiff button{min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--muted);font-weight:700;cursor:pointer}.rcdiff button.on{background:var(--tint);color:#fff;border-color:var(--tint)}
 .rcbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (prefers-reduced-motion:reduce){.rcs .cr{animation-duration:20s!important}}
 @media (prefers-reduced-motion:reduce){.ta *{animation:none!important}}
 @keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.bn{animation:none}}
@@ -776,14 +795,18 @@ async function duelRoom(el, my, [, id]) {
 }
 
 /* ---------- Road Cross ---------- */
-const RC_WORKER = `<svg viewBox="0 0 46 62" aria-hidden="true"><circle cx="23" cy="16" r="9" fill="#FBBF24" stroke="#1F2937" stroke-width="2"/><path d="M12 14a11 11 0 0122 0z" fill="#F97316" stroke="#1F2937" stroke-width="2"/><rect x="9" y="26" width="28" height="22" rx="7" fill="#7C6CFF" stroke="#1F2937" stroke-width="2"/><path d="M14 36h18" stroke="#FDE047" stroke-width="3"/><rect x="12" y="48" width="9" height="12" rx="3" fill="#1F2937"/><rect x="25" y="48" width="9" height="12" rx="3" fill="#1F2937"/></svg>`;
+const person = (skin, hat, vest, pants, o = {}) => `<svg viewBox="0 0 58 84" aria-hidden="true"><ellipse cx="29" cy="80" rx="18" ry="4" fill="rgba(0,0,0,.35)"/><g class="lg1"><rect x="18" y="52" width="10" height="26" rx="4" fill="${pants}"/><rect x="16" y="73" width="14" height="8" rx="3" fill="#1b1b1f"/></g><g class="lg2"><rect x="30" y="52" width="10" height="26" rx="4" fill="${pants}"/><rect x="28" y="73" width="14" height="8" rx="3" fill="#1b1b1f"/></g><g class="body"><g class="ar1"><rect x="6" y="28" width="9" height="26" rx="4.5" fill="${vest}"/><circle cx="10.5" cy="55" r="4.5" fill="${skin}"/></g><rect x="13" y="24" width="32" height="32" rx="10" fill="${vest}"/><rect x="13" y="38" width="32" height="5" fill="#E5E7EB" opacity=".9"/><rect x="25" y="24" width="8" height="32" fill="#E5E7EB" opacity=".55"/><g class="ar2"><rect x="43" y="28" width="9" height="26" rx="4.5" fill="${vest}"/><circle cx="47.5" cy="55" r="4.5" fill="${skin}"/></g><rect x="25" y="19" width="8" height="8" rx="3" fill="${skin}"/><ellipse cx="29" cy="14" rx="10.5" ry="11.5" fill="${skin}"/><circle cx="25" cy="14" r="1.4" fill="#1F2937"/><circle cx="33" cy="14" r="1.4" fill="#1F2937"/><path d="M25 19q4 3 8 0" stroke="#7a3b2a" stroke-width="1.5" fill="none" stroke-linecap="round"/>${hat ? `<path d="M17 11a12 11 0 0124 0z" fill="${hat}"/><rect x="15" y="10" width="28" height="4" rx="2" fill="${hat}"/><rect x="26" y="1" width="6" height="5" rx="2" fill="${hat}" opacity=".8"/>` : `<path d="M18 11a11 10 0 0122 0q-4-5-11-5t-11 5z" fill="#3b2a20"/>`}</g></svg>`;
+const RC_WORKER = person("#E0A982", "#FBBF24", "#F97316", "#2B3A55");
+const carSvg = c => `<svg viewBox="0 0 50 96" aria-hidden="true"><rect x="3" y="4" width="44" height="88" rx="14" fill="${c}"/><rect x="3" y="4" width="44" height="88" rx="14" fill="url(#cg)" opacity="0"/><rect x="8" y="22" width="34" height="18" rx="6" fill="#9CC9E8" stroke="#0f172a" stroke-opacity=".5"/><rect x="9" y="56" width="32" height="16" rx="5" fill="#7FB0D4" stroke="#0f172a" stroke-opacity=".5"/><rect x="10" y="40" width="30" height="16" rx="3" fill="${c}" stroke="#000" stroke-opacity=".25"/><rect x="7" y="6" width="9" height="5" rx="2" fill="#FFF3B0"/><rect x="34" y="6" width="9" height="5" rx="2" fill="#FFF3B0"/><rect x="7" y="86" width="9" height="4" rx="2" fill="#EF4444"/><rect x="34" y="86" width="9" height="4" rx="2" fill="#EF4444"/><rect x="0" y="20" width="5" height="9" rx="2" fill="#111"/><rect x="45" y="20" width="5" height="9" rx="2" fill="#111"/><rect x="0" y="66" width="5" height="9" rx="2" fill="#111"/><rect x="45" y="66" width="5" height="9" rx="2" fill="#111"/></svg>`;
+const busSvg = `<svg viewBox="0 0 50 96" aria-hidden="true"><rect x="3" y="2" width="44" height="92" rx="9" fill="#FACC15" stroke="#1F2937" stroke-opacity=".6" stroke-width="2"/><rect x="8" y="10" width="34" height="12" rx="3" fill="#9CC9E8"/><g fill="#6aa0c8"><rect x="8" y="28" width="34" height="9" rx="2"/><rect x="8" y="42" width="34" height="9" rx="2"/><rect x="8" y="56" width="34" height="9" rx="2"/><rect x="8" y="70" width="34" height="9" rx="2"/></g><rect x="7" y="3" width="8" height="4" rx="2" fill="#fff"/><rect x="35" y="3" width="8" height="4" rx="2" fill="#fff"/><rect x="0" y="16" width="4" height="10" rx="2" fill="#111"/><rect x="46" y="16" width="4" height="10" rx="2" fill="#111"/><rect x="0" y="68" width="4" height="10" rx="2" fill="#111"/><rect x="46" y="68" width="4" height="10" rx="2" fill="#111"/></svg>`;
+const CAR_COLS = ["#E11D2A", "#2563EB", "#F8FAFC", "#16A34A", "#F59E0B", "#7C3AED", "#0EA5E9", "#111827"];
 const RC_HZ = {
-  pothole: `<svg viewBox="0 0 70 60"><ellipse cx="35" cy="42" rx="30" ry="12" fill="#111827"/><ellipse cx="35" cy="40" rx="22" ry="8" fill="#000"/></svg>`,
-  cone: `<svg viewBox="0 0 70 60"><path d="M35 4l20 50H15z" fill="#F97316" stroke="#1F2937" stroke-width="2"/><path d="M26 28h18M21 41h28" stroke="#fff" stroke-width="5"/><rect x="10" y="52" width="50" height="6" rx="2" fill="#1F2937"/></svg>`,
-  truck: `<svg viewBox="0 0 110 60"><rect x="4" y="8" width="66" height="38" rx="4" fill="#E11D2A" stroke="#1F2937" stroke-width="2"/><path d="M70 20h22l14 14v12H70z" fill="#FBBF24" stroke="#1F2937" stroke-width="2"/><circle cx="26" cy="50" r="8" fill="#1F2937"/><circle cx="88" cy="50" r="8" fill="#1F2937"/></svg>`
+  pothole: `<svg viewBox="0 0 76 44"><ellipse cx="38" cy="26" rx="36" ry="16" fill="#0b0f14"/><ellipse cx="38" cy="22" rx="28" ry="11" fill="#000"/><path d="M6 20l8-4M70 18l-8-3M20 36l4-6" stroke="#555" stroke-width="2"/></svg>`,
+  cone: `<svg viewBox="0 0 50 60"><path d="M25 3l16 48H9z" fill="#F97316" stroke="#1F2937" stroke-width="2"/><path d="M19 22h12M15 36h20" stroke="#fff" stroke-width="5"/><rect x="3" y="49" width="44" height="8" rx="2" fill="#1F2937"/></svg>`,
+  truck: `<svg viewBox="0 0 70 170"><rect x="6" y="4" width="58" height="104" rx="6" fill="#E11D2A" stroke="#1F2937" stroke-width="2"/><rect x="10" y="10" width="50" height="94" rx="4" fill="#C81623"/><path d="M6 112h58v50a8 8 0 01-8 8H14a8 8 0 01-8-8z" fill="#FBBF24" stroke="#1F2937" stroke-width="2"/><rect x="12" y="136" width="46" height="22" rx="4" fill="#9CC9E8"/><rect x="10" y="164" width="12" height="5" rx="2" fill="#fff"/><rect x="48" y="164" width="12" height="5" rx="2" fill="#fff"/><rect x="0" y="20" width="7" height="20" rx="2" fill="#111"/><rect x="63" y="20" width="7" height="20" rx="2" fill="#111"/><rect x="0" y="70" width="7" height="20" rx="2" fill="#111"/><rect x="63" y="70" width="7" height="20" rx="2" fill="#111"/></svg>`
 };
 async function roadCross(el, my) {
-  const LW = 84; let gid = null, g = null, busy = false, diff = "easy", mults = [];
+  const LW = 112; let gid = null, g = null, busy = false, diff = "easy", mults = [];
   el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Road Cross</h1><a class="btn o sm" href="#/play">All games</a></div>
   <div class="card col"><div class="row"><span class="tag" id="chip"></span><span class="m xs" id="rinfo"></span></div><div class="mdtoast" id="mdt" hidden></div>
     <div class="rcv" id="rcv"><div class="rcs" id="rcs"></div></div>
@@ -799,15 +822,22 @@ async function roadCross(el, my) {
   const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
   let tt = 0; const toast = (ok, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>Road Cross</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
   const live_ = () => g && g.status === "live";
+  function laneCars(k) {
+    const h = rcs.clientHeight ? rcs.clientHeight - 96 : 260, n = 2 + (k % 2), up = k % 2 === 0;
+    let o = ""; const sp0 = 2.6 + ((k * 7) % 9) * 0.55; for (let i = 0; i < n; i++) { const sp = sp0.toFixed(2), dl = (-((k % 3) * 0.7 + i * sp0 / n)).toFixed(2), bus = (k + i) % 7 === 3; o += `<div class="cr ${up ? "up" : ""}" style="--sp:${sp}s;--dl:${dl}s;--h:${h}px">${bus ? busSvg : carSvg(CAR_COLS[(k * 3 + i * 5) % CAR_COLS.length])}</div>`; }
+    return o;
+  }
   function build() {
-    rcs.innerHTML = '<div class="ln st"><span>START</span></div>' + mults.map((x, i) => `<div class="ln" data-k="${i + 1}"><b>x${Number(x).toFixed(2)}</b></div>`).join("") + `<div class="wk" id="wk">${RC_WORKER}</div>`;
+    const sp = [["#E0A982", null, "#3B82F6", "#334155"], ["#8D5A3C", "#7C3AED", "#F8FAFC", "#1E293B"], ["#F1C7A0", null, "#EC4899", "#475569"]];
+    rcs.innerHTML = '<div class="ln st"><div class="rd">' + sp.map((a, i) => `<div class="sp" style="animation-delay:${-i * .7}s">${person(...a)}</div>`).join("") + '</div><div class="isl"><b>START</b></div></div>' +
+      mults.map((x, i) => `<div class="ln" data-k="${i + 1}"><div class="rd">${laneCars(i + 1)}</div><div class="isl"><b>x${Number(x).toFixed(2)}</b></div></div>`).join("") + `<div class="wk" id="wk">${RC_WORKER}</div>`;
     place(g ? g.step : 0, false);
   }
   function place(k, hop) {
-    const wk = $("#wk"); if (!wk) return; const x = k * LW; wk.style.setProperty("--tx", `translateX(${x}px)`); wk.style.transform = `translateX(${x}px)`;
-    if (hop) { wk.classList.remove("hop"); void wk.offsetWidth; wk.classList.add("hop"); }
+    const wk = $("#wk"); if (!wk) return; const x = k === 0 ? 0 : 150 + (k - 1) * LW - 0; const xx = k === 0 ? 20 : x; wk.style.setProperty("--tx", `translateX(${xx}px)`); wk.style.transform = `translateX(${xx}px)`;
+    if (hop) { wk.classList.remove("hop", "walk"); void wk.offsetWidth; wk.classList.add("hop", "walk"); setTimeout(() => wk.classList.remove("walk"), 700); }
     rcs.querySelectorAll(".ln[data-k]").forEach(l => { const n = +l.dataset.k; l.classList.toggle("ok", n <= k); l.classList.toggle("nx", n === k + 1 && live_()); });
-    rcv.scrollTo({ left: Math.max(0, x - rcv.clientWidth / 2 + LW), behavior: hop ? "smooth" : "auto" });
+    rcv.scrollTo({ left: Math.max(0, xx - rcv.clientWidth / 2 + 80), behavior: hop ? "smooth" : "auto" });
   }
   function paintBtns() {
     const L = live_(); $("#rgo").disabled = busy; $("#rgo").textContent = L ? "GO" : "GO";
@@ -819,11 +849,14 @@ async function roadCross(el, my) {
   async function loadPreview() { try { mults = await rpc("road_preview", { p_diff: diff }); } catch (e) { mults = []; } if (!live(my)) return; build(); }
   async function recent() { try { const r = await q(sb.from("game_rounds").select("*").eq("game", "road_cross").eq("mode", S.mode).order("created_at", { ascending: false }).limit(8)); $("#rec").innerHTML = r.length ? `<div class="scroll"><table><tbody>${r.map(x => `<tr><td>${when(x.created_at)}</td><td>${usd(x.stake_usd)}</td><td>${x.details && x.details.steps} lanes</td><td><span class="tag ${x.result === "won" ? "ok" : ""}">${x.result === "won" ? "Won " + usd(x.payout_usd - x.stake_usd) : x.result === "lost" ? "Lost" : "Even"}</span></td></tr>`).join("")}</tbody></table></div>` : '<div class="m sm">No rounds yet.</div>'; } catch (e) { } }
   function crashFx(k, h) {
-    const wk = $("#wk"); wk.classList.add("hit");
-    const lane = rcs.querySelector(`.ln[data-k="${k}"]`); const x = k * LW;
-    const d = document.createElement("div"); d.className = "hz " + h; d.style.left = x + "px"; d.innerHTML = RC_HZ[h]; rcs.appendChild(d);
-    for (let i = 0; i < 6; i++) { const p = document.createElement("div"); p.className = "puff"; const sz = 10 + Math.random() * 14; p.style.cssText = `left:${x + 20 + Math.random() * 40}px;bottom:${40 + Math.random() * 30}px;width:${sz}px;height:${sz}px;--dx:${(Math.random() - .5) * 60}px`; rcs.appendChild(p); }
-    rcv.scrollTo({ left: Math.max(0, x - rcv.clientWidth / 2 + LW), behavior: "smooth" });
+    const wk = $("#wk"); const H = rcs.clientHeight, x = 150 + (k - 1) * LW;
+    const d = document.createElement("div"); d.className = "hz " + h;
+    if (h === "truck") { d.style.left = x + 21 + "px"; d.style.top = H - 96 - 170 + 30 + "px"; }
+    else if (h === "cone") { d.style.left = x + 31 + "px"; d.style.top = H - 80 + "px"; }
+    else { d.style.left = x + 18 + "px"; d.style.top = H - 48 + "px"; }
+    d.innerHTML = RC_HZ[h]; rcs.appendChild(d);
+    setTimeout(() => { wk.classList.add("hit"); for (let i = 0; i < 8; i++) { const p = document.createElement("div"); p.className = "puff"; const sz = 12 + Math.random() * 18; p.style.cssText = `left:${x + 20 + Math.random() * 60}px;top:${H - 100 + Math.random() * 40}px;width:${sz}px;height:${sz}px;--dx:${(Math.random() - .5) * 80}px`; rcs.appendChild(p); } }, h === "truck" ? 450 : 150);
+    rcv.scrollTo({ left: Math.max(0, x - rcv.clientWidth / 2 + 80), behavior: "smooth" });
   }
   async function finishUI(res, endStep) {
     await loadWallets(); bal();
@@ -840,7 +873,7 @@ async function roadCross(el, my) {
         gid = r.game_id; mults = r.mults; g = { status: "live", step: 0, mult: 1, stake_usd: r.stake_usd, difficulty: diff }; build(); await loadWallets(); bal(); await sleep(150);
       }
       const r = await rpc("road_step", { p_game: gid });
-      if (r.status === "crashed") { g.step = r.step; place(r.step - 1, false); await sleep(100); crashFx(r.step, r.hazard); await sleep(900); await finishUI(r); }
+      if (r.status === "crashed") { g.step = r.step; place(r.step - 1, false); await sleep(250); place(r.step, true); await sleep(450); crashFx(r.step, r.hazard); await sleep(1500); await finishUI(r); }
       else { g.step = r.step; g.mult = r.mult; place(r.step, true); $("#rmsg").textContent = "Safe! x" + Number(r.mult).toFixed(2) + ". Cash out or go on."; if (r.status === "cashed") { await sleep(400); await finishUI(r); } }
     } catch (e) { $("#er").textContent = e.message; if (live_()) await sync(); }
     busy = false; paintBtns();
