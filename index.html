@@ -1251,7 +1251,7 @@ async function cupsView(el, my) {
 }
 
 /* ---------- Wallet ---------- */
-async function walletView(el) {
+async function walletView(el, my) {
   let tab = "deposit";
   const draw = async () => {
     const rate = S.rate?.local_per_usd, cur = S.rate?.currency || "USD";
@@ -1259,23 +1259,51 @@ async function walletView(el) {
     el.innerHTML = `<h1 style="font-size:30px">Wallet</h1>
     <div class="grid g2"><div class="card"><div class="m sm">Your balance</div><div class="big" style="font-size:38px">${usd(S.wallets.real)}</div><div class="m xs">Deposit and withdraw from $5. ${esc(rateText())}.</div>${S.locked > 0 ? `<div class="m sm" style="margin-top:10px">Includes a locked bonus of <b>${usd(S.locked)}</b>. You can play with it, but it and anything it wins can never be withdrawn.<br>You can withdraw up to <b>${usd(S.canWithdraw)}</b>.</div>` : ""}</div></div>
     <div class="card col" style="max-width:640px"><div class="seg" id="tb"><button data-t="deposit" class="${tab === "deposit" ? "on" : ""}">Deposit</button><button data-t="withdraw" class="${tab === "withdraw" ? "on" : ""}">Withdraw</button></div>
-      <div><label for="am">Amount (USD, minimum $5)</label><input id="am" type="number" min="5" step="1" value="5"></div>
+      <div><label for="am">Amount (USD, ${tab === "deposit" ? "from $5 to $1,000" : "minimum $5"})</label><input id="am" type="number" min="5" ${tab === "deposit" ? 'max="1000"' : ""} step="1" value="5"></div>
       <div class="m sm" id="loc"></div>
-      <div><label for="me">Method</label><select id="me"><option value="mobile_money">Mobile money</option><option value="card">Card</option><option value="bank">Bank</option></select></div>
-      <button class="btn" id="go">${tab === "deposit" ? "Request deposit" : "Request withdrawal"}</button><div class="err" id="er" role="alert"></div><div id="res"></div></div>
-    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Payment requests</h3><div class="scroll"><table><thead><tr><th>Type</th><th class="n">USD</th><th class="n">Local</th><th class="n">Rate locked</th><th>Status</th><th>When</th></tr></thead><tbody>${pr.length ? pr.map(p => `<tr><td>${esc(p.direction)}</td><td class="n">${usd(p.amount_usd)}</td><td class="n">${Number(p.local_amount).toLocaleString()} ${esc(p.local_currency)}</td><td class="n">${Number(p.fx_rate).toLocaleString()}</td><td><span class="tag ${p.status === "completed" ? "ok" : p.status === "failed" ? "no" : ""}">${esc(p.status)}</span></td><td>${when(p.created_at)}</td></tr>`).join("") : '<tr><td colspan="6" class="m">No requests yet.</td></tr>'}</tbody></table></div></div>
+      ${tab === "deposit" ? `<div><label for="ph">Mobile money number (MTN or Airtel, Uganda)</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 000 000" maxlength="16"></div>` : `<div><label for="me">Method</label><select id="me"><option value="mobile_money">Mobile money</option><option value="card">Card</option><option value="bank">Bank</option></select></div>`}
+      <button class="btn" id="go">${tab === "deposit" ? "Pay with mobile money" : "Request withdrawal"}</button><div class="err" id="er" role="alert"></div><div id="res"></div></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Payment requests</h3><div class="scroll"><table><thead><tr><th>Type</th><th class="n">USD</th><th class="n">Local</th><th class="n">Rate locked</th><th>Status</th><th>When</th></tr></thead><tbody>${pr.length ? pr.map(p => `<tr><td>${esc(p.direction)}</td><td class="n">${usd(p.amount_usd)}</td><td class="n">${Number(p.local_amount).toLocaleString()} ${esc(p.local_currency)}</td><td class="n">${Number(p.fx_rate).toLocaleString()}</td><td><span class="tag ${p.status === "completed" ? "ok" : p.status === "failed" ? "no" : ""}">${esc(p.status)}</span>${p.status === "pending" && p.direction === "deposit" && p.phone ? ` <button class="btn o sm" data-chk="${p.id}">Check</button>` : ""}</td><td>${when(p.created_at)}</td></tr>`).join("") : '<tr><td colspan="6" class="m">No requests yet.</td></tr>'}</tbody></table></div></div>
     <div class="card"><h3 style="font-size:18px;margin-bottom:6px">History</h3><div class="scroll"><table><thead><tr><th>Type</th><th>Account</th><th class="n">Amount</th><th class="n">Balance</th><th>When</th></tr></thead><tbody>${tx.length ? tx.map(t => `<tr><td>${esc(String(t.type).replace(/_/g, " "))}</td><td>${esc(t.mode)}</td><td class="n" style="color:${num(t.amount_usd) >= 0 ? "var(--ok)" : "var(--bad)"}">${num(t.amount_usd) >= 0 ? "+" : ""}${usd(t.amount_usd)}</td><td class="n">${usd(t.balance_after)}</td><td>${when(t.created_at)}</td></tr>`).join("") : '<tr><td colspan="5" class="m">Nothing yet.</td></tr>'}</tbody></table></div></div>`;
     const upd = () => { const a = num($("#am").value); $("#loc").textContent = rate ? `About ${(a * rate).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${cur} at today's rate. The rate is locked when you submit.` : "Today's rate has not been set yet."; };
     $("#am").oninput = upd; upd();
     $("#tb").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; draw(); } };
+    const callPay = async (action, payload) => {
+      const { data: { session } } = await sb.auth.getSession(); if (!session) throw new Error("Please sign in again");
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/collecto?action=${action}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: SUPABASE_KEY }, body: JSON.stringify(payload) });
+      let j = {}; try { j = await res.json(); } catch (e) { }
+      if (!res.ok) throw new Error(j.error || "Payment service is not reachable. Please try again.");
+      return j;
+    };
+    const waitPaid = async id => {
+      for (let i = 0; i < 45; i++) {
+        await sleep(4000); if (!live(my)) return "stop";
+        try { const r = await callPay("check", { request_id: id }); if (r.status !== "pending") return r.status; } catch (e) { }
+      }
+      return "pending";
+    };
+    const finish = async st => {
+      await loadWallets();
+      if (st === "completed") banner("ok", "Deposit received", "Your real balance is now " + usd(S.wallets.real) + ".");
+      else if (st === "failed") banner("no", "Deposit not completed", "The payment was declined or cancelled. You were not charged.");
+      else if (st === "pending") banner("info", "Still waiting", "We have not received the payment yet. Your balance updates automatically once it arrives.");
+      await draw();
+    };
+    el.querySelectorAll("[data-chk]").forEach(b => (b.onclick = async () => { b.disabled = true; try { const r = await callPay("check", { request_id: b.dataset.chk }); await finish(r.status); } catch (e) { banner("no", "Could not check", e.message); b.disabled = false; } }));
     $("#go").onclick = async () => {
       $("#er").textContent = ""; $("#go").disabled = true;
       try {
-        const r = await rpc(tab === "deposit" ? "request_deposit" : "request_withdrawal", { p_amount_usd: num($("#am").value), p_method: $("#me").value });
-        await loadWallets();
-        const msg = tab === "deposit" ? `Deposit request received. Send ${Number(r.local_amount).toLocaleString()} ${esc(r.local_currency)} (rate ${Number(r.fx_rate).toLocaleString()}). Your real balance updates once the payment is confirmed. Reference: ${esc(String(r.request_id).slice(0, 8))}` : "Withdrawal request received. It will be paid out at the locked rate once approved.";
-        banner("info", tab === "deposit" ? "Deposit requested" : "Withdrawal requested", "We will confirm shortly.");
-        await draw(); $("#res").innerHTML = `<div class="tag" style="display:block;padding:12px;border-radius:12px;margin-top:6px;line-height:1.5">${msg}</div>`;
+        if (tab === "deposit") {
+          const a = num($("#am").value); if (!(a >= 5 && a <= 1000)) throw new Error("Deposit must be between $5 and $1,000");
+          const r = await callPay("start", { amount_usd: a, phone: $("#ph").value });
+          $("#res").innerHTML = `<div class="tag" style="display:block;padding:12px;border-radius:12px;margin-top:6px;line-height:1.5"><b>Check your phone.</b> Approve the request for <b>${Number(r.ugx_amount).toLocaleString()} UGX</b> with your mobile money PIN. Keep this page open. Your balance updates as soon as the payment is confirmed.</div>`;
+          const st = await waitPaid(r.request_id); if (st !== "stop") await finish(st);
+        } else {
+          await rpc("request_withdrawal", { p_amount_usd: num($("#am").value), p_method: $("#me").value });
+          await loadWallets();
+          banner("info", "Withdrawal requested", "We will confirm shortly.");
+          await draw(); $("#res").innerHTML = `<div class="tag" style="display:block;padding:12px;border-radius:12px;margin-top:6px;line-height:1.5">Withdrawal request received. It will be paid out at the locked rate once approved.</div>`;
+        }
       } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; }
     };
   };
