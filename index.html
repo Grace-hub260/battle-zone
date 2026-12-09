@@ -360,6 +360,7 @@ async function route() {
   if (a === "signup") return S.user ? (location.hash = "#/play") : view(my, authView.bind(null, "signup"));
   if (!S.user) { location.hash = "#/login"; return; }
   if (!S.profile?.age_confirmed_at) return view(my, ageGate);
+  if (S.profile?.phone_required && !S.profile?.phone_verified_at) return view(my, phoneGate);
   const map = { help: helpView, play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
   let fn = map[a] || playHome, arg = [b, c];
   if (a === "play" && b) fn = { updown: upDown, matches: matches, tournaments: tournaments, duels: duels, road: roadCross, gems: gemsHome, snl: snlHome, cups: cupsView }[b] || playHome;
@@ -475,8 +476,10 @@ function authView(kind, el) {
   el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px"><a class="btn o" href="#/">Home</a></div></header>
   <div class="w"><form class="card auth col" id="f" novalidate><h2 style="font-size:28px">${signup ? "Create your account" : "Welcome back"}</h2>
    <button type="button" class="btn o" id="g">Continue with Google</button><div class="m sm" style="text-align:center">or use email</div>
-   ${signup ? `<div><label for="u">Username</label><input id="u" autocomplete="username" maxlength="20" placeholder="Amaraxyz"><div class="m xs" style="margin-top:4px">4 to 20 letters only: no numbers or symbols.</div></div>` : ""}
+   ${signup ? `<div><label for="fn">Full name</label><input id="fn" autocomplete="name" maxlength="60" placeholder="Amara Nakato"></div>
+   <div><label for="u">Username</label><input id="u" autocomplete="username" maxlength="20" placeholder="Amaraxyz"><div class="m xs" style="margin-top:4px">4 to 20 letters only: no numbers or symbols.</div></div>` : ""}
    <div><label for="e">Email</label><input id="e" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+   ${signup ? `<div><label for="ph">Phone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 000 000" maxlength="16"><div class="m xs" style="margin-top:4px">Uganda MTN or Airtel. We text you a code to verify it after you sign up.</div></div>` : ""}
    <div><label for="p">Password</label><input id="p" type="password" autocomplete="${signup ? "new-password" : "current-password"}" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="8"></div>
    <label class="chk"><input type="checkbox" id="sp"><span>Show password</span></label>${signup ? "" : '<div class="m sm"><a href="#/forgot" style="color:var(--tint)">Forgot your password?</a></div>'}
    ${signup ? `<div><label for="r">Referral code (optional)</label><input id="r" value="${esc(S.ref || "")}"></div>
@@ -498,10 +501,13 @@ function authView(kind, el) {
     try {
       if (signup) {
         const username = $("#u").value.trim();
+        const full_name = $("#fn").value.trim().replace(/\s+/g, " ");
+        if (full_name.length < 2 || full_name.length > 60 || !/^[\p{L}][\p{L} .'-]*$/u.test(full_name)) throw new Error("Enter your full name (letters only).");
+        const phone = normPhoneUG($("#ph").value); if (!phone) throw new Error("Enter a valid Uganda mobile number, for example 0772 000 000.");
         if (!/^[A-Za-z]{4,20}$/.test(username)) throw new Error("Username: 4 to 20 letters only, with no numbers or symbols.");
         if (password.length < 8) throw new Error("Password needs at least 8 characters.");
         if (!$("#a").checked) throw new Error("Confirm you are 18 or older to join.");
-        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { username, age_confirmed: true, referral_code: $("#r").value.trim().toUpperCase() || null } } });
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { username, full_name, phone, age_confirmed: true, referral_code: $("#r").value.trim().toUpperCase() || null } } });
         if (error) throw error;
         if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("This email already has an account. Log in instead, tap \"Forgot your password?\" to set a new one, or use Continue with Google if you joined that way.");
         if (!data.session) { el.querySelector("form").innerHTML = `<h2 style="font-size:26px">Check your email</h2><p class="m">We sent a confirmation link to <b>${esc(email)}</b>. Open it, then log in.</p><a class="btn" href="#/login">Go to log in</a>`; return; }
@@ -515,6 +521,33 @@ function authView(kind, el) {
       er(m); btn.disabled = false;
     }
   };
+}
+async function callPhone(action, payload) {
+  const { data: { session } } = await sb.auth.getSession(); if (!session) throw new Error("Please sign in again");
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/phone?action=${action}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: SUPABASE_KEY }, body: JSON.stringify(payload) });
+  let j = {}; try { j = await res.json(); } catch (e) { }
+  if (!res.ok) throw new Error(j.error || "Could not reach the service. Please try again.");
+  return j;
+}
+function phoneGate(el) {
+  el.innerHTML = `<div class="w"><div class="card auth col"><h2 style="font-size:26px">Verify your phone number</h2><p class="m">We text a 6-digit code to your Uganda mobile number to confirm it is yours.</p>
+  <div><label for="ph">Phone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 000 000" maxlength="16" value="${esc(S.profile?.phone ? "0" + String(S.profile.phone).slice(3) : "")}"></div>
+  <button class="btn" id="sd">Send code</button>
+  <div id="cw" hidden class="col" style="gap:10px"><div><label for="cd">6-digit code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div><button class="btn" id="vf">Verify</button></div>
+  <div class="err" id="er" role="alert"></div><div class="m sm" id="ok"></div><button class="btn o" id="so">Sign out</button></div></div>`;
+  const er = m => ($("#er").textContent = m);
+  $("#sd").onclick = async () => {
+    er(""); const ph = normPhoneUG($("#ph").value); if (!ph) return er("Enter a valid Uganda mobile number, for example 0772 000 000.");
+    $("#sd").disabled = true;
+    try { const r = await callPhone("send", { phone: ph }); if (r.status === "verified") { await loadMe(); location.hash = "#/play"; return route(); } $("#cw").hidden = false; $("#ok").textContent = "Code sent to " + ph + ". It lasts 10 minutes."; $("#sd").textContent = "Send a new code"; $("#cd").focus(); setTimeout(() => ($("#sd").disabled = false), 30000); }
+    catch (e) { er(e.message); $("#sd").disabled = false; }
+  };
+  $("#vf").onclick = async () => {
+    er(""); $("#vf").disabled = true;
+    try { await callPhone("verify", { code: $("#cd").value }); await loadMe(); location.hash = "#/play"; route(); }
+    catch (e) { er(e.message); $("#vf").disabled = false; }
+  };
+  $("#so").onclick = async () => { try { await rpc("reset_demo_balance"); } catch { } await sb.auth.signOut(); };
 }
 function forgotView(el) {
   el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px"><a class="btn o" href="#/login">Log in</a></div></header>
