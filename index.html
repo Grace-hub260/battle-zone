@@ -233,7 +233,7 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 
 /* Gem Duel board */
 .gh{align-items:flex-end}
-.cupst{position:relative;height:150px;margin:6px 0}.cup{position:absolute;top:34px;width:25%;padding:0 10px;background:none;border:0;cursor:pointer;transition:left .16s ease,transform .3s ease;transform:translateY(0)}.cup svg{width:100%;height:auto;display:block;transform:rotate(180deg)}.cup.up{transform:translateY(-34px)}.cup:disabled{cursor:default}.ball{position:absolute;top:104px;width:25%;height:26px;transition:left .38s ease,opacity .2s;pointer-events:none}.ball::after{content:"";display:block;width:26px;height:26px;margin:0 auto;border-radius:50%;background:#F5F5F4;border:2px solid #1F2937}
+details.rl summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600}details.rl{margin:0}.cupst{position:relative;height:150px;margin:6px 0}.cup{position:absolute;top:34px;width:25%;padding:0 10px;background:none;border:0;cursor:pointer;transition:left .16s ease,transform .3s ease;transform:translateY(0)}.cup svg{width:100%;height:auto;display:block;transform:rotate(180deg)}.cup.up{transform:translateY(-34px)}.cup:disabled{cursor:default}.ball{position:absolute;top:104px;width:25%;height:26px;transition:left .38s ease,opacity .2s;pointer-events:none}.ball::after{content:"";display:block;width:26px;height:26px;margin:0 auto;border-radius:50%;background:#F5F5F4;border:2px solid #1F2937}
 .snlb{width:100%;max-width:580px;margin:0 auto;display:block;border-radius:14px;background:#fff;border:1px solid var(--line)}.snlb .tk{transition:transform .6s ease}.dice{display:flex;gap:10px;min-width:104px;min-height:52px}.die{width:48px;height:48px;border-radius:11px;background:#fff;border:2px solid #1F2937;box-shadow:0 3px 0 #9CA3AF;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;gap:1px}.die i{border-radius:50%;width:100%;height:100%}.die i.on{background:#111827}.die.roll{animation:dieroll .3s linear infinite}.dice.land{animation:dielanding .35s ease-out}@keyframes dieroll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-8px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-8px)}100%{transform:rotate(360deg) translateY(0)}}@keyframes dielanding{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 .gb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;background:#1B2340;padding:8px;border-radius:16px;width:100%;max-width:460px;margin:0 auto;touch-action:none;user-select:none}
 .gc{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:#252F52;padding:4px;cursor:pointer;transition:transform .18s ease,background .15s}
@@ -651,7 +651,7 @@ async function upDown(el, my) {
   <div class="card col">${amountBox()}
     <div><div class="xs m" style="letter-spacing:.08em;margin-bottom:6px">TIME</div><div class="seg" id="sc">${[5, 6, 7, 8, 9, 10].map(n => `<button data-s="${n}" class="${n === 5 ? "on" : ""}">${n}s</button>`).join("")}</div></div>
     <div class="grid g2"><button class="mb up2" data-d="up"><b>Up</b><span>Price ends higher</span></button><button class="mb dn2" data-d="down"><b>Down</b><span>Price ends lower</span></button></div>
-    <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div><p class="m xs" style="margin:0">Win if the price ends higher (Up) or lower (Down) by at least 0.02% when the timer ends. A smaller move counts as a loss. Payout +10%.</p></div>
+    <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div><details class="rl"><summary>Game rules</summary><p class="m xs" style="margin:6px 0 0">Win if the price ends higher (Up) or lower (Down) by at least 0.02% when the timer ends. A smaller move counts as a loss. Payout +10%.</p></details></div>
   <div class="card"><div class="rt"><button data-r="open" class="on">Open (<span id="oc">0</span>)</button><button data-r="closed">Closed</button></div><div id="act" class="m sm">No open rounds. Make a call above.</div><div id="rec" hidden></div></div></div>`;
   wireAmount(); const bal = () => ($("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : "")); bal();
   const draw = () => {
@@ -723,7 +723,7 @@ async function matches(el, my) {
     <div class="grid g2" id="mbtns"><button class="mb mt" id="bm"><b>Match</b><span class="pc">+5%</span><span id="wm"></span></button><button class="mb mdf" id="bd"><b>Differ</b><span class="pc">+5%</span><span id="wd"></span></button></div>
     <div id="autobtn" hidden class="col"><button class="btn" id="as" style="min-height:52px">Start auto play</button><div class="m sm" id="astat"></div></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div>
-    <p class="m xs" style="margin:0">Tap Match or Differ. Match wins if the cursor is on your digit. Differ wins if it is on any other digit. Some digits carry a hidden grey ring and always lose: none on Match, 9 of 10 on Differ. About 1 round in 10 wins.</p>
+    <details class="rl"><summary>Game rules</summary><p class="m xs" style="margin:6px 0 0">Tap Match or Differ. Match wins if the cursor is on your digit. Differ wins if it is on any other digit. Some digits carry a hidden grey ring and always lose: none on Match, 9 of 10 on Differ. About 1 round in 10 wins.</p></details>
     <p class="m xs" style="margin:0"><b>Auto:</b> the site taps for you, one round at a time, for the number of rounds you choose. On Match it waits until the cursor is on your digit. It stops if you reach your loss limit, run low on balance, or press Stop. Auto only runs while this page is open.</p></div>
   <div class="card"><h3 style="font-size:17px">Closed rounds</h3><div id="rec"></div></div></div>`;
   const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
@@ -860,7 +860,7 @@ async function roadCross(el, my) {
     <div class="rcbtns"><button class="btn" id="rgo" style="min-height:52px">GO</button><button class="btn o" id="rco" style="min-height:52px" disabled>Cash out</button></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Recent rounds</h3><div id="rec"></div></div>
-  <p class="m xs" style="margin:0">Press GO to cross lane by lane. Each lane raises your multiplier, and you can cash out any time. A hit ends the round and you lose your stake. Hit chance per lane: Easy about 85 in 100, Medium 9 in 10, Hard 95 in 100. Lanes are decided on our server when you press GO. Idle for 5 minutes cashes out automatically. Maximum payout per game is limited.</p></div>`;
+  <details class="rl"><summary>Game rules</summary><p class="m xs" style="margin:6px 0 0">Press GO to cross lane by lane. Each lane raises your multiplier, and you can cash out any time. A hit ends the round and you lose your stake. Hit chance per lane: Easy about 85 in 100, Medium 9 in 10, Hard 95 in 100. Lanes are decided on our server when you press GO. Idle for 5 minutes cashes out automatically. Maximum payout per game is limited.</p></details></div>`;
   wireAmount(() => paintBtns());
   const rcs = $("#rcs"), rcv = $("#rcv");
   const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
@@ -1256,7 +1256,7 @@ async function cupsView(el, my) {
     ${amountBox()}
     <button class="btn" id="cgo" style="min-height:52px">Start</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Recent rounds</h3><div id="rec"></div></div>
-  <p class="m xs" style="margin:0">Pick a cup. Win and you get your stake plus 20 cents per $1. About 1 round in 10 wins.</p></div>`;
+  <details class="rl"><summary>Game rules</summary><p class="m xs" style="margin:6px 0 0">Pick a cup. Win and you get your stake plus 20 cents per $1. About 1 round in 10 wins.</p></details></div>`;
   const cups = [...el.querySelectorAll(".cup")], ball = $("#ball"), stg = $("#cst");
   const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
   let tt = 0; const toast = (ok, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>Find the Ball</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
