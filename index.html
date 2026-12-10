@@ -601,7 +601,7 @@ async function playHome(el) {
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Welcome, ${esc(S.profile?.username || "player")}</h1><div id="chl"></div><h2 style="font-size:20px;margin:0">Choose a game</h2>
   <p class="m" style="margin:-8px 0 0">${btc ? "Diamond Index: <b>" + Number(btc).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "</b>. A price made by Diamond Traders, anchored to the daily dollar rate. It moves up or down at random." : ""}</p>
-  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +5% on Match or Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. 3 in 10 chance, win +20%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("road", I.fire, "Road Cross", "Step across the road. Cash out any time.", "Up to 500x")}</div>`;
+  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +5% on Match or Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. 2 in 10 chance, win +20%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("road", I.fire, "Road Cross", "Step across the road. Cash out any time.", "Up to 500x")}</div>`;
   challengeList($("#chl"));
 }
 /* ---------- pick your opponent ---------- */
@@ -1249,13 +1249,13 @@ const cupSvg = `<svg viewBox="0 0 80 96" aria-hidden="true"><path d="M8 10h64l-9
 async function cupsView(el, my) {
   let busy = false, stage = "idle", slots = [0, 1, 2, 3], startAt = 1;
   el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Find the Ball</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col"><div class="row"><span class="tag" id="chip"></span><span class="m xs">3 in 10 chance &middot; Win +20%</span></div><div class="mdtoast" id="mdt" hidden></div>
+  <div class="card col"><div class="row"><span class="tag" id="chip"></span><span class="m xs">2 in 10 chance &middot; Win +20%</span></div><div class="mdtoast" id="mdt" hidden></div>
     <div class="cupst" id="cst">${[0, 1, 2, 3].map(i => `<button type="button" class="cup" data-c="${i}" aria-label="Cup ${i + 1}" disabled>${cupSvg}</button>`).join("")}<div class="ball" id="ball"></div></div>
     <div class="m sm" id="cmsg" style="text-align:center;min-height:20px">Press Start. Watch the ball, then pick the cup it is under.</div>
     ${amountBox()}
     <button class="btn" id="cgo" style="min-height:52px">Start</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Recent rounds</h3><div id="rec"></div></div>
-  <p class="m xs" style="margin:0">Your stake is taken when you pick a cup. Win and you get your stake back plus 20 cents per $1. The ball is placed when you choose, and you win 3 times in every 10 rounds on average, whichever cup you pick.</p></div>`;
+  <p class="m xs" style="margin:0">Your stake is taken when you pick a cup. Win and you get your stake back plus 20 cents per $1. The ball is placed when you choose, and you win 2 times in every 10 rounds on average, whichever cup you pick.</p></div>`;
   const cups = [...el.querySelectorAll(".cup")], ball = $("#ball"), stg = $("#cst");
   const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
   let tt = 0; const toast = (ok, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>Find the Ball</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
