@@ -233,7 +233,7 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 
 /* Gem Duel board */
 .gh{align-items:flex-end}
-.cupst{position:relative;height:150px;margin:6px 0}.cup{position:absolute;top:34px;width:33.333%;padding:0 10px;background:none;border:0;cursor:pointer;transition:left .38s ease,transform .35s ease;transform:translateY(0)}.cup svg{width:100%;height:auto;display:block;transform:rotate(180deg)}.cup.up{transform:translateY(-34px)}.cup:disabled{cursor:default}.ball{position:absolute;top:104px;width:33.333%;height:26px;transition:left .38s ease,opacity .2s;pointer-events:none}.ball::after{content:"";display:block;width:26px;height:26px;margin:0 auto;border-radius:50%;background:#F5F5F4;border:2px solid #1F2937}
+.cupst{position:relative;height:150px;margin:6px 0}.cup{position:absolute;top:34px;width:25%;padding:0 10px;background:none;border:0;cursor:pointer;transition:left .38s ease,transform .35s ease;transform:translateY(0)}.cup svg{width:100%;height:auto;display:block;transform:rotate(180deg)}.cup.up{transform:translateY(-34px)}.cup:disabled{cursor:default}.ball{position:absolute;top:104px;width:25%;height:26px;transition:left .38s ease,opacity .2s;pointer-events:none}.ball::after{content:"";display:block;width:26px;height:26px;margin:0 auto;border-radius:50%;background:#F5F5F4;border:2px solid #1F2937}
 .snlb{width:100%;max-width:580px;margin:0 auto;display:block;border-radius:14px;background:#fff;border:1px solid var(--line)}.snlb .tk{transition:transform .6s ease}.dice{display:flex;gap:10px;min-width:104px;min-height:52px}.die{width:48px;height:48px;border-radius:11px;background:#fff;border:2px solid #1F2937;box-shadow:0 3px 0 #9CA3AF;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;gap:1px}.die i{border-radius:50%;width:100%;height:100%}.die i.on{background:#111827}.die.roll{animation:dieroll .3s linear infinite}.dice.land{animation:dielanding .35s ease-out}@keyframes dieroll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-8px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-8px)}100%{transform:rotate(360deg) translateY(0)}}@keyframes dielanding{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 .gb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;background:#1B2340;padding:8px;border-radius:16px;width:100%;max-width:460px;margin:0 auto;touch-action:none;user-select:none}
 .gc{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:#252F52;padding:4px;cursor:pointer;transition:transform .18s ease,background .15s}
@@ -601,7 +601,7 @@ async function playHome(el) {
   const btc = L.prices?.Bitcoin?.price;
   el.innerHTML = `<h1 style="font-size:30px">Welcome, ${esc(S.profile?.username || "player")}</h1><div id="chl"></div><h2 style="font-size:20px;margin:0">Choose a game</h2>
   <p class="m" style="margin:-8px 0 0">${btc ? "Diamond Index: <b>" + Number(btc).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "</b>. A price made by Diamond Traders, anchored to the daily dollar rate. It moves up or down at random." : ""}</p>
-  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +10% on Match, +5% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. Win +30%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("road", I.fire, "Road Cross", "Step across the road. Cash out any time.", "Up to 500x")}</div>`;
+  <div class="grid g3">${t("updown", I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${t("matches", I.hash, "Matches and Differ", "Pick a number. Win +10% on Match, +5% on Differ.", "$1 to $1,000")}${t("tournaments", I.cup, "Tournaments", L.tournaments.filter(x => x.status !== "finished").length + " open now. Top three win prizes.", "Entry $2, $5, $10")}${t("duels", I.duo, "Random duels", "Head to head against a random player.", "Winner takes 1.7x")}${t("gems", I.gem, "Gem Duel", "Match gems against another player. Same board, higher score wins.", "Winner takes 1.7x")}${t("cups", I.cupg, "Find the Ball", "Watch the shuffle and pick the cup. 1 in 4 chance, win +30%.", "$1 to $1,000")}${t("snl", I.dice, "Snakes and Ladders", "Race another player to 100. Ladders up, snakes down.", "Winner takes 1.7x")}${t("road", I.fire, "Road Cross", "Step across the road. Cash out any time.", "Up to 500x")}</div>`;
   challengeList($("#chl"));
 }
 /* ---------- pick your opponent ---------- */
@@ -859,7 +859,7 @@ async function roadCross(el, my) {
     <div class="rcbtns"><button class="btn" id="rgo" style="min-height:52px">GO</button><button class="btn o" id="rco" style="min-height:52px" disabled>Cash out</button></div>
     <div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Recent rounds</h3><div id="rec"></div></div>
-  <p class="m xs" style="margin:0">Press GO to place your stake. Your worker waits for a gap in the traffic and crosses into the next lane. Each lane crossed safely raises your multiplier, and you can cash out at any time to keep stake times multiplier. If a vehicle is going to hit you in the next lane, the round ends and the stake is lost. Easy has the fewest hits and the smallest multiplier steps; Hard has the most hits and the biggest steps. Whether a lane is safe is decided on our server when you press GO and cannot be changed. A game left idle for 5 minutes cashes out automatically. The highest payout per game is limited.</p></div>`;
+  <p class="m xs" style="margin:0">Press GO to place your stake. Your worker waits for a gap in the traffic and crosses into the next lane. Each lane crossed safely raises your multiplier, and you can cash out at any time to keep stake times multiplier. If a vehicle is going to hit you in the next lane, the round ends and the stake is lost. Easy has the fewest hits (about 3 lanes in 10 are a hit) and the smallest multiplier steps; Medium is about 45 in 100; Hard is about 6 in 10, with the biggest steps. The most lanes you can cross is 12 on Easy, 10 on Medium and 8 on Hard. Whether a lane is safe is decided on our server when you press GO and cannot be changed. A game left idle for 5 minutes cashes out automatically. The highest payout per game is limited.</p></div>`;
   wireAmount(() => paintBtns());
   const rcs = $("#rcs"), rcv = $("#rcv");
   const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
@@ -1247,28 +1247,28 @@ async function snlRoom(el, my, [, id]) {
 /* ---------- Find the Ball (three cups) ---------- */
 const cupSvg = `<svg viewBox="0 0 80 96" aria-hidden="true"><path d="M8 10h64l-9 80H17z" fill="#E11D2A" stroke="#1F2937" stroke-width="3" stroke-linejoin="round"/><path d="M12 10h56" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M26 18l-4 66M40 18v66M54 18l4 66" stroke="#B91C1C" stroke-width="2" opacity=".6"/></svg>`;
 async function cupsView(el, my) {
-  let busy = false, stage = "idle", slots = [0, 1, 2], startAt = 1;
+  let busy = false, stage = "idle", slots = [0, 1, 2, 3], startAt = 1;
   el.innerHTML = `<div class="gm"><div class="row"><h1 style="font-size:26px;color:var(--text)">Find the Ball</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col"><div class="row"><span class="tag" id="chip"></span><span class="m xs">1 in 3 chance &middot; Win +30%</span></div><div class="mdtoast" id="mdt" hidden></div>
-    <div class="cupst" id="cst">${[0, 1, 2].map(i => `<button type="button" class="cup" data-c="${i}" aria-label="Cup ${i + 1}" disabled>${cupSvg}</button>`).join("")}<div class="ball" id="ball"></div></div>
+  <div class="card col"><div class="row"><span class="tag" id="chip"></span><span class="m xs">1 in 4 chance &middot; Win +30%</span></div><div class="mdtoast" id="mdt" hidden></div>
+    <div class="cupst" id="cst">${[0, 1, 2, 3].map(i => `<button type="button" class="cup" data-c="${i}" aria-label="Cup ${i + 1}" disabled>${cupSvg}</button>`).join("")}<div class="ball" id="ball"></div></div>
     <div class="m sm" id="cmsg" style="text-align:center;min-height:20px">Press Start. Watch the ball, then pick the cup it is under.</div>
     ${amountBox()}
     <button class="btn" id="cgo" style="min-height:52px">Start</button><div class="err" id="er" role="alert"></div><div class="m xs" id="balline"></div></div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Recent rounds</h3><div id="rec"></div></div>
-  <p class="m xs" style="margin:0">Your stake is taken when you pick a cup. Win and you get your stake back plus 60 cents per $1. The ball is placed at random when you choose, so every cup has the same 1 in 3 chance.</p></div>`;
+  <p class="m xs" style="margin:0">Your stake is taken when you pick a cup. Win and you get your stake back plus 30 cents per $1. The ball is placed at random when you choose, so every cup has the same 1 in 4 chance.</p></div>`;
   const cups = [...el.querySelectorAll(".cup")], ball = $("#ball"), stg = $("#cst");
   const bal = () => { $("#balline").textContent = "Balance: " + usd(S.wallets[S.mode]) + (S.mode === "demo" ? " (demo)" : ""); $("#chip").textContent = (S.mode === "demo" ? "DEMO " : "REAL ") + usd(S.wallets[S.mode]); }; bal();
   let tt = 0; const toast = (ok, amt) => { const t = $("#mdt"); t.className = "mdtoast " + (ok ? "w" : "l"); t.innerHTML = "<b>" + (ok ? "WON" : "LOST") + "</b><span>Find the Ball</span><b>" + amt + "</b>"; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
-  const layout = () => cups.forEach((c, i) => (c.style.left = slots[i] * 33.333 + "%"));
+  const layout = () => cups.forEach((c, i) => (c.style.left = slots[i] * 25 + "%"));
   const msg = t => ($("#cmsg").textContent = t);
-  const place = s => { ball.style.left = s * 33.333 + "%"; };
+  const place = s => { ball.style.left = s * 25 + "%"; };
   wireAmount(); layout(); place(1); ball.style.opacity = 0; recentRounds("find_the_ball", $("#rec"));
   const lift = (c, on) => c.classList.toggle("up", on);
   const start = async () => {
     if (busy) return; busy = true; $("#er").textContent = ""; $("#cgo").disabled = true; cups.forEach(c => { lift(c, false); c.disabled = true; });
-    slots = [0, 1, 2]; layout(); await sleep(350); startAt = Math.floor(Math.random() * 3); place(slots[startAt]); ball.style.opacity = 1; lift(cups[startAt], true); msg("Watch the ball..."); await sleep(1100);
+    slots = [0, 1, 2, 3]; layout(); await sleep(350); startAt = Math.floor(Math.random() * 4); place(slots[startAt]); ball.style.opacity = 1; lift(cups[startAt], true); msg("Watch the ball..."); await sleep(1100);
     lift(cups[startAt], false); await sleep(450); ball.style.opacity = 0; msg("Shuffling...");
-    for (let k = 0; k < 9; k++) { const a = Math.floor(Math.random() * 3); let b = (a + 1 + Math.floor(Math.random() * 2)) % 3; const t = slots[a]; slots[a] = slots[b]; slots[b] = t; layout(); await sleep(420); if (!live(my)) return; }
+    for (let k = 0; k < 9; k++) { const a = Math.floor(Math.random() * 4); let b = (a + 1 + Math.floor(Math.random() * 3)) % 4; const t = slots[a]; slots[a] = slots[b]; slots[b] = t; layout(); await sleep(420); if (!live(my)) return; }
     stage = "pick"; busy = false; cups.forEach(c => (c.disabled = false)); msg("Pick a cup.");
   };
   $("#cgo").onclick = start;
