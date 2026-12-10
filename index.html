@@ -18,6 +18,7 @@
 }
 :root[data-theme="light"]{--bg:#F3F5FA;--side:#FFFFFF;--panel:#FFFFFF;--panel2:#EDF0F8;--line:#E1E6F1;--line2:#CFD7E8;--text:#161B2E;--muted:#5A6580;--accent:#5B4BE0;--accent2:#4A3BD0;--tint:#4A3BD0;--ok:#15803D;--okbg:#E4F5EA;--okline:#A8DDBD;--bad:#DC2626;--badbg:#FDEBEB;--badline:#F1B3B3;color-scheme:light}
 #wabtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border-radius:999px;background:#25D366;color:#073b1a;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#tg{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px max(52px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));padding-right:max(150px,env(safe-area-inset-right,0px));background:var(--accent);color:#fff;font-size:14px;font-weight:600;position:relative;z-index:40}#tg[hidden]{display:none}#tg a{color:#fff;text-decoration:underline;white-space:nowrap}#tg button{position:absolute;right:max(150px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;line-height:1;cursor:pointer}@media(max-width:560px){#tg{padding-right:max(150px,env(safe-area-inset-right,0px));justify-content:flex-start;font-size:13px}#tg button{right:max(54px,env(safe-area-inset-right,0px))}}
 #themebtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:50;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);cursor:pointer;font-size:13px;font-weight:600}#themebtn.inl{position:static;box-shadow:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -255,6 +256,8 @@ td{padding:12px;border-bottom:1px solid var(--line)} .n{text-align:right;font-va
 </style>
 </head>
 <body>
+<div id="tg" hidden><span>Join our community on Telegram</span><a href="https://t.me/+mXWW-xn3-TdhZWM8" target="_blank" rel="noopener">Join now</a><button type="button" id="tgx" aria-label="Close">&times;</button></div>
+<script>(function(){var b=document.getElementById("tg"),k="dt_tg_closed";try{if(localStorage.getItem(k)!=="1")b.hidden=false}catch(e){b.hidden=false}document.getElementById("tgx").onclick=function(){b.hidden=true;try{localStorage.setItem(k,"1")}catch(e){}}})();</script>
 <div id="app"></div>
 <div id="banner" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px">Diamond Traders needs JavaScript to run.</p></noscript>
