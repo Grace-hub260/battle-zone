@@ -387,7 +387,7 @@ async function helpView(el) {
   <div class="card col"><h3 style="font-size:18px">Quick answers</h3>
   <p class="m sm" style="margin:0"><b>How do I deposit?</b> Open Wallet, choose Deposit, enter the amount and send it. We confirm it after the money arrives and your balance updates.</p>
   <p class="m sm" style="margin:0"><b>Who is Alex?</b> If no other player joins your duel within about 20 seconds, you play Alex, our house player. Alex plays by the same rules, and the same stake and prize apply.</p>
-  <p class="m sm" style="margin:0"><b>How do I withdraw?</b> Open Wallet, choose Withdraw. The amount leaves your balance at once and is sent to your mobile money number within a few minutes. Withdrawals over $200 are checked by us first.</p>
+  <p class="m sm" style="margin:0"><b>How do I withdraw?</b> Open Wallet, choose Withdraw, and enter the 6-digit code we text to your verified phone. The amount leaves your balance at once and is sent to your mobile money number within a few minutes. Withdrawals over $200 are checked by us first.</p>
   <p class="m sm" style="margin:0"><b>A game ended oddly.</b> Every round is saved with its result. Message us the game and the time and we will check it.</p>
   <p class="m sm" style="margin:0"><b>I want to limit my spending.</b> Account has a weekly deposit limit you can set yourself.</p></div>`;
 }
@@ -1287,7 +1287,7 @@ async function cupsView(el, my) {
 
 /* ---------- Wallet ---------- */
 async function walletView(el, my) {
-  let tab = "deposit";
+  let tab = "deposit"; let wdSent = false;
   const draw = async () => {
     const rate = S.rate?.local_per_usd, cur = S.rate?.currency || "USD";
     const [tx, pr] = await Promise.all([q(sb.from("transactions").select("*").eq("user_id", S.user.id).order("created_at", { ascending: false }).limit(30)), q(sb.from("payment_requests").select("*").eq("user_id", S.user.id).order("created_at", { ascending: false }).limit(10))]);
@@ -1298,14 +1298,16 @@ async function walletView(el, my) {
       <div class="m sm" id="loc"></div>
       <div><label for="me">${tab === "deposit" ? "Pay with" : "Send my money to"}</label><select id="me">${tab === "deposit" ? '<option value="mobile_money">Mobile money (MTN or Airtel)</option>' : '<option value="mobile_money">Mobile money (MTN or Airtel)</option>'}</select></div>
       <div id="phw"><label for="ph">${tab === "deposit" ? "Phone number to pay from" : "Mobile money number to receive your money"}</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 000 000" maxlength="16" value="${esc(lastPhone() || (pr.find(x => x.phone) || {}).phone || "")}"><div class="m xs" style="margin-top:4px">Uganda MTN or Airtel number. ${tab === "deposit" ? "You will get a prompt on this phone to approve the payment." : "Double check it: withdrawals are sent to exactly this number."}</div></div>
-      <button class="btn" id="go">${tab === "deposit" ? "Pay with mobile money" : "Request withdrawal"}</button><div class="err" id="er" role="alert"></div><div id="res"></div></div>
+      ${tab === "withdraw" ? `<div id="wc" class="col" style="gap:10px" ${wdSent ? "" : "hidden"}><div><label for="wcode">6-digit code</label><input id="wcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div><div class="m xs" id="wcm">We texted a code to your verified number.</div><button class="btn o sm" id="wre" type="button">Send a new code</button></div>` : ""}
+      <button class="btn" id="go">${tab === "deposit" ? "Pay with mobile money" : wdSent ? "Confirm withdrawal" : "Send me a code"}</button><div class="err" id="er" role="alert"></div><div id="res"></div></div>
     <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Payment requests</h3><div class="scroll"><table><thead><tr><th>Type</th><th class="n">USD</th><th class="n">Local</th><th class="n">Rate locked</th><th>Status</th><th>When</th></tr></thead><tbody>${pr.length ? pr.map(p => `<tr><td>${esc(p.direction)}</td><td class="n">${usd(p.amount_usd)}</td><td class="n">${Number(p.local_amount).toLocaleString()} ${esc(p.local_currency)}</td><td class="n">${Number(p.fx_rate).toLocaleString()}</td><td><span class="tag ${p.status === "completed" ? "ok" : p.status === "failed" ? "no" : ""}">${esc(p.status)}</span>${p.status === "pending" && p.direction === "deposit" && p.phone ? ` <button class="btn o sm" data-chk="${p.id}">Check</button>` : ""}</td><td>${when(p.created_at)}</td></tr>`).join("") : '<tr><td colspan="6" class="m">No requests yet.</td></tr>'}</tbody></table></div></div>
     <div class="card"><h3 style="font-size:18px;margin-bottom:6px">History</h3><div class="scroll"><table><thead><tr><th>Type</th><th>Account</th><th class="n">Amount</th><th class="n">Balance</th><th>When</th></tr></thead><tbody>${tx.length ? tx.map(t => `<tr><td>${esc(String(t.type).replace(/_/g, " "))}</td><td>${esc(t.mode)}</td><td class="n" style="color:${num(t.amount_usd) >= 0 ? "var(--ok)" : "var(--bad)"}">${num(t.amount_usd) >= 0 ? "+" : ""}${usd(t.amount_usd)}</td><td class="n">${usd(t.balance_after)}</td><td>${when(t.created_at)}</td></tr>`).join("") : '<tr><td colspan="5" class="m">Nothing yet.</td></tr>'}</tbody></table></div></div>`;
     const upd = () => { const a = num($("#am").value); $("#loc").textContent = rate ? `About ${(a * rate).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${cur} at today's rate. The rate is locked when you submit.` : "Today's rate has not been set yet."; };
     $("#am").oninput = upd; upd();
     $("#ph").oninput = () => { const v = normPhoneUG($("#ph").value); if (v) lastPhone(v); };
     const togglePh = () => { $("#phw").hidden = $("#me").value !== "mobile_money"; }; $("#me").onchange = togglePh; togglePh();
-    $("#tb").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; draw(); } };
+    if ($("#wre")) $("#wre").onclick = async () => { $("#er").textContent = ""; $("#wre").disabled = true; try { await callPhone("wd_send", { amount_usd: num($("#am").value) }); $("#wcm").textContent = "A new code is on its way."; setTimeout(() => ($("#wre").disabled = false), 30000); } catch (e) { $("#er").textContent = e.message; $("#wre").disabled = false; } };
+    $("#tb").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; wdSent = false; draw(); } };
     const callPay = async (action, payload) => {
       const { data: { session } } = await sb.auth.getSession(); if (!session) throw new Error("Please sign in again");
       const res = await fetch(`${SUPABASE_URL}/functions/v1/collecto?action=${action}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: SUPABASE_KEY }, body: JSON.stringify(payload) });
@@ -1341,7 +1343,15 @@ async function walletView(el, my) {
           const method = $("#me").value, ph = method === "mobile_money" ? normPhoneUG($("#ph").value) : null;
           if (method === "mobile_money" && !ph) throw new Error("Enter a valid Uganda mobile money number to receive your money, for example 0772 000 000");
           if (ph) lastPhone(ph);
-          await rpc("request_withdrawal", { p_amount_usd: num($("#am").value), p_method: method, p_phone: ph });
+          const wa = num($("#am").value); if (!(wa >= 5)) throw new Error("Minimum withdrawal is $5");
+          if (!S.profile?.phone_verified_at) return phoneGate(el);
+          if (!wdSent) {
+            await callPhone("wd_send", { amount_usd: wa });
+            wdSent = true; $("#wc").hidden = false; $("#go").textContent = "Confirm withdrawal"; $("#wcm").textContent = "We texted a 6-digit code to your verified number ending " + String(S.profile.phone).slice(-3) + ". It lasts 10 minutes."; $("#wcode").focus(); $("#go").disabled = false; return;
+          }
+          await callPhone("wd_verify", { code: $("#wcode").value });
+          await rpc("request_withdrawal", { p_amount_usd: wa, p_method: method, p_phone: ph });
+          wdSent = false;
           await loadWallets();
           banner("info", "Withdrawal requested", "It is being sent to your phone.");
           await draw(); $("#res").innerHTML = `<div class="tag" style="display:block;padding:12px;border-radius:12px;margin-top:6px;line-height:1.5">Withdrawal request received. It is being sent to your mobile money number now. Withdrawals over $200 are checked by us first.</div>`;
