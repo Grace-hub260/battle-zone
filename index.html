@@ -17,7 +17,7 @@
   color-scheme:dark;
 }
 :root[data-theme="light"]{--bg:#F3F5FA;--side:#FFFFFF;--panel:#FFFFFF;--panel2:#EDF0F8;--line:#E1E6F1;--line2:#CFD7E8;--text:#161B2E;--muted:#5A6580;--accent:#5B4BE0;--accent2:#4A3BD0;--tint:#4A3BD0;--ok:#15803D;--okbg:#E4F5EA;--okline:#A8DDBD;--bad:#DC2626;--badbg:#FDEBEB;--badline:#F1B3B3;color-scheme:light}
-#wabtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border-radius:999px;background:#25D366;color:#073b1a;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#wabtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #tg{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px max(52px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));padding-right:max(150px,env(safe-area-inset-right,0px));background:var(--accent);color:#fff;font-size:14px;font-weight:600;position:relative;z-index:40}#tg[hidden]{display:none}#tg a{color:#fff;text-decoration:underline;white-space:nowrap}#tg button{position:absolute;right:max(150px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;line-height:1;cursor:pointer}@media(max-width:560px){#tg{padding-right:max(150px,env(safe-area-inset-right,0px));justify-content:flex-start;font-size:13px}#tg button{right:max(54px,env(safe-area-inset-right,0px))}}
 #themebtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:50;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);cursor:pointer;font-size:13px;font-weight:600}#themebtn.inl{position:static;box-shadow:none}
 *{box-sizing:border-box}
@@ -377,12 +377,12 @@ async function route() {
   wireShell();
   try { await fn($("#main"), my, arg); } catch (e) { if (my === routeToken) $("#main").innerHTML = `<div class="card"><h3>Something went wrong</h3><p class="m">${esc(e.message)}</p><a class="btn o" href="#/play">Back to games</a></div>`; }
 }
-const WA = "256770863283";
-const waLink = t => "https://wa.me/" + WA + "?text=" + encodeURIComponent(t);
+const HELP_EMAIL = "diamondtraders630@gmail.com";
+const waLink = t => "mailto:" + HELP_EMAIL + "?subject=" + encodeURIComponent("Diamond Traders support") + "&body=" + encodeURIComponent(t);
 const waMsg = t => "Hello Diamond Traders support. My username is " + (S.profile?.username || "(not signed in)") + ". " + t;
 async function helpView(el) {
   const topics = [["Deposit help", "I want to deposit money.", "Send your amount and the phone number (MTN or Airtel) you paid from."], ["Withdrawal help", "I want to withdraw money.", "Tell us the amount and the number to send it to."], ["A game problem", "I had a problem in a game.", "Say which game, roughly when, and what you saw."], ["My account", "I need help with my account.", "Sign-in, username, limits or self-exclusion."], ["Something else", "I have a question.", "Ask us anything."]];
-  el.innerHTML = `<h1 style="font-size:30px">Help</h1><div class="card col"><h3 style="font-size:18px">Talk to a real person on WhatsApp</h3><p class="m sm" style="margin:0">Message us on <b>0770 863 283</b>. Pick a topic and WhatsApp opens with your username filled in. We reply as soon as we can.</p>
+  el.innerHTML = `<h1 style="font-size:30px">Help</h1><div class="card col"><h3 style="font-size:18px">Email our support team</h3><p class="m sm" style="margin:0">Write to <b>diamondtraders630@gmail.com</b>. Pick a topic and your email app opens with your username filled in. We reply as soon as we can.</p>
   <div class="grid g2">${topics.map((t, i) => `<a class="btn o" style="flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;text-align:left" target="_blank" rel="noopener" href="${waLink(waMsg(t[1]))}"><b>${t[0]}</b><span class="m xs" style="font-weight:400">${t[2]}</span></a>`).join("")}</div></div>
   <div class="card col"><h3 style="font-size:18px">Quick answers</h3>
   <p class="m sm" style="margin:0"><b>How do I deposit?</b> Open Wallet, choose Deposit, enter the amount and send it. We confirm it after the money arrives and your balance updates.</p>
@@ -422,14 +422,14 @@ function publicHome(el) {
   const g = (p, t, d, tag) => `<div class="card tile">${tileArt(t)}<h3 style="font-size:18px;margin:2px 0 6px">${t}</h3><p class="m sm" style="margin:0 0 14px">${d}</p><span class="tag">${tag}</span></div>`;
   el.innerHTML = `<header class="w row" style="height:76px">${logo}<div class="row" style="gap:10px">${S.user ? '<a class="btn" href="#/play">Open games</a>' : '<a class="btn o" href="#/login">Log in</a><a class="btn" href="#/signup">Register</a>'}</div></header>
   <section class="w hero"><div><span class="tag">18+ only. Play responsibly.</span>${S.ref && !S.user ? `<div class="tag ok" style="margin:10px 0 0;display:inline-block">You were invited. Referral code ${esc(S.ref)} will be added when you register.</div>` : ""}<h1>Quick games.<br>Real prizes.</h1>
-    <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Diamond Traders is where adults play fast, simple games. Deposit from $5, play fast simple games, and see every win or loss the moment a round ends. Need help? Chat with us on WhatsApp any time.</p>
+    <p class="m" style="font-size:19px;max-width:480px;margin:0 0 26px">Diamond Traders is where adults play fast, simple games. Deposit from $5, play fast simple games, and see every win or loss the moment a round ends. Need help? Email us any time.</p>
     <div class="row" style="justify-content:flex-start"><a class="btn" href="#/signup">Register</a><a class="btn o" href="#/login">Log in</a></div>
     <p class="m sm" style="margin-top:16px">Deposit from $5. Withdraw from $5. Stakes from $1. All payments follow the daily dollar rate.</p></div>
     <div class="gm" id="demo" style="max-width:none"></div></section>
   <section class="w" style="padding-bottom:64px"><h2 style="font-size:34px">Eight ways to play</h2><p class="m" style="margin:8px 0 24px">From 30-second calls to last-one-standing survival.</p>
     <div class="grid g3">${g(I.trend, "Up or Down", "Call the next 5 to 10 seconds.", "From $1")}${g(I.hash, "Matches and Differ", "Pick a number and beat the cursor.", "$1 to $1,000")}${g(I.cup, "Tournaments", "Climb the leaderboard for prizes.", "Entry $2, $5, $10")}${g(I.duo, "Random duels", "Face a random player head to head.", "From $1 each")}${g(I.gem, "Gem Duel", "Match gems against another player, or practise alone.", "From $1")}${g(I.cupg, "Find the Ball", "Follow the ball and pick the right cup.", "$1 to $1,000")}${g(I.dice, "Snakes and Ladders", "Race another player to square 100.", "From $1 each")}${g(I.fire, "Road Cross", "Cross lane by lane. Cash out before the hazard.", "$1 to $1,000")}</div></section>
   <section class="w" style="padding-bottom:64px"><div class="card grid g3" style="gap:24px"><div><h3 style="font-size:16px">18+ only</h3><p class="m sm" style="margin:6px 0 0">You confirm your age when you join.</p></div><div><h3 style="font-size:16px">Your limits</h3><p class="m sm" style="margin:6px 0 0">Weekly deposit limits and self-exclusion breaks.</p></div><div><h3 style="font-size:16px">Clear results</h3><p class="m sm" style="margin:6px 0 0">A won or lost notice after every round.</p></div></div></section>
-  <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><a href="${waLink("Hello Diamond Traders, I need help.")}" target="_blank" rel="noopener" style="color:var(--tint);font-weight:700">Help on WhatsApp: 0770 863 283</a><span>Diamond Traders. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
+  <footer class="w row m sm" style="border-top:1px solid var(--line);padding-top:22px;padding-bottom:32px"><a href="${waLink("Hello Diamond Traders, I need help.")}" target="_blank" rel="noopener" style="color:var(--tint);font-weight:700">Help: diamondtraders630@gmail.com</a><span>Diamond Traders. 18+ only. Play responsibly. Games involve risk of loss.</span></footer>`;
   heroDemo($("#demo"));
 }
 
@@ -1452,10 +1452,10 @@ async function adminView(el) {
   load();
 }
 
-/* ---------- WhatsApp help button ---------- */
+/* ---------- Email help button ---------- */
 (function waButton() {
-  const a = document.createElement("a"); a.id = "wabtn"; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Chat with support on WhatsApp");
-  a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a11 11 0 0 1-4.9-3.6c-1-1.2-1.7-2.6-1.8-2.9-.2-.3-.9-1.4-.9-2.6s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg><span>Help</span>';
+  const a = document.createElement("a"); a.id = "wabtn"; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Email support");
+  a.innerHTML = '<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/></svg><span>Help</span>';
   const set = () => { a.href = waLink(waMsg("I need help.")); };
   set(); a.addEventListener("click", set); a.addEventListener("focus", set);
   document.body.appendChild(a);
