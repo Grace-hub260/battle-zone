@@ -1373,7 +1373,7 @@ async function accountView(el) {
    <button class="btn" id="sc">Save currency</button><div class="err" id="e1"></div></div>
   <div class="card col"><h3 style="font-size:18px">Safe play</h3>
    <div><label for="dl">Weekly deposit limit (USD, leave empty for none)</label><input id="dl" type="number" min="5" step="1" value="${p.weekly_deposit_limit_usd ?? ""}"></div><button class="btn o" id="sl">Save limit</button>
-   <div><label for="xd">Take a break</label><select id="xd"><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option><option value="180">180 days</option></select></div>
+   <div><label for="xd">Take a break</label><select id="xd"><option value="7">7 days</option><option value="30">30 days</option><option value="180">180 days</option></select></div>
    <button class="btn o" id="sx">Start break</button>${p.self_excluded_until && new Date(p.self_excluded_until) > Date.now() ? `<p class="m sm" style="margin:0">On a break until ${when(p.self_excluded_until)}.</p>` : ""}<div class="err" id="e2"></div></div></div>`;
   const done = async (id, fn, msg) => { try { await fn(); S.profile = await q(sb.from("profiles").select("*").eq("id", S.user.id).single()); S.rate = await rpc("get_today_rate").catch(() => null); banner("info", msg, ""); accountView(el); } catch (e) { $(id).textContent = e.message; } };
   $("#sun").onclick = async () => { const m = $("#unm"); m.textContent = ""; try { await rpc("set_username", { p_name: $("#un2").value.trim() }); await loadMe(); m.textContent = "Name saved."; } catch (e) { m.textContent = e.message; } };
