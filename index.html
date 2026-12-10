@@ -388,6 +388,7 @@ async function helpView(el) {
   <p class="m sm" style="margin:0"><b>How do I deposit?</b> Open Wallet, choose Deposit, enter the amount and send it. We confirm it after the money arrives and your balance updates.</p>
   <p class="m sm" style="margin:0"><b>Nobody joined my duel.</b> Duels are played against other real players. If nobody joins, press Cancel and your stake comes back, or it is returned automatically after 10 minutes.</p>
   <p class="m sm" style="margin:0"><b>Is there a daily winnings limit?</b> Yes. On the house games (Up or Down, Matches and Differ, Find the Ball, Road Cross) you can win at most $50 per day in real money. When you reach it, real-money play on those games pauses until the next day (Uganda time). Games against other players are not affected.</p>
+  <p class="m sm" style="margin:0"><b>Is there a withdrawal fee?</b> Yes. The company keeps a 10% service fee on each withdrawal. For example, a $20 withdrawal pays you $18.</p>
   <p class="m sm" style="margin:0"><b>How do I withdraw?</b> Open Wallet, choose Withdraw, and enter the 6-digit code we text to your verified phone. The amount leaves your balance at once and is sent to your mobile money number within a few minutes. Withdrawals over $200 are checked by us first.</p>
   <p class="m sm" style="margin:0"><b>A game ended oddly.</b> Every round is saved with its result. Message us the game and the time and we will check it.</p>
   <p class="m sm" style="margin:0"><b>I want to limit my spending.</b> Account has a weekly deposit limit you can set yourself.</p></div>`;
@@ -1296,7 +1297,7 @@ async function walletView(el, my) {
     <div class="grid g2"><div class="card"><div class="m sm">Your balance</div><div class="big" style="font-size:38px">${usd(S.wallets.real)}</div><div class="m xs">Deposit and withdraw from $5. ${esc(rateText())}.</div>${S.locked > 0 ? `<div class="m sm" style="margin-top:10px">Includes a locked bonus of <b>${usd(S.locked)}</b>. You can play with it, but it and anything it wins can never be withdrawn.<br>You can withdraw up to <b>${usd(S.canWithdraw)}</b>.</div>` : ""}</div></div>
     <div class="card col" style="max-width:640px"><div class="seg" id="tb"><button data-t="deposit" class="${tab === "deposit" ? "on" : ""}">Deposit</button><button data-t="withdraw" class="${tab === "withdraw" ? "on" : ""}">Withdraw</button></div>
       <div><label for="am">Amount (USD, ${tab === "deposit" ? "from $5 to $1,000" : "minimum $5"})</label><input id="am" type="number" min="5" ${tab === "deposit" ? 'max="1000"' : ""} step="1" value="5"></div>
-      <div class="m sm" id="loc"></div>
+      <div class="m sm" id="loc"></div>${tab === "withdraw" ? '<div class="m sm" id="wfee"></div>' : ""}
       <div><label for="me">${tab === "deposit" ? "Pay with" : "Send my money to"}</label><select id="me">${tab === "deposit" ? '<option value="mobile_money">Mobile money (MTN or Airtel)</option>' : '<option value="mobile_money">Mobile money (MTN or Airtel)</option>'}</select></div>
       <div id="phw"><label for="ph">${tab === "deposit" ? "Phone number to pay from" : "Mobile money number to receive your money"}</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 000 000" maxlength="16" value="${esc(lastPhone() || (pr.find(x => x.phone) || {}).phone || "")}"><div class="m xs" style="margin-top:4px">Uganda MTN or Airtel number. ${tab === "deposit" ? "You will get a prompt on this phone to approve the payment." : "Double check it: withdrawals are sent to exactly this number."}</div></div>
       ${tab === "withdraw" ? `<div id="wc" class="col" style="gap:10px" ${wdSent ? "" : "hidden"}><div><label for="wcode">6-digit code</label><input id="wcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div><div class="m xs" id="wcm">We texted a code to your verified number.</div><button class="btn o sm" id="wre" type="button">Send a new code</button></div>` : ""}
@@ -1308,6 +1309,7 @@ async function walletView(el, my) {
     $("#ph").oninput = () => { const v = normPhoneUG($("#ph").value); if (v) lastPhone(v); };
     const togglePh = () => { $("#phw").hidden = $("#me").value !== "mobile_money"; }; $("#me").onchange = togglePh; togglePh();
     if ($("#wre")) $("#wre").onclick = async () => { $("#er").textContent = ""; $("#wre").disabled = true; try { await callPhone("wd_send", { amount_usd: num($("#am").value) }); $("#wcm").textContent = "A new code is on its way."; setTimeout(() => ($("#wre").disabled = false), 30000); } catch (e) { $("#er").textContent = e.message; $("#wre").disabled = false; } };
+    if (tab === "withdraw") { const updFee = () => { const a = num($("#am").value); $("#wfee").textContent = a >= 5 ? "10% service fee: " + usd(a * 0.1) + ". You receive " + usd(a * 0.9) + "." : "A 10% service fee is kept on each withdrawal."; }; $("#am").addEventListener("input", updFee); updFee(); }
     $("#tb").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; wdSent = false; draw(); } };
     const callPay = async (action, payload) => {
       const { data: { session } } = await sb.auth.getSession(); if (!session) throw new Error("Please sign in again");
@@ -1354,8 +1356,8 @@ async function walletView(el, my) {
           await rpc("request_withdrawal", { p_amount_usd: wa, p_method: method, p_phone: ph });
           wdSent = false;
           await loadWallets();
-          banner("info", "Withdrawal requested", "It is being sent to your phone.");
-          await draw(); $("#res").innerHTML = `<div class="tag" style="display:block;padding:12px;border-radius:12px;margin-top:6px;line-height:1.5">Withdrawal request received. It is being sent to your mobile money number now. Withdrawals over $200 are checked by us first.</div>`;
+          banner("info", "Withdrawal requested", "You receive " + usd(wa * 0.9) + " after the 10% service fee.");
+          await draw(); $("#res").innerHTML = `<div class="tag" style="display:block;padding:12px;border-radius:12px;margin-top:6px;line-height:1.5">Withdrawal request received. You receive ${usd(wa * 0.9)} after the 10% service fee. It is being sent to your mobile money number now. Withdrawals over $200 are checked by us first.</div>`;
         }
       } catch (e) { $("#er").textContent = e.message; $("#go").disabled = false; }
     };
