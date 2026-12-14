@@ -365,7 +365,10 @@ async function route() {
   if (!S.user) { location.hash = "#/login"; return; }
   if (!S.profile?.age_confirmed_at) return view(my, ageGate);
   if (S.profile?.phone_required && !S.profile?.phone_verified_at) return view(my, phoneGate);
-  if (S.profile?.email_required && !S.profile?.email_verified_at) return view(my, emailGate);
+  if (S.profile?.email_required && !S.profile?.email_verified_at) {
+    if (!S.emailSeen) { S.emailSeen = true; S.mode = "demo"; }
+    if (S.mode === "real" || a === "wallet") return view(my, emailGate);
+  }
   const map = { help: helpView, play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
   if (a === "referrals" && !S.hasLink) { location.hash = "#/play"; return; }
   let fn = map[a] || playHome, arg = [b, c];
@@ -543,8 +546,9 @@ function phoneGate(el) {
   <div><label for="ph">Phone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 000 000" maxlength="16" value="${esc(S.profile?.phone ? "0" + String(S.profile.phone).slice(3) : "")}"></div>
   <button class="btn" id="sd">Send code</button>
   <div id="cw" hidden class="col" style="gap:10px"><div><label for="cd">6-digit code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div><button class="btn" id="vf">Verify</button></div>
-  <div class="err" id="er" role="alert"></div><div class="m sm" id="ok"></div><button class="btn o" id="so">Sign out</button></div></div>`;
+  <div class="err" id="er" role="alert"></div><div class="m sm" id="ok"></div><button class="btn o" id="pr">Keep playing practice mode</button> <button class="btn o" id="so">Sign out</button></div></div>`;
   const er = m => ($("#er").textContent = m);
+  $("#pr").onclick = () => { S.mode = "demo"; location.hash = "#/play"; route(); };
   $("#sd").onclick = async () => {
     er(""); const ph = normPhoneUG($("#ph").value); if (!ph) return er("Enter a valid Uganda mobile number, for example 0772 000 000.");
     $("#sd").disabled = true;
@@ -559,7 +563,7 @@ function phoneGate(el) {
   $("#so").onclick = async () => { try { await rpc("reset_demo_balance"); } catch { } await sb.auth.signOut(); };
 }
 function emailGate(el) {
-  el.innerHTML = `<div class="w"><div class="card auth col"><h2 style="font-size:26px">Verify your email</h2><p class="m">We email a 6-digit code to <b>${esc(S.user?.email || "")}</b> to confirm it is yours.</p>
+  el.innerHTML = `<div class="w"><div class="card auth col"><h2 style="font-size:26px">Verify your email</h2><p class="m">Practice mode needs no verification. To play with real money or use your wallet, confirm your email: we send a 6-digit code to <b>${esc(S.user?.email || "")}</b> to confirm it is yours.</p>
   <button class="btn" id="sd">Send code</button>
   <div id="cw" hidden class="col" style="gap:10px"><div><label for="cd">6-digit code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div><button class="btn" id="vf">Verify</button></div>
   <div class="err" id="er" role="alert"></div><div class="m sm" id="ok"></div><button class="btn o" id="so">Sign out</button></div></div>`;
