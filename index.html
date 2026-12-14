@@ -875,8 +875,8 @@ async function priceBoard(el, my) {
 async function duels(el, my) {
   const L = await rpc("lobby"); if (L.duel) { location.hash = "#/play/duels/" + L.duel; return; }
   el.innerHTML = `<div class="row"><h1 style="font-size:30px">Random duels</h1><a class="btn o sm" href="#/play">All games</a></div>
-  <div class="card col" style="max-width:520px"><p class="m" style="margin:0">You are matched with a random player. Both stake the same amount, make Up or Down calls on the Diamond Index, and the winner takes 1.7x the stake.</p>
-  <div><label for="st">Stake (USD)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div><button class="btn" id="go">Find an opponent</button><div class="err" id="er" role="alert"></div></div>`;
+  <div class="card col" style="max-width:520px"><p class="m" style="margin:0">You are matched with a random player. Each round you both stake the same amount and call Up or Down on Bitcoin. The round winner takes 1.7x the stake; if you both call right or both call wrong, the round is drawn and stakes are returned. Rounds never start by themselves: after every round you choose to play the next one, end the duel, or find another opponent.</p>
+  <div><label for="st">Stake per round (USD)</label><input id="st" type="number" min="1" max="1000" step="1" value="1"></div><button class="btn" id="go">Find an opponent</button><div class="err" id="er" role="alert"></div></div>`;
   $("#go").onclick = async () => { try { const r = await rpc("join_duel_queue", { p_stake: num($("#st").value) }); await loadWallets(); location.hash = "#/play/duels/" + r.duel_id; } catch (e) { $("#er").textContent = e.message; } };
 }
 async function duelRoom(el, my, [, id]) {
@@ -886,16 +886,27 @@ async function duelRoom(el, my, [, id]) {
   const tick = async () => {
     const s = await rpc("duel_state", { p_duel: id }); if (!live(my)) return;
     const stake = num(s.stake_usd);
-    if (s.status === "finished" && prev && prev.status !== "finished") { await loadWallets(); s.winner === "me" ? banner("ok", "You won the duel " + usd(stake * 0.7), usd(stake * 1.7) + " returned. Balance " + usd(S.wallets[S.mode]) + ".") : s.winner === "opp" ? lost(stake) : banner("info", "Duel ended", "Your stake was handled by the rules."); }
+    if (prev && prev.status === "live" && (s.round_no > prev.round_no || s.status === "finished") && (s.my_score !== prev.my_score || s.opp_score !== prev.opp_score || s.round_no > prev.round_no) && prev.round_ends_at) {
+      await loadWallets();
+      if (s.my_score > prev.my_score) banner("ok", "You won round " + prev.round_no, "+" + usd(stake * 0.7) + ". Balance " + usd(S.wallets[S.mode]) + ".");
+      else if (s.opp_score > prev.opp_score) lost(stake);
+      else banner("info", "Round " + prev.round_no + " drawn", "Your " + usd(stake) + " stake was returned.");
+    }
     prev = s; const secs = s.round_ends_at ? Math.max(0, Math.ceil((new Date(s.round_ends_at) - Date.now()) / 1000)) : 0;
-    $("#pan").innerHTML = s.status === "waiting" ? `<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(stake)}. We will start the moment someone joins.</p><p class="m xs" style="margin:0">No player yet? After about 20 seconds, practice games and games staked only with the locked bonus are played against <b>Alex</b>, our house player. Games staked with your own cash only match real players; if nobody joins you are refunded.</p><button class="btn o" id="cx">Cancel and refund</button>` :
-      s.status === "live" ? `<div class="row"><span class="tag">Round ${s.round_no}</span><span class="tag">${secs}s left</span></div><div class="grid g2"><div><div class="m sm">You</div><div class="big" style="font-size:34px">${s.my_score}</div></div><div><div class="m sm">${esc(s.opp_name || "Opponent")}</div><div class="big" style="font-size:34px">${s.opp_score}</div></div></div>
-        <div class="grid g2"><button class="btn up" data-d="up" ${s.called ? "disabled" : ""}>Up</button><button class="btn dn" data-d="down" ${s.called ? "disabled" : ""}>Down</button></div><p class="m xs" style="margin:0">${s.called ? "Call locked in. Waiting for the round to end." : "Call the next Bitcoin move."}</p>
-        <div class="grid g2"><button class="btn o" id="xd">End duel</button><button class="btn o" id="xn">Find another opponent</button></div><p class="m xs" style="margin:0">Ending the duel early counts as a forfeit: your opponent takes the pot.</p>` :
-      `<h3 style="font-size:20px">${s.winner === "me" ? "You won" : s.winner === "opp" ? "You lost" : "Duel ended"}</h3><p class="m">Final score ${s.my_score} to ${s.opp_score}.</p><a class="btn" href="#/play/duels">Find another opponent</a>`;
+    const score = `<div class="grid g2"><div><div class="m sm">You (rounds won)</div><div class="big" style="font-size:34px">${s.my_score}</div></div><div><div class="m sm">${esc(s.opp_name || "Opponent")}</div><div class="big" style="font-size:34px">${s.opp_score}</div></div></div>`;
+    const endBtns = `<div class="grid g2"><button class="btn o" id="xd">End duel</button><button class="btn o" id="xn">Find another opponent</button></div>`;
+    $("#pan").innerHTML = s.status === "waiting" ? `<h3 style="font-size:20px">Finding an opponent</h3><p class="m">Stake ${usd(stake)} per round. We will start the moment someone joins.</p><p class="m xs" style="margin:0">If nobody joins within about 10 minutes, your stake is refunded.</p><button class="btn o" id="cx">Cancel and refund</button>` :
+      s.status === "live" && s.round_ends_at ? `<div class="row"><span class="tag">Round ${s.round_no}</span><span class="tag">${secs ? secs + "s left" : "Settling..."}</span></div>${score}
+        <div class="grid g2"><button class="btn up" data-d="up" ${s.called || !secs ? "disabled" : ""}>Up</button><button class="btn dn" data-d="down" ${s.called || !secs ? "disabled" : ""}>Down</button></div><p class="m xs" style="margin:0">${s.called ? "Call locked in. Waiting for the round to end." : "Call the next Bitcoin move. You staked " + usd(stake) + " for this round."}</p>` :
+      s.status === "live" ? (s.ready && s.opp_ready ? `<div class="row"><span class="tag">Round ${s.round_no}</span><span class="tag">Starting...</span></div>${score}<p class="m">Both players are in. The round starts in a moment.</p>` :
+        `<div class="row"><span class="tag">Between rounds</span><span class="tag">Next: round ${s.round_no}</span></div>${score}
+        <p class="m" style="margin:0">${s.ready ? "You staked " + usd(stake) + " for round " + s.round_no + ". Waiting for " + esc(s.opp_name || "your opponent") + "..." : "Rounds do not start by themselves. Stake " + usd(stake) + " to play round " + s.round_no + ", or leave now without losing anything."}</p>
+        ${s.ready ? "" : `<button class="btn" id="nr">Play next round (${usd(stake)})</button>`}${endBtns}<p class="m xs" style="margin:0">Ending the duel returns any stake you put in for the next round. Find another opponent lets you choose a new stake.</p>`) :
+      `<h3 style="font-size:20px">${s.ended_by_opp ? "Your opponent ended the duel" : "Duel ended"}</h3><p class="m">${s.ended_by_opp ? "Any stake you put in for the next round was returned. " : ""}Rounds won: you ${s.my_score}, ${esc(s.opp_name || "opponent")} ${s.opp_score}.</p><a class="btn" href="#/play/duels">Find another opponent</a>`;
     $("#pan").insertAdjacentHTML("beforeend", '<div class="err" id="er" role="alert"></div>');
-    const leave = async again => { if (!confirm("Leave this duel? You forfeit your " + usd(stake) + " stake and your opponent wins.")) return; try { await rpc("forfeit_duel", { p_duel: id }); await loadWallets(); if (again) { const r = await rpc("join_duel_queue", { p_stake: stake }); await loadWallets(); location.hash = "#/play/duels/" + r.duel_id; } else location.hash = "#/play/duels"; } catch (e) { $("#er").textContent = e.message; } };
-    const xd = $("#xd"); if (xd) xd.onclick = () => leave(false); const xn = $("#xn"); if (xn) xn.onclick = () => leave(true);
+    const leave = async () => { try { await rpc("duel_end", { p_duel: id }); await loadWallets(); location.hash = "#/play/duels"; } catch (e) { $("#er").textContent = e.message; } };
+    const xd = $("#xd"); if (xd) xd.onclick = leave; const xn = $("#xn"); if (xn) xn.onclick = leave;
+    const nr = $("#nr"); if (nr) nr.onclick = async () => { nr.disabled = true; try { await rpc("duel_next_round", { p_duel: id }); await loadWallets(); tick(); } catch (e) { $("#er").textContent = e.message; nr.disabled = false; } };
     const c = $("#cx"); if (c) c.onclick = async () => { try { await rpc("cancel_duel_queue", { p_duel: id }); await loadWallets(); location.hash = "#/play/duels"; } catch (e) { $("#er").textContent = e.message; } };
     document.querySelectorAll("#pan [data-d]").forEach(b => (b.onclick = async () => { try { await rpc("duel_call", { p_duel: id, p_direction: b.dataset.d }); tick(); } catch (e) { $("#er").textContent = e.message; } }));
   };
