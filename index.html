@@ -1284,7 +1284,7 @@ async function cupsView(el, my) {
     try {
       const r = await rpc("play_cups", { p_mode: S.mode, p_stake: num($("#st").value), p_pick: slots[i] }); if (!live(my)) return;
       await loadWallets(); bal();
-      const bc = cups[slots.indexOf(r.ball)]; place(r.ball); ball.style.opacity = 1; lift(bc, true); if (bc !== c) lift(c, true);
+      const bc = cups[slots.indexOf(r.ball)]; ball.style.transition = "none"; place(r.ball); void ball.offsetWidth; ball.style.opacity = 1; ball.style.transition = ""; lift(bc, true); if (bc !== c) lift(c, true);
       toast(r.won, (r.won ? "+" : "-") + usd(Math.abs(num(r.profit_usd)))); msg(r.won ? "You found the ball!" : "Not this time. The ball was under another cup.");
       recentRounds("find_the_ball", $("#rec"));
     } catch (e) { $("#er").textContent = e.message; stage = "pick"; cups.forEach(x => (x.disabled = false)); }
