@@ -365,6 +365,7 @@ async function route() {
   if (!S.user) { location.hash = "#/login"; return; }
   if (!S.profile?.age_confirmed_at) return view(my, ageGate);
   if (S.profile?.phone_required && !S.profile?.phone_verified_at) return view(my, phoneGate);
+  if (S.profile?.email_required && !S.profile?.email_verified_at) return view(my, emailGate);
   const map = { help: helpView, play: playHome, wallet: walletView, referrals: referralsView, account: accountView, admin: adminView };
   if (a === "referrals" && !S.hasLink) { location.hash = "#/play"; return; }
   let fn = map[a] || playHome, arg = [b, c];
@@ -487,7 +488,8 @@ function authView(kind, el) {
    <button type="button" class="btn o" id="g">Continue with Google</button><div class="m sm" style="text-align:center">or use email</div>
    ${signup ? `<div><label for="u">Username</label><input id="u" autocomplete="username" maxlength="20" placeholder="Amaraxyz"><div class="m xs" style="margin-top:4px">4 to 20 letters only: no numbers or symbols.</div></div>` : ""}
    <div><label for="e">Email</label><input id="e" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-   ${signup ? `<div><label for="ph">Phone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 000 000" maxlength="16"><div class="m xs" style="margin-top:4px">Uganda MTN or Airtel. We text you a code to verify it after you sign up.</div></div>` : ""}
+   ${signup ? `<div><label for="co">Country</label><select id="co"><option value="UG">Uganda</option><option value="KE">Kenya</option><option value="TZ">Tanzania</option><option value="RW">Rwanda</option><option value="BI">Burundi</option><option value="CD">DR Congo</option><option value="SS">South Sudan</option><option value="ET">Ethiopia</option><option value="SO">Somalia</option><option value="NG">Nigeria</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option><option value="EG">Egypt</option><option value="MA">Morocco</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="DE">Germany</option><option value="FR">France</option><option value="IN">India</option><option value="AE">United Arab Emirates</option><option value="XX">Other country</option></select></div>` : ""}
+   ${signup ? `<div id="phw"><label for="ph">Phone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 000 000" maxlength="16"><div class="m xs" style="margin-top:4px">Uganda MTN or Airtel. We text you a code to verify it after you sign up. Other countries verify by email instead.</div></div>` : ""}
    <div><label for="p">Password</label><input id="p" type="password" autocomplete="${signup ? "new-password" : "current-password"}" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="8"></div>
    <label class="chk"><input type="checkbox" id="sp"><span>Show password</span></label>${signup ? "" : '<div class="m sm"><a href="#/forgot" style="color:var(--tint)">Forgot your password?</a></div>'}
    ${signup ? `<div><label for="r">Referral code (optional)</label><input id="r" value="${esc(S.ref || "")}"></div>
@@ -496,6 +498,7 @@ function authView(kind, el) {
    <p class="m sm" style="margin:0">${signup ? 'Already a member? <a href="#/login" style="color:var(--tint)">Log in</a>' : 'New here? <a href="#/signup" style="color:var(--tint)">Create an account</a>'}. No ID upload is needed.</p></form></div>`;
   const er = m => ($("#er").textContent = m);
   const back = location.href.split("#")[0];
+  if (signup) $("#co").onchange = () => { $("#phw").hidden = $("#co").value !== "UG"; };
   $("#sp").onchange = () => { $("#p").type = $("#sp").checked ? "text" : "password"; };
   $("#g").onclick = async () => {
     if (signup && !$("#a").checked) return er("Confirm you are 18 or older first.");
@@ -509,11 +512,11 @@ function authView(kind, el) {
     try {
       if (signup) {
         const username = $("#u").value.trim();
-        const phone = normPhoneUG($("#ph").value); if (!phone) throw new Error("Enter a valid Uganda mobile number, for example 0772 000 000.");
+        const country = $("#co").value; const phone = country === "UG" ? normPhoneUG($("#ph").value) : null; if (country === "UG" && !phone) throw new Error("Enter a valid Uganda mobile number, for example 0772 000 000.");
         if (!/^[A-Za-z]{4,20}$/.test(username)) throw new Error("Username: 4 to 20 letters only, with no numbers or symbols.");
         if (password.length < 8) throw new Error("Password needs at least 8 characters.");
         if (!$("#a").checked) throw new Error("Confirm you are 18 or older to join.");
-        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { username, phone, age_confirmed: true, referral_code: $("#r").value.trim().toUpperCase() || null } } });
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { username, phone, country, age_confirmed: true, referral_code: $("#r").value.trim().toUpperCase() || null } } });
         if (error) throw error;
         if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("This email already has an account. Log in instead, tap \"Forgot your password?\" to set a new one, or use Continue with Google if you joined that way.");
         if (!data.session) { el.querySelector("form").innerHTML = `<h2 style="font-size:26px">Check your email</h2><p class="m">We sent a confirmation link to <b>${esc(email)}</b>. Open it, then log in.</p><a class="btn" href="#/login">Go to log in</a>`; return; }
@@ -551,6 +554,24 @@ function phoneGate(el) {
   $("#vf").onclick = async () => {
     er(""); $("#vf").disabled = true;
     try { await callPhone("verify", { code: $("#cd").value }); await loadMe(); location.hash = "#/play"; route(); }
+    catch (e) { er(e.message); $("#vf").disabled = false; }
+  };
+  $("#so").onclick = async () => { try { await rpc("reset_demo_balance"); } catch { } await sb.auth.signOut(); };
+}
+function emailGate(el) {
+  el.innerHTML = `<div class="w"><div class="card auth col"><h2 style="font-size:26px">Verify your email</h2><p class="m">We email a 6-digit code to <b>${esc(S.user?.email || "")}</b> to confirm it is yours.</p>
+  <button class="btn" id="sd">Send code</button>
+  <div id="cw" hidden class="col" style="gap:10px"><div><label for="cd">6-digit code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div><button class="btn" id="vf">Verify</button></div>
+  <div class="err" id="er" role="alert"></div><div class="m sm" id="ok"></div><button class="btn o" id="so">Sign out</button></div></div>`;
+  const er = m => ($("#er").textContent = m);
+  $("#sd").onclick = async () => {
+    er(""); $("#sd").disabled = true;
+    try { const { error } = await sb.auth.signInWithOtp({ email: S.user.email, options: { shouldCreateUser: false } }); if (error) throw error; $("#cw").hidden = false; $("#ok").textContent = "Code sent. It lasts 10 minutes. Check your spam folder too."; $("#sd").textContent = "Send a new code"; $("#cd").focus(); setTimeout(() => ($("#sd").disabled = false), 60000); }
+    catch (e) { er(/rate limit/i.test(e.message || "") ? "Too many emails right now. Please wait a few minutes and try again." : (e.message || "Could not send the code.")); $("#sd").disabled = false; }
+  };
+  $("#vf").onclick = async () => {
+    er(""); $("#vf").disabled = true;
+    try { const { error } = await sb.auth.verifyOtp({ email: S.user.email, token: $("#cd").value.trim(), type: "email" }); if (error) throw error; await rpc("mark_email_verified"); await loadMe(); location.hash = "#/play"; route(); }
     catch (e) { er(e.message); $("#vf").disabled = false; }
   };
   $("#so").onclick = async () => { try { await rpc("reset_demo_balance"); } catch { } await sb.auth.signOut(); };
