@@ -1170,6 +1170,15 @@ async function gemPractice(el, my) {
     } }); ui.setTime("Free");
   }; start();
 }
+/* Choices shown after a duo game ends: stake again, find another opponent, or end */
+const duoChoices = (base, rpcName) => `<div class="col" style="gap:8px;margin-top:6px"><button class="btn" id="dc-again">Stake again</button><div class="grid g2"><button class="btn o" id="dc-new">Find another opponent</button><button class="btn o" id="dc-end">End</button></div><div class="err" id="dc-er" role="alert"></div></div>`;
+const wireDuo = (base, rpcName, s) => {
+  const again = $("#dc-again"); if (!again) return;
+  again.textContent = "Stake again (" + usd(s.stake_usd) + ")";
+  again.onclick = async () => { again.disabled = true; try { const r = await rpc(rpcName, { p_mode: s.mode, p_stake: num(s.stake_usd) }); await loadWallets(); location.hash = base + "/" + r.game_id; } catch (e) { $("#dc-er").textContent = e.message; again.disabled = false; } };
+  $("#dc-new").onclick = () => { location.hash = base; };
+  $("#dc-end").onclick = () => { location.hash = "#/play"; };
+};
 async function gemRoom(el, my, [, id]) {
   let phase = "", ui = null, G = null, stopped = false, submitting = false;
   el.innerHTML = `<div class="row"><h1 style="font-size:30px">Gem Duel</h1><a class="btn o sm" href="#/play/gems">Back</a></div><div class="gm" id="gmx"><div class="card m">Loading...</div></div>`;
@@ -1186,7 +1195,7 @@ async function gemRoom(el, my, [, id]) {
     else if (phase === "finished") {
       loadWallets(); const st = num(s.stake_usd), pay = num(s.payout_usd);
       if (s.winner === "me") banner("ok", "You won " + usd(pay - st), usd(pay) + " returned. Balance " + usd(S.wallets[S.mode]) + "."); else if (s.winner === "opp") banner("no", "You lost " + usd(st), "Balance " + usd(S.wallets[S.mode]) + "."); else banner("info", "Still tied after 3 rounds", "Your stake was returned.");
-      card(`<h3 style="font-size:22px">${s.winner === "me" ? "You won" : s.winner === "opp" ? "You lost" : "Tie"}</h3><p class="m">You scored <b>${s.my_score ?? 0}</b>. ${esc(s.opp_name || "Your opponent")} scored <b>${s.opp_score ?? 0}</b>.</p><a class="btn" href="#/play/gems">Play again</a>`);
+      card(`<h3 style="font-size:22px">${s.winner === "me" ? "You won" : s.winner === "opp" ? "You lost" : "Tie"}</h3><p class="m">You scored <b>${s.my_score ?? 0}</b>. ${esc(s.opp_name || "Your opponent")} scored <b>${s.opp_score ?? 0}</b>.</p>${duoChoices()}`); wireDuo("#/play/gems", "join_gem_duel", s);
     } else if (phase === "cancelled") card(`<h3 style="font-size:20px">Game cancelled</h3><p class="m">Your stake was returned.</p><a class="btn" href="#/play/gems">Back</a>`);
   };
   const tick = async () => {
@@ -1309,7 +1318,7 @@ async function snlRoom(el, my, [, id]) {
     else if (phase === "finished") {
       loadWallets(); const st = num(s.stake_usd), pay = num(s.payout_usd);
       if (s.winner === "me") banner("ok", "You won " + usd(pay - st), usd(pay) + " returned. Balance " + usd(S.wallets[S.mode]) + "."); else banner("no", "You lost " + usd(st), "Balance " + usd(S.wallets[S.mode]) + ".");
-      card(`<h3 style="font-size:22px">${s.winner === "me" ? "You reached 100 first" : "Your opponent reached 100 first"}</h3><p class="m">${s.winner === "me" ? "You won " + usd(pay) + "." : "Better luck next time."}</p><a class="btn" href="#/play/snl">Play again</a>`);
+      card(`<h3 style="font-size:22px">${s.winner === "me" ? "You reached 100 first" : "Your opponent reached 100 first"}</h3><p class="m">${s.winner === "me" ? "You won " + usd(pay) + "." : "Better luck next time."}</p>${duoChoices()}`); wireDuo("#/play/snl", "join_snl_duel", s);
     } else if (phase === "cancelled") card(`<h3 style="font-size:20px">Game cancelled</h3><p class="m">Your stake was returned.</p><a class="btn" href="#/play/snl">Back</a>`);
   };
   const tick = async () => {
