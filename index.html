@@ -529,6 +529,7 @@ function authView(kind, el) {
     } catch (e) {
       let m = e.message || "Something went wrong.";
       if (!signup && /invalid login credentials/i.test(m)) m = "Wrong email or password. If you joined with Google, tap Continue with Google. If you forgot your password, tap \"Forgot your password?\" below.";
+      else if (signup && /database error saving new user/i.test(m)) m = "That phone number or username is already registered to another account. Log in to your existing account (tap \"Forgot your password?\" if you need to), or use a different username or phone number.";
       else if (/email not confirmed/i.test(m)) m = "Please open the confirmation link we emailed you first, then log in.";
       er(m); btn.disabled = false;
     }
